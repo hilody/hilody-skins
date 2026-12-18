@@ -14,12 +14,16 @@ Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json` + h�
 
 ## Cài đặt
 
-1. Hilody tích hợp sẵn kho này trong **Cửa hàng skin** (dùng chung trang danh sách Repository với Kho plugin).
+> **Đang phát triển**: **Cửa hàng skin** và tính năng cài skin thủ công từ tệp `.zip` chưa có trong bản phát hành Hilody hiện tại; hai tính năng này sẽ có ở phiên bản Hilody kế tiếp.
+
+Khi phiên bản mới phát hành:
+
+1. Hilody sẽ tích hợp sẵn kho này trong **Cửa hàng skin** (dùng chung trang danh sách Repository với Kho plugin).
 2. Nếu muốn thêm thủ công, dùng đường dẫn danh mục sau:
    ```
    https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json
    ```
-3. Bạn cũng có thể cài thủ công từng tệp `.zip` đã đóng gói trong [`dist/`](./dist/).
+3. Bạn cũng sẽ có thể cài thủ công từng tệp `.zip` đã đóng gói trong [`dist/`](./dist/).
 
 ## Danh sách Skin Thanh Tua (28)
 
@@ -65,16 +69,16 @@ Mỗi skin nằm trong `src/<loại>/<id>/` và được đóng gói ra `dist/<i
 
 ```text
 src/seekbar/<id>/
-├── skin.json                    # tệp khai báo (bắt buộc, ≤ 256 KiB)
+├── skin.json                    # tệp khai báo (bắt buộc, ≤ 256 KiB / 262.144 byte)
 ├── preview/
-│   ├── seekbar-light.webp       # 800 × 320 px, ≤ 100 KiB
-│   └── seekbar-dark.webp        # 800 × 320 px, ≤ 100 KiB
+│   ├── seekbar-light.webp       # 800 × 320 px, ≤ 100 KiB / 102.400 byte
+│   └── seekbar-dark.webp        # (hoặc một ảnh preview dùng chung cho cả hai theme)
 └── assets/                      # tuỳ chọn: ảnh sprite PNG/WebP hoặc Lottie JSON
 
 dist/<id>/
 ├── skin.zip                     # gói nén cố định timestamp chứa skin.json, preview/, assets/
 ├── seekbar-light.webp           # ảnh preview tách riêng để cửa hàng hiển thị không cần tải gói
-└── seekbar-dark.webp
+└── seekbar-dark.webp            # (skin dùng 1 ảnh preview sẽ tách ra một tệp seekbar.<đuôi>)
 ```
 
 ## Định dạng `skin.json`
@@ -111,13 +115,15 @@ Ví dụ:
 | `schema` | Có | Phải là `1`. |
 | `id` | Có | `^[a-z0-9][a-z0-9_-]{0,63}$`, trùng tên thư mục và duy nhất trong toàn repo. |
 | `version` | Có | Số nguyên `1..1.000.000` (tăng dần mỗi lần cập nhật). |
-| `name` | Có | Một đoạn văn ngắn `1..40` ký tự (không xuống dòng, không ký tự điều khiển, không khoảng trắng lặp). |
-| `author` | Có | Một đoạn văn ngắn `1..40` ký tự. |
-| `license` | Có | Một đoạn văn ngắn `1..64` ký tự (vd `CC0-1.0`). |
-| `description` | Không | Một đoạn văn ngắn `0..200` ký tự. |
-| `preview` | Có | Đối tượng trỏ ảnh preview cho từng phần (`seekbar`: `{ "light": "...", "dark": "..." }`). |
+| `name` | Có | Một đoạn văn ngắn `1..40` điểm mã Unicode (không xuống dòng, không ký tự điều khiển, không khoảng trắng lặp). |
+| `author` | Có | Một đoạn văn ngắn `1..40` điểm mã Unicode. |
+| `license` | Có | Một đoạn văn ngắn `1..64` điểm mã Unicode (vd `CC0-1.0`). |
+| `description` | Không | Một đoạn văn ngắn `0..200` điểm mã Unicode. |
+| `preview` | Có | Đối tượng trỏ ảnh preview cho từng phần (`seekbar`: `{ "light": "...", "dark": "..." }` hoặc một chuỗi đường dẫn dùng chung cho cả hai theme). |
 | `seekbar` | Có* | Khai báo giao diện thanh tua (*bắt buộc với skin thanh tua). |
 
+> **Đơn vị đếm độ dài văn bản**: Độ dài của `name`, `author`, `license` và `description` được đếm theo **điểm mã Unicode** (Unicode code points — khớp `len()` trong Python và `runes.length` trong Dart).
+>
 > **Khoá lạ**: Ứng dụng Hilody bỏ qua các khoá không biết để skin viết cho bản mới vẫn mở được trên bản app cũ. Trong kho này, `tools/check.py` **báo lỗi với mọi khoá lạ** để phát hiện lỗi gõ nhầm trước khi phát hành.
 
 ### Cấu trúc khối `seekbar`
@@ -180,20 +186,26 @@ Khai báo **đúng một** trong hai khoá `image` (dải ảnh sprite) hoặc `
 
 #### Giới hạn Gói & Tài nguyên
 
-- `skin.json`: ≤ 256 KiB, JSON UTF-8 hợp lệ, không lặp khoá.
-- Tổng dung lượng giải nén ≤ 1 MiB; tệp `skin.zip` ≤ 1 MiB.
-- Ảnh tài nguyên (`assets/*.png|webp`): PNG hoặc WebP tĩnh (đuôi tệp khớp dữ liệu ảnh; không cho phép APNG hay WebP động), ≤ 512 KiB, mỗi cạnh `1..2048` px.
+Mọi giới hạn dung lượng đều dùng **đơn vị nhị phân** (KiB = 1.024 byte, MiB = 1.048.576 byte):
+
+- `skin.json`: ≤ 256 KiB (`262.144` byte), JSON UTF-8 hợp lệ, không lặp khoá.
+- Tổng dung lượng giải nén ≤ 1 MiB (`1.048.576` byte); tệp `skin.zip` ≤ 1 MiB (`1.048.576` byte).
+- Ảnh tài nguyên (`assets/*.png|webp`): PNG hoặc WebP tĩnh (đuôi tệp khớp dữ liệu ảnh; không cho phép APNG hay WebP động), ≤ 512 KiB (`524.288` byte), mỗi cạnh `1..2048` px.
 - Không chứa tệp `.js` và không có tệp thừa không được `skin.json` tham chiếu.
-- Tài liệu chi tiết về cách dựng và giới hạn phía app: [`docs/plugin-host-api.md#seekbar-plugins`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md#seekbar-plugins) trong kho mã nguồn chính của Hilody.
+- Tài liệu chi tiết về cách dựng và giới hạn phía app: [`docs/plugin-host-api.md#seekbar-plugins`](https://github.com/hilody/hilody/blob/dev/docs/plugin-host-api.md#seekbar-plugins) trong kho mã nguồn chính của Hilody (nhánh `dev`).
 
 ## Quy tắc Ảnh Preview
 
-- Mỗi skin thanh tua phải khai báo đủ cả hai ảnh `light` và `dark` trong `preview.seekbar`.
+- Trong `preview.seekbar`, có thể khai báo đủ cả hai theme (`{ "light": "preview/seekbar-light.webp", "dark": "preview/seekbar-dark.webp" }`) hoặc **một chuỗi đường dẫn duy nhất** (vd `"preview/seekbar.webp"`) nếu skin chỉ có một bản màu dùng chung cho cả hai theme.
 - Định dạng: WebP hoặc PNG tĩnh (đuôi tệp khớp phần đầu tệp; không cho phép ảnh động).
 - Kích thước: **đúng `800 × 320` px** cho `seekbar` (và không vượt quá 2048 px mỗi cạnh).
-- Dung lượng: **≤ 100 KiB** mỗi ảnh.
-- Ảnh nằm ở cả hai nơi: trong `skin.zip` (để xem mục Skin đã cài khi mất mạng) và bản tách riêng tại `dist/<id>/seekbar-light.webp`, `dist/<id>/seekbar-dark.webp` (cho danh sách Cửa hàng mà không cần tải gói).
-- **Lưu ý về ảnh preview tạm thời**: Các ảnh preview hiện tại là bản tạm chụp từ bộ vẽ mockup trên web; sau này sẽ được vẽ lại bằng chính bộ dựng của ứng dụng Hilody.
+- Dung lượng: **≤ 100 KiB (`102.400` byte)** mỗi ảnh (KiB nhị phân).
+- Ảnh nằm ở cả hai nơi: trong `skin.zip` (để xem mục Skin đã cài khi mất mạng) và bản tách riêng tại `dist/<id>/` (cho danh sách Cửa hàng mà không cần tải gói). Với dạng một đường dẫn duy nhất, `tools/build.py` chỉ tách một tệp (`dist/<id>/seekbar.<đuôi>`) và gán cả `light` lẫn `dark` trong `skins.json` cùng trỏ tới tệp đó để ứng dụng luôn đọc một cấu trúc thống nhất.
+
+## Hạn chế hiện tại (Known Gaps)
+
+- **Ảnh preview tạm thời**: Các ảnh preview thanh tua hiện tại là bản tạm chụp từ bộ vẽ mockup trên web và sẽ được vẽ lại bằng chính bộ dựng của ứng dụng Hilody khi ứng dụng phát hành. Riêng 3 skin `*-strands` có bộ phát hạt (`firefly-strands`, `nebula-strands`, `sakura-strands`) hiện chưa hiện hạt trong ảnh preview tạm này.
+- **Bộ kiểm thử quy tắc chuyên sâu**: `tools/test_tools.py` hiện phủ các kiểm tra cốt lõi về cấu trúc, preview, kiểm tra kiểu dữ liệu và tính tất định của bản đóng gói. Việc chuyển toàn bộ bộ ca thử hostile cho thanh tua và bộ fixture/giới hạn Lottie từ `hilody-plugins` sẽ được làm ở đợt sau.
 
 ## Kiểm tra, Đóng gói & Tự kiểm thử
 

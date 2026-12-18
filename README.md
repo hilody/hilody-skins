@@ -14,12 +14,16 @@ Seek bar skins (`seekbar`) are supported first; cover and full-app skins will be
 
 ## Installation
 
-1. Hilody ships with this repository built into **Skin Store** (shared repository list with Plugins).
+> **Work in progress**: **Skin Store** and manual `.zip` skin installation are not in the current Hilody release yet; they come with the next Hilody version.
+
+Once available in Hilody:
+
+1. Hilody will ship with this repository built into **Skin Store** (shared repository list with Plugins).
 2. To add it manually, paste the catalog URL:
    ```
    https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json
    ```
-3. You can also install any packaged `.zip` file manually from [`dist/`](./dist/).
+3. You will also be able to install any packaged `.zip` file manually from [`dist/`](./dist/).
 
 ## Available Seek Bar Skins (28)
 
@@ -65,16 +69,16 @@ Each skin source lives under `src/<part>/<id>/` and builds into `dist/<id>/` plu
 
 ```text
 src/seekbar/<id>/
-├── skin.json                    # manifest (required, ≤ 256 KiB)
+├── skin.json                    # manifest (required, ≤ 256 KiB / 262,144 bytes)
 ├── preview/
-│   ├── seekbar-light.webp       # 800 × 320 px, ≤ 100 KiB
-│   └── seekbar-dark.webp        # 800 × 320 px, ≤ 100 KiB
+│   ├── seekbar-light.webp       # 800 × 320 px, ≤ 100 KiB / 102,400 bytes
+│   └── seekbar-dark.webp        # (or a single preview image shared by both themes)
 └── assets/                      # optional: PNG/WebP sprites or Lottie JSON
 
 dist/<id>/
 ├── skin.zip                     # deterministic zip containing skin.json, preview/, assets/
 ├── seekbar-light.webp           # extracted for store listing without downloading the zip
-└── seekbar-dark.webp
+└── seekbar-dark.webp            # (single-preview skins extract one seekbar.<ext> file)
 ```
 
 ## `skin.json` Format
@@ -111,13 +115,15 @@ Example:
 | `schema` | Yes | Must be `1`. |
 | `id` | Yes | `^[a-z0-9][a-z0-9_-]{0,63}$`, must match folder name and be unique across the repo. |
 | `version` | Yes | Integer `1..1,000,000` (monotonically incremented on updates). |
-| `name` | Yes | Single-paragraph text, `1..40` characters (no line breaks, control chars, or repeated spaces). |
-| `author` | Yes | Single-paragraph text, `1..40` characters. |
-| `license` | Yes | Single-paragraph text, `1..64` characters (e.g. `CC0-1.0`). |
-| `description` | No | Single-paragraph text, `0..200` characters. |
-| `preview` | Yes | Object mapping each skin part (`seekbar`) to `{ "light": "...", "dark": "..." }`. |
+| `name` | Yes | Single-paragraph text, `1..40` Unicode code points (no line breaks, control chars, or repeated spaces). |
+| `author` | Yes | Single-paragraph text, `1..40` Unicode code points. |
+| `license` | Yes | Single-paragraph text, `1..64` Unicode code points (e.g. `CC0-1.0`). |
+| `description` | No | Single-paragraph text, `0..200` Unicode code points. |
+| `preview` | Yes | Object mapping each skin part (`seekbar`) to `{ "light": "...", "dark": "..." }` or a single path string used for both themes. |
 | `seekbar` | Yes* | Declarative seek bar definition (*required for seek bar skins). |
 
+> **Text length units**: Lengths for `name`, `author`, `license`, and `description` are counted in **Unicode code points** (matching Python `len()` and Dart `runes.length`).
+>
 > **Unknown keys**: The Hilody app ignores unknown keys so skins written for newer versions still open on older app builds. In this repository, `tools/check.py` **treats unknown keys as errors** to catch typos before publishing.
 
 ### `seekbar` Block Schema
@@ -180,20 +186,26 @@ Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
 
 #### Package & Asset Limits
 
-- `skin.json`: ≤ 256 KiB, valid UTF-8 JSON without duplicate keys.
-- Total unpacked size ≤ 1 MiB; compressed `skin.zip` ≤ 1 MiB.
-- Asset images (`assets/*.png|webp`): static PNG or WebP (extension must match file header; no APNG or animated WebP), ≤ 512 KiB, each side `1..2048` px.
+All file-size limits use **binary units** (KiB = 1,024 bytes, MiB = 1,048,576 bytes):
+
+- `skin.json`: ≤ 256 KiB (`262,144` bytes), valid UTF-8 JSON without duplicate keys.
+- Total unpacked size ≤ 1 MiB (`1,048,576` bytes); compressed `skin.zip` ≤ 1 MiB (`1,048,576` bytes).
+- Asset images (`assets/*.png|webp`): static PNG or WebP (extension must match file header; no APNG or animated WebP), ≤ 512 KiB (`524,288` bytes), each side `1..2048` px.
 - No `.js` files and no unreferenced files inside the skin folder.
-- Full rendering and runtime specification: [`docs/plugin-host-api.md#seekbar-plugins`](https://github.com/hilody/hilody/blob/main/docs/plugin-host-api.md#seekbar-plugins) in the main Hilody repository.
+- Full rendering and runtime specification: [`docs/plugin-host-api.md#seekbar-plugins`](https://github.com/hilody/hilody/blob/dev/docs/plugin-host-api.md#seekbar-plugins) in the main Hilody repository (`dev` branch).
 
 ## Preview Rules
 
-- Every seek bar skin must provide both `light` and `dark` preview images under `preview.seekbar`.
+- Under `preview.seekbar`, provide either both theme variants (`{ "light": "preview/seekbar-light.webp", "dark": "preview/seekbar-dark.webp" }`) or a **single path string** (e.g. `"preview/seekbar.webp"`) when the skin has one color variant for both themes.
 - Format: static WebP or PNG (extension must match header; no animated images).
 - Dimensions: **exactly `800 × 320` px** for `seekbar` (and never exceeding 2048 px on any side).
-- File size: **≤ 100 KiB** each.
-- Previews are stored both inside `skin.zip` (for offline display in Installed Skins) and extracted to `dist/<id>/seekbar-light.webp` and `dist/<id>/seekbar-dark.webp` (for Store listings without downloading packages).
-- **Note on interim previews**: The current seek bar preview images were captured from the web mockup renderer as interim previews and will be redrawn using the Hilody app's own renderer once the app renderer ships.
+- File size: **≤ 100 KiB (`102,400` bytes)** each (binary KiB).
+- Previews are stored inside `skin.zip` (for offline display in Installed Skins) and extracted to `dist/<id>/` (for Store listings without downloading packages). For single-string previews, `tools/build.py` extracts one file (`dist/<id>/seekbar.<ext>`) and sets both `light` and `dark` in `skins.json` to that file so the app always reads one catalog shape.
+
+## Known Gaps
+
+- **Interim previews**: The current seek bar preview images were captured from the web mockup renderer and will be redrawn using the Hilody app's own renderer once it ships. In particular, the 3 `*-strands` skins with particle emitters (`firefly-strands`, `nebula-strands`, `sakura-strands`) currently show no particles in their interim previews.
+- **Hostile rule test suite**: `tools/test_tools.py` currently covers core schema, preview, type-safety, and deterministic-build checks. Porting the full hostile seekbar rule tests and Lottie fixture/limit suites from `hilody-plugins` is planned as a follow-up.
 
 ## Check, Build & Test
 
