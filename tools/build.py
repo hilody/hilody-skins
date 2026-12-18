@@ -51,13 +51,23 @@ def build_one(skin_dir: pathlib.Path, manifest: dict, parts: list[str], dist_dir
     preview_out: dict[str, dict[str, str]] = {}
     for part in parts:
         preview_out[part] = {}
-        for mode in ("light", "dark"):
-            rel_src = manifest["preview"][part][mode]
-            ext = pathlib.Path(rel_src).suffix.lower()
-            out_name = f"{part}-{mode}{ext}"
-            (out_dir / out_name).write_bytes((skin_dir / rel_src).read_bytes())
+        raw_pv = manifest["preview"][part]
+        if isinstance(raw_pv, str):
+            ext = pathlib.Path(raw_pv).suffix.lower()
+            out_name = f"{part}{ext}"
+            (out_dir / out_name).write_bytes((skin_dir / raw_pv).read_bytes())
             expected_files.add(out_name)
-            preview_out[part][mode] = f"dist/{skin_id}/{out_name}"
+            rel_out = f"dist/{skin_id}/{out_name}"
+            preview_out[part]["light"] = rel_out
+            preview_out[part]["dark"] = rel_out
+        else:
+            for mode in ("light", "dark"):
+                rel_src = raw_pv[mode]
+                ext = pathlib.Path(rel_src).suffix.lower()
+                out_name = f"{part}-{mode}{ext}"
+                (out_dir / out_name).write_bytes((skin_dir / rel_src).read_bytes())
+                expected_files.add(out_name)
+                preview_out[part][mode] = f"dist/{skin_id}/{out_name}"
 
     for existing in sorted(out_dir.iterdir()):
         if existing.name not in expected_files:

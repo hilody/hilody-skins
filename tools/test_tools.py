@@ -6,11 +6,15 @@ Usage:
 """
 import copy
 import importlib.util
+import io
 import json
 import pathlib
 import struct
+import subprocess
+import sys
 import tempfile
 import time
+import zipfile
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 
@@ -141,6 +145,47 @@ def test_checks() -> None:
     m["metadata"] = {"apiVersion": 1}
     expect_problem("legacy metadata key", m, f, "metadata: unknown key")
 
+    # 13. Single-string preview for both themes passes
+    m, f = base_skin()
+    pv = f["preview/seekbar-light.webp"]
+    m["preview"]["seekbar"] = "preview/seekbar.webp"
+    f = {"skin.json": json.dumps(m).encode("utf-8"), "preview/seekbar.webp": pv}
+    parts = check.validate("demo", m, f, expected_part="seekbar")
+    assert parts == ["seekbar"], f"unexpected parts for single preview: {parts}"
+
+    # 14. Invalid preview type fails cleanly
+    m, f = base_skin()
+    m["preview"]["seekbar"] = 123
+    expect_problem("preview wrong type", m, f, "preview.seekbar")
+
+    # 15. Unhashable / wrong JSON types produce Problem, not TypeError traceback
+    m, f = base_skin()
+    m["seekbar"]["track"] = {"kind": []}
+    expect_problem("kind list", m, f, "seekbar.track.kind")
+
+    m, f = base_skin()
+    m["seekbar"]["track"] = {"kind": "bars", "density": ["x"]}
+    expect_problem("density list", m, f, "seekbar.track.density")
+
+    m, f = base_skin()
+    m["seekbar"]["track"] = []
+    expect_problem("track list", m, f, "seekbar.track")
+
+    m, f = base_skin()
+    m["seekbar"] = []
+    expect_problem("seekbar list", m, f, "seekbar")
+
+    m, f = base_skin()
+    m["preview"] = []
+    expect_problem("preview list", m, f, "preview")
+
+    # 16. Text length counts Unicode code points (40 emojis pass, 41 fail)
+    m, f = base_skin()
+    m["name"] = "🎵" * 40
+    check.validate("demo", m, f, expected_part="seekbar")
+    m["name"] = "🎵" * 41
+    expect_problem("name 41 code points", m, f, "1..40")
+
 
 def test_deterministic_build() -> None:
     with tempfile.TemporaryDirectory() as tmp:
@@ -159,6 +204,16 @@ def test_deterministic_build() -> None:
         build.build_all(root, quiet=True)
         zip1 = (root / "dist" / "demo" / "skin.zip").read_bytes()
         cat1 = (root / "skins.json").read_bytes()
+
+        with zipfile.ZipFile(io.BytesIO(zip1)) as z:
+            infos = z.infolist()
+            names = [info.filename for info in infos]
+            assert names, "skin.zip has no entries"
+            assert names == sorted(names), f"skin.zip entries not sorted: {names}"
+            for info in infos:
+                assert info.date_time == (2026, 1, 1, 0, 0, 0), (
+                    f"{info.filename} has date_time {info.date_time}, expected (2026, 1, 1, 0, 0, 0)"
+                )
 
         # Touch mtime and wait briefly, then rebuild: bytes must be identical.
         time.sleep(0.05)
@@ -182,9 +237,59 @@ def test_deterministic_build() -> None:
         assert entry["preview"]["seekbar"]["dark"] == "dist/demo/seekbar-dark.webp"
 
 
+def test_single_preview_build() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        skin_dir = root / "src" / "seekbar" / "mono"
+        (skin_dir / "preview").mkdir(parents=True)
+
+        m, f = base_skin()
+        m["id"] = "mono"
+        m["preview"]["seekbar"] = "preview/seekbar.webp"
+        (skin_dir / "skin.json").write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+        (skin_dir / "preview" / "seekbar.webp").write_bytes(f["preview/seekbar-light.webp"])
+
+        cat = build.build_all(root, quiet=True)
+        assert len(cat["skins"]) == 1
+        entry = cat["skins"][0]
+        assert entry["preview"]["seekbar"] == {
+            "light": "dist/mono/seekbar.webp",
+            "dark": "dist/mono/seekbar.webp",
+        }
+        assert (root / "dist" / "mono" / "seekbar.webp").is_file()
+        assert not (root / "dist" / "mono" / "seekbar-light.webp").exists()
+        assert not (root / "dist" / "mono" / "seekbar-dark.webp").exists()
+
+
+def test_cli_wrong_type_no_traceback() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        skin_dir = root / "src" / "seekbar" / "demo"
+        (skin_dir / "preview").mkdir(parents=True)
+
+        m, f = base_skin()
+        m["seekbar"]["track"] = {"kind": []}
+        (skin_dir / "skin.json").write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
+        (skin_dir / "preview" / "seekbar-light.webp").write_bytes(f["preview/seekbar-light.webp"])
+        (skin_dir / "preview" / "seekbar-dark.webp").write_bytes(f["preview/seekbar-dark.webp"])
+
+        proc = subprocess.run(
+            [sys.executable, str(TOOLS / "check.py"), str(root / "src")],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode != 0, "expected non-zero exit code for kind: []"
+        assert "Traceback" not in proc.stderr and "Traceback" not in proc.stdout, (
+            f"unexpected Python traceback:\n{proc.stderr}"
+        )
+        assert "seekbar.track.kind" in proc.stderr, f"expected clear error line, got: {proc.stderr!r}"
+
+
 def main() -> None:
     test_checks()
     test_deterministic_build()
+    test_single_preview_build()
+    test_cli_wrong_type_no_traceback()
     print("test_tools ok: all check assertions and deterministic build passed")
 
 

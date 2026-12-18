@@ -13,6 +13,7 @@ import json
 import pathlib
 import re
 import struct
+import sys
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -127,7 +128,7 @@ def parse_manifest_bytes(data: bytes) -> dict:
         obj = json.loads(data.decode("utf-8"), object_pairs_hook=_no_dup_pairs, parse_constant=_no_const)
     except Problem:
         raise
-    except (UnicodeDecodeError, ValueError) as e:
+    except (UnicodeDecodeError, ValueError, RecursionError) as e:
         bad("skin.json", f"invalid UTF-8 JSON: {e}")
     if not isinstance(obj, dict):
         bad("skin.json", "root must be a JSON object")
@@ -152,7 +153,7 @@ def check_text(path: str, v, min_len: int, max_len: int) -> None:
     if "  " in v:
         bad(path, "must not contain repeated spaces")
     if not (min_len <= len(v) <= max_len):
-        bad(path, f"length must be {min_len}..{max_len} characters (got {len(v)})")
+        bad(path, f"length must be {min_len}..{max_len} Unicode code points (got {len(v)})")
 
 
 def colour(path: str, v) -> None:
@@ -237,7 +238,7 @@ def check_track(t) -> None:
     if not isinstance(t, dict):
         bad("seekbar.track", "must be an object")
     kind = t.get("kind")
-    if kind not in KIND_KEYS:
+    if not isinstance(kind, str) or kind not in KIND_KEYS:
         bad("seekbar.track.kind", f"must be one of {sorted(KIND_KEYS)}")
     allowed = KIND_KEYS[kind]
     for k, v in t.items():
@@ -253,7 +254,7 @@ def check_track(t) -> None:
             lo, hi = (int(x) for x in rule[4:].split(".."))
             if not is_int(v) or not (lo <= v <= hi):
                 bad(f"seekbar.track.{k}", f"must be an integer {lo}..{hi}")
-        elif v not in rule:
+        elif not isinstance(v, str) or v not in rule:
             bad(f"seekbar.track.{k}", f"must be one of {sorted(rule)}")
 
 
@@ -388,6 +389,24 @@ def check_seekbar(s, files: dict, used: set) -> None:
 
 # ---- preview & manifest -----------------------------------------------------------------------
 
+def _check_preview_image(field: str, part: str, rel, files: dict, used: set) -> None:
+    if not isinstance(rel, str) or not PREVIEW_PATH.match(rel) or ".." in rel:
+        bad(field, "relative .webp or .png path (optionally under preview/)")
+    if rel not in files:
+        bad(field, f"{rel} is not in the package")
+    used.add(rel)
+    data = files[rel]
+    if len(data) > MAX_PREVIEW_BYTES:
+        bad(
+            field,
+            f"{rel} is {len(data)} bytes (max {MAX_PREVIEW_BYTES} bytes / 100 KiB)",
+        )
+    w, h = image_info(rel, data)
+    want_w, want_h = PREVIEW_SIZES[part]
+    if (w, h) != (want_w, want_h):
+        bad(field, f"{rel} is {w}x{h} px, expected {want_w}x{want_h} px")
+
+
 def check_preview(pv, parts: list[str], files: dict, used: set) -> None:
     if not isinstance(pv, dict):
         bad("preview", "required object")
@@ -398,30 +417,18 @@ def check_preview(pv, parts: list[str], files: dict, used: set) -> None:
         if part not in pv:
             bad(f"preview.{part}", "required")
         entry = pv[part]
-        if not isinstance(entry, dict):
-            bad(f"preview.{part}", "must be an object")
-        for mode in entry:
-            if mode not in ("light", "dark"):
-                bad(f"preview.{part}.{mode}", "unknown key (expected light or dark)")
-        for mode in ("light", "dark"):
-            if mode not in entry:
-                bad(f"preview.{part}.{mode}", "required")
-            rel = entry[mode]
-            if not isinstance(rel, str) or not PREVIEW_PATH.match(rel) or ".." in rel:
-                bad(f"preview.{part}.{mode}", "relative .webp or .png path (optionally under preview/)")
-            if rel not in files:
-                bad(f"preview.{part}.{mode}", f"{rel} is not in the package")
-            used.add(rel)
-            data = files[rel]
-            if len(data) > MAX_PREVIEW_BYTES:
-                bad(
-                    f"preview.{part}.{mode}",
-                    f"{rel} is {len(data)} bytes (max {MAX_PREVIEW_BYTES} bytes / 100 KiB)",
-                )
-            w, h = image_info(rel, data)
-            want_w, want_h = PREVIEW_SIZES[part]
-            if (w, h) != (want_w, want_h):
-                bad(f"preview.{part}.{mode}", f"{rel} is {w}x{h} px, expected {want_w}x{want_h} px")
+        if isinstance(entry, str):
+            _check_preview_image(f"preview.{part}", part, entry, files, used)
+        elif isinstance(entry, dict):
+            for mode in entry:
+                if mode not in ("light", "dark"):
+                    bad(f"preview.{part}.{mode}", "unknown key (expected light or dark)")
+            for mode in ("light", "dark"):
+                if mode not in entry:
+                    bad(f"preview.{part}.{mode}", "required")
+                _check_preview_image(f"preview.{part}.{mode}", part, entry[mode], files, used)
+        else:
+            bad(f"preview.{part}", 'must be a path string or {"light": "...", "dark": "..."} object')
 
 
 def validate(
@@ -550,8 +557,10 @@ def check_all(src_dir: pathlib.Path = SRC_DIR, quiet: bool = False) -> list[tupl
     return results
 
 
-def main() -> None:
-    results = check_all(SRC_DIR)
+def main(argv: list[str] | None = None) -> None:
+    args = sys.argv[1:] if argv is None else argv
+    src_dir = pathlib.Path(args[0]) if args else SRC_DIR
+    results = check_all(src_dir)
     print(f"\nAll {len(results)} skin(s) passed validation.")
 
 
