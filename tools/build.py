@@ -13,7 +13,7 @@ import shutil
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CATALOG_META = {"name": "Hilody", "author": "hilody"}
+CATALOG_META = {"name": "Hilody skins", "author": "hilody"}
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 MAX_CATALOG_SKINS = 500
 MAX_CATALOG_BYTES = 1024 * 1024

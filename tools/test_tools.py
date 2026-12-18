@@ -226,7 +226,7 @@ def test_deterministic_build() -> None:
         assert cat1 == cat2, "building twice produced different skins.json bytes"
 
         cat = json.loads(cat1.decode("utf-8"))
-        assert cat["metadata"] == {"name": "Hilody", "author": "hilody"}
+        assert cat["metadata"] == {"name": "Hilody skins", "author": "hilody"}
         assert cat["data"] == []
         assert len(cat["skins"]) == 1
         entry = cat["skins"][0]
