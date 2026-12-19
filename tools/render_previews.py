@@ -447,6 +447,9 @@ def render_previews(
     commit_fn: CommitLookup | None = None,
     find_cwebp: Callable[[], str | None] | None = None,
 ) -> RenderSummary:
+    if out_dir is not None and out_dir.resolve().is_relative_to(root.resolve()):
+        # Stale outputs under out_dir are deleted below; never let that reach the skin sources.
+        raise RenderError(f"--out-dir must be outside the repository: {out_dir}")
     app_dir = app_dir.resolve()
     if not app_dir.is_dir():
         raise RenderError(f"App directory does not exist: {app_dir}")

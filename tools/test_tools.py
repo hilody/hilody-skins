@@ -826,10 +826,33 @@ def main() -> None:
     test_render_previews_render_failure_leaves_src_untouched()
     test_render_previews_oversized_quality_fallback_and_failure()
     test_render_previews_dry_run_and_missing_cwebp()
+    test_render_previews_refuses_out_dir_inside_repo()
     print(
         "test_tools ok: all check, deterministic build, README gallery sync, "
         "and render_previews tests passed"
     )
+
+
+def test_render_previews_refuses_out_dir_inside_repo() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp)
+        root = base / "repo"
+        app_dir = base / "app"
+        app_dir.mkdir(parents=True)
+        _write_stub_readmes(root)
+        m, f = base_skin()
+        _write_skin(root, "demo", m, f)
+        before_src = _snapshot_tree(root / "src")
+        try:
+            render_previews.render_previews(
+                app_dir, ["demo"], root=root, out_dir=root / "src" / "seekbar",
+                quiet=True, render_fn=lambda *_a: None,
+            )
+        except render_previews.RenderError as e:
+            assert "outside the repository" in str(e)
+        else:
+            raise AssertionError("out_dir inside the repo must be refused")
+        assert _snapshot_tree(root / "src") == before_src
 
 
 if __name__ == "__main__":

@@ -171,13 +171,13 @@ Mọi giới hạn dung lượng đều dùng **đơn vị nhị phân** (KiB = 
 
 Có hai cách tạo ảnh xem trước `800 × 320` vẽ trực tiếp bằng ứng dụng Hilody:
 
-1. **Trong ứng dụng Hilody (cho tác giả skin):** mở màn **Xem thử** tệp `.zip` của skin (**Cửa hàng skin › `⋮` › Cài từ tệp .zip…**) rồi bấm nút **Xuất ảnh xem trước**. Ứng dụng xuất một tệp `.zip` chứa `preview/seekbar-light.png` và `preview/seekbar-dark.png`. Chép hai ảnh này vào thư mục skin (`src/seekbar/<id>/`), đổi đuôi đường dẫn trong `skin.json` sang `.png` nếu dùng PNG (mỗi ảnh phải ≤ 100 KiB), hoặc chuyển sang WebP (vd `cwebp -q 90 -m 6 -metadata none`).
+1. **Trong ứng dụng Hilody (cho tác giả skin):** mở màn **Xem thử** tệp `.zip` của skin (**Cửa hàng skin › `⋮` › Cài từ tệp .zip…**) rồi bấm nút **Xuất ảnh xem trước**. Ứng dụng xuất một tệp `.zip` chứa `preview/seekbar-light.png` và `preview/seekbar-dark.png`. Chép hai ảnh này vào thư mục skin (`src/seekbar/<id>/`), đổi đuôi đường dẫn trong `skin.json` sang `.png` nếu dùng PNG (mỗi ảnh phải ≤ 100 KiB), hoặc chuyển sang WebP (ví dụ `cwebp -q 90 -m 6 -metadata none`).
 2. **`tools/render_previews.py` (cho kho này):** vẽ lại ảnh cho một vài skin (hoặc tất cả skin thanh tua nếu không truyền `id`) từ thư mục mã nguồn `hilody-community` cục bộ:
    ```bash
    nix shell 'nixpkgs#libwebp' -c python3 -I tools/render_previews.py \
      --app /duong/dan/hilody-community [id ...]
    ```
-   Script đóng gói lại `dist/<id>/skin.zip`, gọi `tool/skin_preview/render.sh` qua `nix develop -c nice -n 19`, giữ đúng tên và đuôi tệp khai báo trong `preview.seekbar` (`.webp` chuyển bằng `cwebp -q 90 -m 6 -metadata none`, tự hạ chất lượng `90 → 80 → 70` nếu vượt 100 KiB; `.png` chép trực tiếp), giữ nguyên `version` trong `skin.json`, rồi chạy lại `tools/build.py` để cập nhật `dist/`, `skins.json` và bảng thư viện README. Với skin khai báo **một đường dẫn dùng chung** ở `preview.seekbar`, script ghi 1 tệp từ ảnh PNG **theme tối** (`seekbar-dark.png`). Thêm `--dry-run` (kèm `--out-dir <thư-mục>` nếu muốn giữ tệp tạm) để vẽ, chuyển đổi và kiểm tra dung lượng mà không ghi vào `src/` hay chạy lần đóng gói thứ hai.
+   Script đóng gói lại `dist/<id>/skin.zip`, gọi `tool/skin_preview/render.sh` qua `nix develop -c nice -n 19`, giữ đúng tên và đuôi tệp khai báo trong `preview.seekbar` (`.webp` chuyển bằng `cwebp -q 90 -m 6 -metadata none`, tự hạ chất lượng `90 → 80 → 70` nếu vượt 100 KiB; `.png` chép trực tiếp), giữ nguyên `version` trong `skin.json`, rồi chạy lại `tools/build.py` để cập nhật `dist/`, `skins.json` và bảng thư viện README. Với skin khai báo **một đường dẫn dùng chung** ở `preview.seekbar`, script ghi 1 tệp từ ảnh PNG **giao diện tối** (`seekbar-dark.png`). Thêm `--dry-run` (kèm `--out-dir <thư-mục>` nếu muốn giữ tệp tạm) để vẽ, chuyển đổi và kiểm tra dung lượng mà không ghi vào `src/` hay chạy lần đóng gói thứ hai.
 
 ## Kiểm tra, đóng gói & tự kiểm thử
 
