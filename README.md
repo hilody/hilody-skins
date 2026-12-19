@@ -6,219 +6,64 @@
 
 Official skin repository for [Hilody](https://github.com/hilody/hilody).
 
-## What is a Skin?
+Hilody skins are **data-only** visual packages (`skin.json`, static images, and optional Lottie animations) — they carry no executable code, make no network requests, and need no permissions. Seek bar skins are available first, with cover and full-app skins planned for future updates.
 
-A Hilody skin is a **data-only** visual package (`skin.json` + static images and/or Lottie JSON). Skins carry **no executable code**, make **no network requests**, and require **no permission prompts**.
+## Gallery
 
-Seek bar skins (`seekbar`) are supported first; cover and full-app skins will be added in future schema updates alongside `seekbar`.
+<!-- skins-gallery:start -->
+28 skins available.
 
-## Installation
+| Light | Dark | Skin | Description | Version | Download |
+| :---: | :---: | :--- | :--- | :---: | :---: |
+| <img src="dist/aurora/seekbar-light.webp" alt="Cực quang (light)" width="240"> | <img src="dist/aurora/seekbar-dark.webp" alt="Cực quang (dark)" width="240"> | **Cực quang**<br>`aurora` | Mirrored wave with teal-to-purple glow | 2 | [skin.zip](dist/aurora/skin.zip) |
+| <img src="dist/aurora-strands/seekbar-light.webp" alt="Dải cực quang (light)" width="240"> | <img src="dist/aurora-strands/seekbar-dark.webp" alt="Dải cực quang (dark)" width="240"> | **Dải cực quang**<br>`aurora-strands` | Four glowing teal-to-purple strands pulsing with the music | 1 | [skin.zip](dist/aurora-strands/skin.zip) |
+| <img src="dist/autumn/seekbar-light.webp" alt="Mùa thu lá bay (light)" width="240"> | <img src="dist/autumn/seekbar-dark.webp" alt="Mùa thu lá bay (dark)" width="240"> | **Mùa thu lá bay**<br>`autumn` | Warm autumn colors with drifting maple leaves | 3 | [skin.zip](dist/autumn/skin.zip) |
+| <img src="dist/bubble/seekbar-light.webp" alt="Bọt khí (light)" width="240"> | <img src="dist/bubble/seekbar-dark.webp" alt="Bọt khí (dark)" width="240"> | **Bọt khí**<br>`bubble` | Jade dots with rising bubbles | 3 | [skin.zip](dist/bubble/skin.zip) |
+| <img src="dist/car/seekbar-light.webp" alt="Xe dạo phố (light)" width="240"> | <img src="dist/car/seekbar-dark.webp" alt="Xe dạo phố (dark)" width="240"> | **Xe dạo phố**<br>`car` | Classic car cruising along a thin track | 4 | [skin.zip](dist/car/skin.zip) |
+| <img src="dist/cassette/seekbar-light.webp" alt="Băng cát-xét (light)" width="240"> | <img src="dist/cassette/seekbar-dark.webp" alt="Băng cát-xét (dark)" width="240"> | **Băng cát-xét**<br>`cassette` | Retro cassette tape with spinning reels | 3 | [skin.zip](dist/cassette/skin.zip) |
+| <img src="dist/cat/seekbar-light.webp" alt="Mèo đi dạo (light)" width="240"> | <img src="dist/cat/seekbar-dark.webp" alt="Mèo đi dạo (dark)" width="240"> | **Mèo đi dạo**<br>`cat` | Walking cat that curls up to sleep when paused | 3 | [skin.zip](dist/cat/skin.zip) |
+| <img src="dist/coffee/seekbar-light.webp" alt="Tách cà phê (light)" width="240"> | <img src="dist/coffee/seekbar-dark.webp" alt="Tách cà phê (dark)" width="240"> | **Tách cà phê**<br>`coffee` | Steaming coffee cup gliding across the bar | 3 | [skin.zip](dist/coffee/skin.zip) |
+| <img src="dist/firefly/seekbar-light.webp" alt="Đom đóm (light)" width="240"> | <img src="dist/firefly/seekbar-dark.webp" alt="Đom đóm (dark)" width="240"> | **Đom đóm**<br>`firefly` | Glowing dots with floating fireflies | 3 | [skin.zip](dist/firefly/skin.zip) |
+| <img src="dist/firefly-strands/seekbar-light.webp" alt="Dải đom đóm (light)" width="240"> | <img src="dist/firefly-strands/seekbar-dark.webp" alt="Dải đom đóm (dark)" width="240"> | **Dải đom đóm**<br>`firefly-strands` | Two warm golden strands converging with rising fireflies | 1 | [skin.zip](dist/firefly-strands/skin.zip) |
+| <img src="dist/fish/seekbar-light.webp" alt="Cá bơi (light)" width="240"> | <img src="dist/fish/seekbar-dark.webp" alt="Cá bơi (dark)" width="240"> | **Cá bơi**<br>`fish` | Swimming fish riding a gentle wave | 3 | [skin.zip](dist/fish/skin.zip) |
+| <img src="dist/flame/seekbar-light.webp" alt="Ngọn lửa (light)" width="240"> | <img src="dist/flame/seekbar-dark.webp" alt="Ngọn lửa (dark)" width="240"> | **Ngọn lửa**<br>`flame` | Height-colored fire bars with rising sparks | 3 | [skin.zip](dist/flame/skin.zip) |
+| <img src="dist/ghost/seekbar-light.webp" alt="Bóng ma nhỏ (light)" width="240"> | <img src="dist/ghost/seekbar-dark.webp" alt="Bóng ma nhỏ (dark)" width="240"> | **Bóng ma nhỏ**<br>`ghost` | Cute floating ghost on a wavy track | 3 | [skin.zip](dist/ghost/skin.zip) |
+| <img src="dist/heartbeat/seekbar-light.webp" alt="Nhịp tim (light)" width="240"> | <img src="dist/heartbeat/seekbar-dark.webp" alt="Nhịp tim (dark)" width="240"> | **Nhịp tim**<br>`heartbeat` | Rhythmic wave with floating hearts | 3 | [skin.zip](dist/heartbeat/skin.zip) |
+| <img src="dist/matrix/seekbar-light.webp" alt="Ma trận xanh (light)" width="240"> | <img src="dist/matrix/seekbar-dark.webp" alt="Ma trận xanh (dark)" width="240"> | **Ma trận xanh**<br>`matrix` | Cyberpunk neon-green bars with rising code blocks | 3 | [skin.zip](dist/matrix/skin.zip) |
+| <img src="dist/nebula-strands/seekbar-light.webp" alt="Tinh vân (light)" width="240"> | <img src="dist/nebula-strands/seekbar-dark.webp" alt="Tinh vân (dark)" width="240"> | **Tinh vân**<br>`nebula-strands` | Four per-strand colored waves converging through a glowing star | 2 | [skin.zip](dist/nebula-strands/skin.zip) |
+| <img src="dist/neon/seekbar-light.webp" alt="Neon (light)" width="240"> | <img src="dist/neon/seekbar-dark.webp" alt="Neon (dark)" width="240"> | **Neon**<br>`neon` | Pure declarative pink-to-blue glowing bars | 2 | [skin.zip](dist/neon/skin.zip) |
+| <img src="dist/notes/seekbar-light.webp" alt="Nốt nhạc (light)" width="240"> | <img src="dist/notes/seekbar-dark.webp" alt="Nốt nhạc (dark)" width="240"> | **Nốt nhạc**<br>`notes` | Music-reactive wave emitting musical notes | 3 | [skin.zip](dist/notes/skin.zip) |
+| <img src="dist/ocean/seekbar-light.webp" alt="Sóng biển (light)" width="240"> | <img src="dist/ocean/seekbar-dark.webp" alt="Sóng biển (dark)" width="240"> | **Sóng biển**<br>`ocean` | Deep-blue ocean wave with sea spray particles | 2 | [skin.zip](dist/ocean/skin.zip) |
+| <img src="dist/rainbow/seekbar-light.webp" alt="Cầu vồng (light)" width="240"> | <img src="dist/rainbow/seekbar-dark.webp" alt="Cầu vồng (dark)" width="240"> | **Cầu vồng**<br>`rainbow` | Multicolor mirrored wave with neon glow | 2 | [skin.zip](dist/rainbow/skin.zip) |
+| <img src="dist/rocket/seekbar-light.webp" alt="Tàu vũ trụ (light)" width="240"> | <img src="dist/rocket/seekbar-dark.webp" alt="Tàu vũ trụ (dark)" width="240"> | **Tàu vũ trụ**<br>`rocket` | Spaceship flying across the wave with thruster flames | 6 | [skin.zip](dist/rocket/skin.zip) |
+| <img src="dist/runner/seekbar-light.webp" alt="Người chạy (light)" width="240"> | <img src="dist/runner/seekbar-dark.webp" alt="Người chạy (dark)" width="240"> | **Người chạy**<br>`runner` | Stick figure running along a thin track | 3 | [skin.zip](dist/runner/skin.zip) |
+| <img src="dist/sakura/seekbar-light.webp" alt="Hoa anh đào (light)" width="240"> | <img src="dist/sakura/seekbar-dark.webp" alt="Hoa anh đào (dark)" width="240"> | **Hoa anh đào**<br>`sakura` | Soft pink wave with falling cherry blossom petals | 3 | [skin.zip](dist/sakura/skin.zip) |
+| <img src="dist/sakura-strands/seekbar-light.webp" alt="Dải anh đào (light)" width="240"> | <img src="dist/sakura-strands/seekbar-dark.webp" alt="Dải anh đào (dark)" width="240"> | **Dải anh đào**<br>`sakura-strands` | Three soft-pink silk strands converging with falling petals | 2 | [skin.zip](dist/sakura-strands/skin.zip) |
+| <img src="dist/snail/seekbar-light.webp" alt="Ốc sên (light)" width="240"> | <img src="dist/snail/seekbar-dark.webp" alt="Ốc sên (dark)" width="240"> | **Ốc sên**<br>`snail` | Crawling snail with a fixed-color trail | 3 | [skin.zip](dist/snail/skin.zip) |
+| <img src="dist/starfall/seekbar-light.webp" alt="Mưa sao băng (light)" width="240"> | <img src="dist/starfall/seekbar-dark.webp" alt="Mưa sao băng (dark)" width="240"> | **Mưa sao băng**<br>`starfall` | Golden wave with sparkling falling stars | 4 | [skin.zip](dist/starfall/skin.zip) |
+| <img src="dist/sunset/seekbar-light.webp" alt="Hoàng hôn (light)" width="240"> | <img src="dist/sunset/seekbar-dark.webp" alt="Hoàng hôn (dark)" width="240"> | **Hoàng hôn**<br>`sunset` | Red-to-gold sunset hills with warm glow | 2 | [skin.zip](dist/sunset/skin.zip) |
+| <img src="dist/vinyl/seekbar-light.webp" alt="Đĩa than (light)" width="240"> | <img src="dist/vinyl/seekbar-dark.webp" alt="Đĩa than (dark)" width="240"> | **Đĩa than**<br>`vinyl` | Spinning Lottie vinyl record tinted to your theme | 2 | [skin.zip](dist/vinyl/skin.zip) |
+<!-- skins-gallery:end -->
 
-> **Work in progress**: **Skin Store** and manual `.zip` skin installation are not in the current Hilody release yet; they come with the next Hilody version.
+## Install
 
-Once available in Hilody:
+> **Note:** Skin store and `.zip` skin installation ship with the next Hilody release.
 
-1. Hilody will ship with this repository built into **Skin Store** (shared repository list with Plugins).
-2. To add it manually, paste the catalog URL:
-   ```
+1. Open **Settings › Appearance › Seek bar** and tap the store button to open the **Skin store** (or open its **Repositories** page) in Hilody and tap the **Hilody skin** suggestion to add this repository.
+2. Or add the catalog URL manually:
+   ```text
    https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json
    ```
-3. You will also be able to install any packaged `.zip` file manually from [`dist/`](./dist/).
+3. Or download any `.zip` package from the gallery above (or [`dist/`](./dist/)) and choose **Skin store › `⋮` › Install from .zip file…**.
 
-## Available Seek Bar Skins (28)
+## Create Your Own
 
-<details>
-<summary>View all 28 seek bar skins</summary>
+Want to design a custom skin or contribute one to this repository? Read the [Creating Hilody Skins guide](./docs/creating-skins.md) for the `skin.json` format, asset and preview rules, validation commands, and submission steps.
 
-| ID | Name | Version | Style |
-| :--- | :--- | :---: | :--- |
-| `aurora` | Cực quang | 2 | Mirrored wave with teal-to-purple glow |
-| `aurora-strands` | Dải cực quang | 1 | Four glowing teal-to-purple strands pulsing with the music |
-| `autumn` | Mùa thu lá bay | 3 | Warm autumn colors with drifting maple leaves |
-| `bubble` | Bọt khí | 3 | Jade dots with rising bubbles |
-| `car` | Xe dạo phố | 4 | Classic car cruising along a thin track |
-| `cassette` | Băng cát-xét | 3 | Retro cassette tape with spinning reels |
-| `cat` | Mèo đi dạo | 3 | Walking cat that curls up to sleep when paused |
-| `coffee` | Tách cà phê | 3 | Steaming coffee cup gliding across the bar |
-| `firefly` | Đom đóm | 3 | Glowing dots with floating fireflies |
-| `firefly-strands` | Dải đom đóm | 1 | Two warm golden strands converging with rising fireflies |
-| `fish` | Cá bơi | 3 | Swimming fish riding a gentle wave |
-| `flame` | Ngọn lửa | 3 | Height-colored fire bars with rising sparks |
-| `ghost` | Bóng ma nhỏ | 3 | Cute floating ghost on a wavy track |
-| `heartbeat` | Nhịp tim | 3 | Rhythmic wave with floating hearts |
-| `matrix` | Ma trận xanh | 3 | Cyberpunk neon-green bars with rising code blocks |
-| `nebula-strands` | Tinh vân | 2 | Four per-strand colored waves converging through a glowing star |
-| `neon` | Neon | 2 | Pure declarative pink-to-blue glowing bars |
-| `notes` | Nốt nhạc | 3 | Music-reactive wave emitting musical notes |
-| `ocean` | Sóng biển | 2 | Deep-blue ocean wave with sea spray particles |
-| `rainbow` | Cầu vồng | 2 | Multicolor mirrored wave with neon glow |
-| `rocket` | Tàu vũ trụ | 6 | Spaceship flying across the wave with thruster flames |
-| `runner` | Người chạy | 3 | Stick figure running along a thin track |
-| `sakura` | Hoa anh đào | 3 | Soft pink wave with falling cherry blossom petals |
-| `sakura-strands` | Dải anh đào | 2 | Three soft-pink silk strands converging with falling petals |
-| `snail` | Ốc sên | 3 | Crawling snail with a fixed-color trail |
-| `starfall` | Mưa sao băng | 4 | Golden wave with sparkling falling stars |
-| `sunset` | Hoàng hôn | 2 | Red-to-gold sunset hills with warm glow |
-| `vinyl` | Đĩa than | 2 | Spinning Lottie vinyl record tinted to your theme |
+## License
 
-</details>
+Each skin declares its own license in `skin.json`. All official Hilody skins in this repository are licensed under `CC0-1.0`.
 
-## Folder Layout
+## Changelog
 
-Each skin source lives under `src/<part>/<id>/` and builds into `dist/<id>/` plus the root [`skins.json`](./skins.json) catalog:
-
-```text
-src/seekbar/<id>/
-├── skin.json                    # manifest (required, ≤ 256 KiB / 262,144 bytes)
-├── preview/
-│   ├── seekbar-light.webp       # 800 × 320 px, ≤ 100 KiB / 102,400 bytes
-│   └── seekbar-dark.webp        # (or a single preview image shared by both themes)
-└── assets/                      # optional: PNG/WebP sprites or Lottie JSON
-
-dist/<id>/
-├── skin.zip                     # deterministic zip containing skin.json, preview/, assets/
-├── seekbar-light.webp           # extracted for store listing without downloading the zip
-└── seekbar-dark.webp            # (single-preview skins extract one seekbar.<ext> file)
-```
-
-## `skin.json` Format
-
-Example:
-
-```json
-{
-  "schema": 1,
-  "id": "neon",
-  "version": 2,
-  "name": "Neon",
-  "author": "hilody",
-  "license": "CC0-1.0",
-  "description": "Thick glowing bars transitioning from pink to blue.",
-  "preview": {
-    "seekbar": {
-      "light": "preview/seekbar-light.webp",
-      "dark": "preview/seekbar-dark.webp"
-    }
-  },
-  "seekbar": {
-    "track": { "kind": "bars", "density": "loose", "color": "grad", "rest": "outline" },
-    "colors": { "primary": "#ff4fd8", "secondary": "#4fd8ff" },
-    "glow": 8
-  }
-}
-```
-
-### Top-Level Keys
-
-| Key | Required | Rules |
-| :--- | :---: | :--- |
-| `schema` | Yes | Must be `1`. |
-| `id` | Yes | `^[a-z0-9][a-z0-9_-]{0,63}$`, must match folder name and be unique across the repo. |
-| `version` | Yes | Integer `1..1,000,000` (monotonically incremented on updates). |
-| `name` | Yes | Single-paragraph text, `1..40` Unicode code points (no line breaks, control chars, or repeated spaces). |
-| `author` | Yes | Single-paragraph text, `1..40` Unicode code points. |
-| `license` | Yes | Single-paragraph text, `1..64` Unicode code points (e.g. `CC0-1.0`). |
-| `description` | No | Single-paragraph text, `0..200` Unicode code points. |
-| `preview` | Yes | Object mapping each skin part (`seekbar`) to `{ "light": "...", "dark": "..." }` or a single path string used for both themes. |
-| `seekbar` | Yes* | Declarative seek bar definition (*required for seek bar skins). |
-
-> **Text length units**: Lengths for `name`, `author`, `license`, and `description` are counted in **Unicode code points** (matching Python `len()` and Dart `runes.length`).
->
-> **Unknown keys**: The Hilody app ignores unknown keys so skins written for newer versions still open on older app builds. In this repository, `tools/check.py` **treats unknown keys as errors** to catch typos before publishing.
-
-### `seekbar` Block Schema
-
-Colors (`SkinColor`) accept a theme role (`primary`, `secondary`, `tertiary`, `onSurface`, `onSurfaceVariant`) or a 6-digit hex color `#rrggbb` (no alpha).
-
-#### Top-level `seekbar` keys
-
-| Key | Required | Rules & Defaults |
-| :--- | :---: | :--- |
-| `track` | Yes | Track geometry and style (see below). |
-| `colors` | No | `{ "primary"?: SkinColor, "secondary"?: SkinColor }` (omitted follows active theme). |
-| `baseline` | No | Number `0.2..0.9` (default `0.5`), vertical anchor fraction inside the 72 dp seek bar band. |
-| `glow` | No | Number `0..16` (default `0`), glow radius. |
-| `thumb` | No | Custom sprite strip or Lottie animation riding at the playhead. |
-| `emitter` | No | Particle emitter spawning images from the playhead while playing. |
-
-#### `seekbar.track`
-
-Requires `kind`. Only keys belonging to the chosen `kind` are permitted:
-
-| `kind` | Allowed keys & values |
-| :--- | :--- |
-| `bars`, `dots`, `line`, `mirror` | `density`: `loose` \| `mid` *(default)* \| `dense`; `color`: `solid` *(default)* \| `grad` \| `height`; `rest`: `dim` *(default)* \| `outline` \| `hide` |
-| `squig` | `amplitude`: `low` \| `mid` *(default)* \| `high`; `wavelength`: `short` \| `mid` *(default)* \| `long`; `motion`: `drift` *(default)* \| `music` \| `still`; `thumb`: `bar` *(default)* \| `dot` \| `none` |
-| `strands` | `count`: integer `2..4` *(default `4`)*; `amplitude`: `low` \| `mid` *(default)* \| `high`; `motion`: `drift` \| `music` *(default)* \| `still`; `thumb`: `bar` *(default)* \| `dot` \| `none`; `color`: `solid` *(default)* \| `grad` \| `perStrand`; `pinch`: boolean *(default `false`)* |
-| `flat` | `thickness`: `thin` \| `mid` *(default)* \| `thick`; `stroke`: `solid` *(default)* \| `dots` \| `dashes`; `thumb`: `bar` *(default)* \| `dot` \| `none`; `color`: `solid` *(default)* \| `grad` |
-
-#### `seekbar.thumb`
-
-Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
-
-- **Common keys**:
-  - `size` *(required)*: `[width, height]` in dp, each `4..32` (thumbs are capped at `32 × 32` dp so they always fit inside the seek bar bleed margin).
-  - `anchor`: `[x, y]`, each `0..1` (default `[0.5, 0.5]`).
-- **Sprite (`image`)**:
-  - `image` *(required)*: `assets/<name>.png` or `.webp` (`[A-Za-z0-9_.-]{1,64}`).
-  - `frames`: integer `1..64` (default `1`); image pixel width must be divisible by `frames`.
-  - `fps`: integer `1..30` (default `12`).
-  - `tint`: `SkinColor`.
-  - `paused`: integer `0..frames-1` (default `0`).
-- **Lottie (`lottie`)**:
-  - `lottie` *(required)*: `assets/<name>.json` (≤ 256 KiB; validated against the strict safe-subset whitelist in `tools/lottie_rules.py`: shape/null layers only, 1–20 layers, ≤ 300 frames, `fr` 1–60, canvas 1–1024, no expressions, mattes, effects, slots, or dashed strokes).
-  - `recolor`: `{ "<groupName>": SkinColor }` (max 8 group names, each matching a shape group `nm` in the Lottie file).
-  - `paused`: frame index (`0 <= paused < op - ip`) or `"freeze"` (default `0`).
-
-#### `seekbar.emitter`
-
-| Key | Required | Rules |
-| :--- | :---: | :--- |
-| `image` | Yes | `assets/<name>.png` or `.webp`. |
-| `size` | Yes | `[width, height]` in dp: width `4..64`, height `4..72`. |
-| `rate` | Yes | Number `0 < rate <= 20` particles per second. |
-| `life` | Yes | `[min, max]` seconds with `0 < min <= max <= 3`. |
-| `velocity` | Yes | `{ "x": [min, max], "y": [min, max] }` in px/s, each `-200..200` with `min <= max`. |
-| `anchor` | No | `[x, y]`, each `0..1`. |
-| `tint` | No | `SkinColor`. |
-| `spin` | No | `[min, max]` deg/s within `-720..720` (`min <= max`). |
-| `fade` | No | Boolean (`true` or `false`). |
-
-#### Package & Asset Limits
-
-All file-size limits use **binary units** (KiB = 1,024 bytes, MiB = 1,048,576 bytes):
-
-- `skin.json`: ≤ 256 KiB (`262,144` bytes), valid UTF-8 JSON without duplicate keys.
-- Total unpacked size ≤ 1 MiB (`1,048,576` bytes); compressed `skin.zip` ≤ 1 MiB (`1,048,576` bytes).
-- Asset images (`assets/*.png|webp`): static PNG or WebP (extension must match file header; no APNG or animated WebP), ≤ 512 KiB (`524,288` bytes), each side `1..2048` px.
-- No `.js` files and no unreferenced files inside the skin folder.
-- Full rendering and runtime specification: [`docs/plugin-host-api.md#seekbar-plugins`](https://github.com/hilody/hilody/blob/dev/docs/plugin-host-api.md#seekbar-plugins) in the main Hilody repository (`dev` branch).
-
-## Preview Rules
-
-- Under `preview.seekbar`, provide either both theme variants (`{ "light": "preview/seekbar-light.webp", "dark": "preview/seekbar-dark.webp" }`) or a **single path string** (e.g. `"preview/seekbar.webp"`) when the skin has one color variant for both themes.
-- Format: static WebP or PNG (extension must match header; no animated images).
-- Dimensions: **exactly `800 × 320` px** for `seekbar` (and never exceeding 2048 px on any side).
-- File size: **≤ 100 KiB (`102,400` bytes)** each (binary KiB).
-- Previews are stored inside `skin.zip` (for offline display in Installed Skins) and extracted to `dist/<id>/` (for Store listings without downloading packages). For single-string previews, `tools/build.py` extracts one file (`dist/<id>/seekbar.<ext>`) and sets both `light` and `dark` in `skins.json` to that file so the app always reads one catalog shape.
-
-## Known Gaps
-
-- **Interim previews**: The current seek bar preview images were captured from the web mockup renderer and will be redrawn using the Hilody app's own renderer once it ships. In particular, the 3 `*-strands` skins with particle emitters (`firefly-strands`, `nebula-strands`, `sakura-strands`) currently show no particles in their interim previews.
-- **Hostile rule test suite**: `tools/test_tools.py` currently covers core schema, preview, type-safety, and deterministic-build checks. Porting the full hostile seekbar rule tests and Lottie fixture/limit suites from `hilody-plugins` is planned as a follow-up.
-
-## Check, Build & Test
-
-Requires Python 3.10+ (standard library only):
-
-```bash
-python3 tools/check.py        # validate all skins under src/*/<id>/
-python3 tools/build.py        # run checks, build dist/<id>/skin.zip + previews, write skins.json
-python3 tools/test_tools.py   # run checker and deterministic build self-tests
-```
-
-The one-off migration converter kept for reference (idempotent, re-runnable):
-
-```bash
-python3 tools/import_from_plugins.py /path/to/hilody-plugins
-```
+See [`CHANGELOG.md`](./CHANGELOG.md) for repository updates.

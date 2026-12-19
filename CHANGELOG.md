@@ -13,3 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added validation, build, import, and self-test tooling (`tools/check.py`, `tools/lottie_rules.py`, `tools/build.py`, `tools/import_from_plugins.py`, `tools/test_tools.py`).
 - Generated deterministic `dist/<id>/skin.zip` packages, extracted previews, and the root `skins.json` catalog.
 - Added English (`README.md`) and Vietnamese (`README.vi.md`) documentation covering the skin format, every `seekbar` key, preview rules, and build commands.
+- Added standalone skin-authoring guides in English (`docs/creating-skins.md`) and Vietnamese (`docs/creating-skins.vi.md`) with a table of contents, local `.zip` testing steps, and PR submission instructions.
+
+### Changed
+- Rewrote `README.md` and `README.vi.md` into concise user-facing READMEs featuring a full light/dark preview gallery, install instructions, and links to the skin-making guides.
+- Updated `tools/build.py` to regenerate the gallery tables between `<!-- skins-gallery:start -->` and `<!-- skins-gallery:end -->` in both READMEs on every build, and added gallery sync and image-existence checks to `tools/test_tools.py`.

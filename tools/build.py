@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Validate all skins, build dist/<id>/skin.zip + previews, and write skins.json.
+"""Validate all skins, build dist/<id>/skin.zip + previews, write skins.json,
+and update the skin gallery tables in README.md and README.vi.md.
 
 Usage:
-  python3 tools/build.py
+  python3 -I tools/build.py
 """
 import hashlib
+import html
 import importlib.util
 import io
 import json
 import pathlib
+import re
 import shutil
 import zipfile
 
@@ -17,6 +20,50 @@ CATALOG_META = {"name": "Hilody skins", "author": "hilody"}
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 MAX_CATALOG_SKINS = 500
 MAX_CATALOG_BYTES = 1024 * 1024
+
+GALLERY_START = "<!-- skins-gallery:start -->"
+GALLERY_END = "<!-- skins-gallery:end -->"
+GALLERY_IMG_WIDTH = 240
+README_TARGETS = (
+    ("README.md", "en"),
+    ("README.vi.md", "vi"),
+)
+
+# Short English descriptions for skins whose skin.json manifest uses Vietnamese.
+# Any skin not listed here falls back to its manifest description.
+EN_DESCRIPTIONS: dict[str, str] = {
+    "aurora": "Mirrored wave with teal-to-purple glow",
+    "aurora-strands": "Four glowing teal-to-purple strands pulsing with the music",
+    "autumn": "Warm autumn colors with drifting maple leaves",
+    "bubble": "Jade dots with rising bubbles",
+    "car": "Classic car cruising along a thin track",
+    "cassette": "Retro cassette tape with spinning reels",
+    "cat": "Walking cat that curls up to sleep when paused",
+    "coffee": "Steaming coffee cup gliding across the bar",
+    "firefly": "Glowing dots with floating fireflies",
+    "firefly-strands": "Two warm golden strands converging with rising fireflies",
+    "fish": "Swimming fish riding a gentle wave",
+    "flame": "Height-colored fire bars with rising sparks",
+    "ghost": "Cute floating ghost on a wavy track",
+    "heartbeat": "Rhythmic wave with floating hearts",
+    "matrix": "Cyberpunk neon-green bars with rising code blocks",
+    "nebula-strands": "Four per-strand colored waves converging through a glowing star",
+    "neon": "Pure declarative pink-to-blue glowing bars",
+    "notes": "Music-reactive wave emitting musical notes",
+    "ocean": "Deep-blue ocean wave with sea spray particles",
+    "rainbow": "Multicolor mirrored wave with neon glow",
+    "rocket": "Spaceship flying across the wave with thruster flames",
+    "runner": "Stick figure running along a thin track",
+    "sakura": "Soft pink wave with falling cherry blossom petals",
+    "sakura-strands": "Three soft-pink silk strands converging with falling petals",
+    "snail": "Crawling snail with a fixed-color trail",
+    "starfall": "Golden wave with sparkling falling stars",
+    "sunset": "Red-to-gold sunset hills with warm glow",
+    "vinyl": "Spinning Lottie vinyl record tinted to your theme",
+}
+
+_IMG_SRC_RE = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"')
+_LINK_HREF_RE = re.compile(r'\]\(([^)\s]+)\)')
 
 _spec = importlib.util.spec_from_file_location(
     "check",
@@ -38,6 +85,25 @@ def zip_skin(skin_dir: pathlib.Path) -> bytes:
     return buf.getvalue()
 
 
+def preview_outputs(skin_id: str, manifest: dict, parts: list[str]) -> dict[str, dict[str, str]]:
+    """Compute the extracted dist/<id>/ preview paths for a validated manifest."""
+    preview_out: dict[str, dict[str, str]] = {}
+    for part in parts:
+        preview_out[part] = {}
+        raw_pv = manifest["preview"][part]
+        if isinstance(raw_pv, str):
+            ext = pathlib.Path(raw_pv).suffix.lower()
+            rel_out = f"dist/{skin_id}/{part}{ext}"
+            preview_out[part]["light"] = rel_out
+            preview_out[part]["dark"] = rel_out
+        else:
+            for mode in ("light", "dark"):
+                rel_src = raw_pv[mode]
+                ext = pathlib.Path(rel_src).suffix.lower()
+                preview_out[part][mode] = f"dist/{skin_id}/{part}-{mode}{ext}"
+    return preview_out
+
+
 def build_one(skin_dir: pathlib.Path, manifest: dict, parts: list[str], dist_dir: pathlib.Path) -> dict:
     skin_id = manifest["id"]
     out_dir = dist_dir / skin_id
@@ -48,26 +114,19 @@ def build_one(skin_dir: pathlib.Path, manifest: dict, parts: list[str], dist_dir
     zip_path.write_bytes(zip_bytes)
 
     expected_files = {"skin.zip"}
-    preview_out: dict[str, dict[str, str]] = {}
+    preview_out = preview_outputs(skin_id, manifest, parts)
     for part in parts:
-        preview_out[part] = {}
         raw_pv = manifest["preview"][part]
         if isinstance(raw_pv, str):
-            ext = pathlib.Path(raw_pv).suffix.lower()
-            out_name = f"{part}{ext}"
+            out_name = pathlib.Path(preview_out[part]["light"]).name
             (out_dir / out_name).write_bytes((skin_dir / raw_pv).read_bytes())
             expected_files.add(out_name)
-            rel_out = f"dist/{skin_id}/{out_name}"
-            preview_out[part]["light"] = rel_out
-            preview_out[part]["dark"] = rel_out
         else:
             for mode in ("light", "dark"):
                 rel_src = raw_pv[mode]
-                ext = pathlib.Path(rel_src).suffix.lower()
-                out_name = f"{part}-{mode}{ext}"
+                out_name = pathlib.Path(preview_out[part][mode]).name
                 (out_dir / out_name).write_bytes((skin_dir / rel_src).read_bytes())
                 expected_files.add(out_name)
-                preview_out[part][mode] = f"dist/{skin_id}/{out_name}"
 
     for existing in sorted(out_dir.iterdir()):
         if existing.name not in expected_files:
@@ -92,6 +151,201 @@ def build_one(skin_dir: pathlib.Path, manifest: dict, parts: list[str], dist_dir
     entry["sha256"] = hashlib.sha256(zip_bytes).hexdigest()
     entry["preview"] = preview_out
     return entry
+
+
+def _md_cell(text: str) -> str:
+    return (
+        text.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("|", "&#124;")
+        .replace("\r", " ")
+        .replace("\n", " ")
+    )
+
+
+def _img_tag(src: str, alt: str) -> str:
+    safe_src = html.escape(src, quote=True)
+    safe_alt = html.escape(alt, quote=True).replace("|", "&#124;")
+    return f'<img src="{safe_src}" alt="{safe_alt}" width="{GALLERY_IMG_WIDTH}">'
+
+
+def _skin_description(skin: dict, lang: str) -> str:
+    if lang == "en":
+        return skin.get("description_en") or EN_DESCRIPTIONS.get(skin["id"]) or skin.get("description", "")
+    if lang == "vi":
+        return skin.get("description_vi") or skin.get("description") or EN_DESCRIPTIONS.get(skin["id"], "")
+    raise ValueError(f"Unsupported README language: {lang!r}")
+
+
+def _primary_preview(skin: dict) -> dict[str, str]:
+    preview = skin.get("preview")
+    if not isinstance(preview, dict):
+        return {}
+    if isinstance(preview.get("seekbar"), dict):
+        return preview["seekbar"]
+    for part in skin.get("parts", ()):
+        if isinstance(preview.get(part), dict):
+            return preview[part]
+    return {}
+
+
+def render_gallery(skins: list[dict], lang: str) -> str:
+    """Render the Markdown gallery table for README.md (en) or README.vi.md (vi)."""
+    count = len(skins)
+    if lang == "en":
+        summary = f"{count} skin available." if count == 1 else f"{count} skins available."
+        header = "| Light | Dark | Skin | Description | Version | Download |"
+        light_label, dark_label = "light", "dark"
+    elif lang == "vi":
+        summary = f"Hiện có {count} skin."
+        header = "| Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |"
+        light_label, dark_label = "sáng", "tối"
+    else:
+        raise ValueError(f"Unsupported README language: {lang!r}")
+
+    lines = [
+        summary,
+        "",
+        header,
+        "| :---: | :---: | :--- | :--- | :---: | :---: |",
+    ]
+    for skin in skins:
+        skin_id = skin["id"]
+        name = skin["name"]
+        version = skin["version"]
+        path = skin["path"]
+        desc = _md_cell(_skin_description(skin, lang))
+        pv = _primary_preview(skin)
+        light_src = pv.get("light")
+        dark_src = pv.get("dark")
+        light_cell = _img_tag(light_src, f"{name} ({light_label})") if light_src else "—"
+        dark_cell = _img_tag(dark_src, f"{name} ({dark_label})") if dark_src else "—"
+        skin_cell = f"**{_md_cell(name)}**<br>`{skin_id}`"
+        zip_cell = f"[skin.zip]({path})"
+        lines.append(f"| {light_cell} | {dark_cell} | {skin_cell} | {desc} | {version} | {zip_cell} |")
+    return "\n".join(lines)
+
+
+def _find_gallery_span(content: str, label: str) -> tuple[int, int]:
+    start_count = content.count(GALLERY_START)
+    end_count = content.count(GALLERY_END)
+    if start_count != 1 or end_count != 1:
+        raise ValueError(
+            f"{label}: expected exactly one {GALLERY_START!r} and {GALLERY_END!r} marker "
+            f"(found {start_count} start, {end_count} end)"
+        )
+    start_idx = content.index(GALLERY_START) + len(GALLERY_START)
+    end_idx = content.index(GALLERY_END)
+    if start_idx > end_idx:
+        raise ValueError(f"{label}: {GALLERY_START!r} appears after {GALLERY_END!r}")
+    return start_idx, end_idx
+
+
+def extract_gallery_block(content: str, label: str = "README") -> str:
+    start_idx, end_idx = _find_gallery_span(content, label)
+    return content[start_idx:end_idx].strip("\r\n")
+
+
+def replace_gallery_block(content: str, gallery: str, label: str = "README") -> str:
+    start_idx, end_idx = _find_gallery_span(content, label)
+    return f"{content[:start_idx]}\n{gallery}\n{content[end_idx:]}"
+
+
+def update_readmes(root: pathlib.Path, skins: list[dict]) -> list[str]:
+    updated: list[str] = []
+    for filename, lang in README_TARGETS:
+        readme_path = root / filename
+        if not readme_path.is_file():
+            continue
+        content = readme_path.read_text(encoding="utf-8")
+        new_content = replace_gallery_block(content, render_gallery(skins, lang), label=filename)
+        readme_path.write_text(new_content, encoding="utf-8", newline="\n")
+        updated.append(filename)
+    return updated
+
+
+def gallery_entries_from_src(src_dir: pathlib.Path) -> list[dict]:
+    """Build expected gallery-relevant catalog entries directly from src/*/<id>/."""
+    validated = check.check_all(src_dir, quiet=True)
+    entries: list[dict] = []
+    for _, manifest, parts in validated:
+        skin_id = manifest["id"]
+        entry: dict = {
+            "id": skin_id,
+            "name": manifest["name"],
+            "version": manifest["version"],
+            "parts": parts,
+            "path": f"dist/{skin_id}/skin.zip",
+            "preview": preview_outputs(skin_id, manifest, parts),
+        }
+        if "description" in manifest:
+            entry["description"] = manifest["description"]
+        entries.append(entry)
+    entries.sort(key=lambda s: s["id"])
+    return entries
+
+
+def _check_relative_asset(root: pathlib.Path, rel: str, label: str) -> None:
+    if not rel or rel.startswith("/") or "://" in rel or ".." in pathlib.PurePosixPath(rel).parts:
+        raise ValueError(f"{label}: expected repo-relative path, got {rel!r}")
+    target = root / rel
+    if not target.is_file():
+        raise ValueError(f"{label}: referenced file does not exist: {rel}")
+
+
+def check_readmes_in_sync(root: pathlib.Path = ROOT) -> None:
+    """Verify skins.json and both README galleries match src/ and every linked file exists."""
+    expected_entries = gallery_entries_from_src(root / "src")
+
+    catalog_path = root / "skins.json"
+    if not catalog_path.is_file():
+        raise ValueError("skins.json is missing; run python3 -I tools/build.py")
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    catalog_skins = catalog.get("skins")
+    if not isinstance(catalog_skins, list):
+        raise ValueError("skins.json: missing 'skins' list")
+
+    catalog_projected = [
+        {
+            k: s[k]
+            for k in ("id", "name", "version", "description", "parts", "path", "preview")
+            if k in s
+        }
+        for s in catalog_skins
+    ]
+    if catalog_projected != expected_entries:
+        raise ValueError("skins.json is out of sync with src/; run python3 -I tools/build.py")
+
+    for filename, lang in README_TARGETS:
+        readme_path = root / filename
+        if not readme_path.is_file():
+            raise ValueError(f"{filename} is missing")
+        content = readme_path.read_text(encoding="utf-8")
+        actual = extract_gallery_block(content, label=filename)
+        expected = render_gallery(expected_entries, lang)
+        if actual != expected:
+            raise ValueError(f"{filename} gallery is out of sync with build output; run python3 -I tools/build.py")
+
+        img_paths = _IMG_SRC_RE.findall(actual)
+        expected_img_count = sum(
+            int(bool(_primary_preview(s).get("light"))) + int(bool(_primary_preview(s).get("dark")))
+            for s in expected_entries
+        )
+        if len(img_paths) != expected_img_count:
+            raise ValueError(
+                f"{filename}: expected {expected_img_count} gallery image(s), found {len(img_paths)}"
+            )
+        for rel in img_paths:
+            _check_relative_asset(root, rel, f"{filename} gallery image")
+
+        link_paths = _LINK_HREF_RE.findall(actual)
+        if len(link_paths) != len(expected_entries):
+            raise ValueError(
+                f"{filename}: expected {len(expected_entries)} gallery package link(s), found {len(link_paths)}"
+            )
+        for rel in link_paths:
+            _check_relative_asset(root, rel, f"{filename} gallery package link")
 
 
 def build_all(root: pathlib.Path = ROOT, quiet: bool = False) -> dict:
@@ -122,8 +376,15 @@ def build_all(root: pathlib.Path = ROOT, quiet: bool = False) -> dict:
     if len(catalog_bytes) > MAX_CATALOG_BYTES:
         raise SystemExit(f"skins.json is {len(catalog_bytes)} bytes (max {MAX_CATALOG_BYTES})")
     (root / "skins.json").write_bytes(catalog_bytes)
+
+    try:
+        updated_readmes = update_readmes(root, skins)
+    except ValueError as e:
+        raise SystemExit(str(e))
+
     if not quiet:
-        print(f"{len(skins)} skin(s) built -> skins.json ({len(catalog_bytes)} bytes)")
+        extra = f", {', '.join(updated_readmes)}" if updated_readmes else ""
+        print(f"{len(skins)} skin(s) built -> skins.json ({len(catalog_bytes)} bytes){extra}")
     return catalog
 
 
