@@ -285,12 +285,122 @@ def test_cli_wrong_type_no_traceback() -> None:
         assert "seekbar.track.kind" in proc.stderr, f"expected clear error line, got: {proc.stderr!r}"
 
 
+def _write_skin(root: pathlib.Path, skin_id: str, manifest: dict, files: dict[str, bytes]) -> None:
+    skin_dir = root / "src" / "seekbar" / skin_id
+    for rel, data in files.items():
+        target = skin_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    (skin_dir / "skin.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def _write_stub_readmes(root: pathlib.Path) -> None:
+    stub = (
+        "# test\n\n"
+        f"{build.GALLERY_START}\n"
+        f"{build.GALLERY_END}\n"
+    )
+    (root / "README.md").write_text(stub, encoding="utf-8", newline="\n")
+    (root / "README.vi.md").write_text(stub, encoding="utf-8", newline="\n")
+
+
+def _expect_sync_error(label: str, root: pathlib.Path, expected_substr: str) -> None:
+    try:
+        build.check_readmes_in_sync(root)
+    except ValueError as e:
+        assert expected_substr in str(e), f"{label}: got {e!r}, expected {expected_substr!r}"
+        return
+    raise AssertionError(f"{label}: expected sync error containing {expected_substr!r}, but passed")
+
+
+def test_repo_readmes_in_sync() -> None:
+    build.check_readmes_in_sync(build.ROOT)
+
+
+def test_readme_gallery_sync_and_drift() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        _write_stub_readmes(root)
+
+        m1, f1 = base_skin()
+        _write_skin(root, "demo", m1, f1)
+
+        build.build_all(root, quiet=True)
+        build.check_readmes_in_sync(root)
+
+        en_readme = (root / "README.md").read_text(encoding="utf-8")
+        vi_readme = (root / "README.vi.md").read_text(encoding="utf-8")
+        assert "| Light | Dark | Skin | Description | Version | Download |" in en_readme
+        assert "| Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |" in vi_readme
+        assert 'src="dist/demo/seekbar-light.webp"' in en_readme
+        assert 'src="dist/demo/seekbar-dark.webp"' in en_readme
+        assert f'width="{build.GALLERY_IMG_WIDTH}"' in en_readme
+        assert "[skin.zip](dist/demo/skin.zip)" in en_readme
+        assert "[skin.zip](dist/demo/skin.zip)" in vi_readme
+
+        # Adding a skin without rebuilding must fail the sync check.
+        m2, f2 = base_skin()
+        m2["id"] = "extra"
+        m2["name"] = "Extra"
+        m2["description"] = "Second test skin."
+        _write_skin(root, "extra", m2, f2)
+        _expect_sync_error("added skin without rebuild", root, "out of sync")
+
+        # Rebuilding restores sync.
+        build.build_all(root, quiet=True)
+        build.check_readmes_in_sync(root)
+
+        # Drifting README gallery (e.g. stale README.md) must fail the sync check.
+        drifted = (root / "README.md").read_text(encoding="utf-8").replace("Second test skin.", "Stale text.")
+        (root / "README.md").write_text(drifted, encoding="utf-8", newline="\n")
+        _expect_sync_error("stale README.md gallery", root, "README.md gallery is out of sync")
+
+        # Deleting a referenced gallery preview image must fail the sync check.
+        build.build_all(root, quiet=True)
+        (root / "dist" / "extra" / "seekbar-dark.webp").unlink()
+        _expect_sync_error("missing gallery image", root, "does not exist")
+
+        # Rebuilding restores the image and passes again.
+        build.build_all(root, quiet=True)
+        build.check_readmes_in_sync(root)
+
+
+def test_readme_gallery_single_preview_and_escaping() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        _write_stub_readmes(root)
+
+        m, f = base_skin()
+        pv = f["preview/seekbar-light.webp"]
+        m["id"] = "mono"
+        m["name"] = 'A | "B" <C>'
+        m["description"] = "Desc | <tag>"
+        m["preview"]["seekbar"] = "preview/seekbar.webp"
+        files = {
+            "skin.json": json.dumps(m).encode("utf-8"),
+            "preview/seekbar.webp": pv,
+        }
+        _write_skin(root, "mono", m, files)
+
+        build.build_all(root, quiet=True)
+        build.check_readmes_in_sync(root)
+
+        en_gallery = build.extract_gallery_block((root / "README.md").read_text(encoding="utf-8"))
+        assert en_gallery.count('src="dist/mono/seekbar.webp"') == 2
+        assert "**A &#124; \"B\" &lt;C&gt;**<br>`mono`" in en_gallery
+        assert "Desc &#124; &lt;tag&gt;" in en_gallery
+        assert 'alt="A &#124; &quot;B&quot; &lt;C&gt; (light)"' in en_gallery
+
+
 def main() -> None:
     test_checks()
     test_deterministic_build()
     test_single_preview_build()
     test_cli_wrong_type_no_traceback()
-    print("test_tools ok: all check assertions and deterministic build passed")
+    test_repo_readmes_in_sync()
+    test_readme_gallery_sync_and_drift()
+    test_readme_gallery_single_preview_and_escaping()
+    print("test_tools ok: all check, deterministic build, and README gallery sync tests passed")
 
 
 if __name__ == "__main__":

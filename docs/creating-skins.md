@@ -1,0 +1,213 @@
+<p align="right">
+  <a href="../README.md">← Back to README</a> · <strong>English</strong> · <a href="creating-skins.vi.md">Tiếng Việt</a>
+</p>
+
+# Creating Hilody Skins
+
+This guide covers the `skin.json` format, asset and package limits, preview rules, local validation/build tooling, testing a `.zip` skin in Hilody, and submitting a skin to `hilody-skins`.
+
+## Contents
+
+- [What is a Skin?](#what-is-a-skin)
+- [Folder Layout](#folder-layout)
+- [`skin.json` Format](#skinjson-format)
+  - [Top-Level Keys](#top-level-keys)
+  - [`seekbar` Block Schema](#seekbar-block-schema)
+- [Package & Asset Limits](#package--asset-limits)
+- [Preview Rules](#preview-rules)
+- [Check, Build & Test](#check-build--test)
+- [Testing Locally in Hilody](#testing-locally-in-hilody)
+- [Submitting a Skin (PR)](#submitting-a-skin-pr)
+- [Known Gaps](#known-gaps)
+
+## What is a Skin?
+
+A Hilody skin is a **data-only** visual package (`skin.json` + static images and/or Lottie JSON). Skins carry **no executable code**, make **no network requests**, and require **no permission prompts**.
+
+Seek bar skins (`seekbar`) are supported first; cover and full-app skins will be added in future schema updates alongside `seekbar`.
+
+## Folder Layout
+
+Each skin source lives under `src/<part>/<id>/` and builds into `dist/<id>/` plus the root [`skins.json`](../skins.json) catalog:
+
+```text
+src/seekbar/<id>/
+├── skin.json                    # manifest (required, ≤ 256 KiB / 262,144 bytes)
+├── preview/
+│   ├── seekbar-light.webp       # 800 × 320 px, ≤ 100 KiB / 102,400 bytes
+│   └── seekbar-dark.webp        # (or a single preview image shared by both themes)
+└── assets/                      # optional: PNG/WebP sprites or Lottie JSON
+
+dist/<id>/
+├── skin.zip                     # deterministic zip containing skin.json, preview/, assets/
+├── seekbar-light.webp           # extracted for store listing without downloading the zip
+└── seekbar-dark.webp            # (single-preview skins extract one seekbar.<ext> file)
+```
+
+## `skin.json` Format
+
+Example (`src/seekbar/neon/skin.json`):
+
+```json
+{
+  "schema": 1,
+  "id": "neon",
+  "version": 2,
+  "name": "Neon",
+  "author": "hilody",
+  "license": "CC0-1.0",
+  "description": "Thick glowing bars transitioning from pink to blue.",
+  "preview": {
+    "seekbar": {
+      "light": "preview/seekbar-light.webp",
+      "dark": "preview/seekbar-dark.webp"
+    }
+  },
+  "seekbar": {
+    "track": { "kind": "bars", "density": "loose", "color": "grad", "rest": "outline" },
+    "colors": { "primary": "#ff4fd8", "secondary": "#4fd8ff" },
+    "glow": 8
+  }
+}
+```
+
+### Top-Level Keys
+
+| Key | Required | Rules |
+| :--- | :---: | :--- |
+| `schema` | Yes | Must be `1`. |
+| `id` | Yes | `^[a-z0-9][a-z0-9_-]{0,63}$`, must match folder name and be unique across the repo. |
+| `version` | Yes | Integer `1..1,000,000` (monotonically incremented on updates; the Hilody app accepts up to `2,147,483,647`). |
+| `name` | Yes | Single-paragraph text, `1..40` Unicode code points (no line breaks, control chars, leading/trailing spaces, or repeated spaces). |
+| `author` | Yes* | Single-paragraph text, `1..40` Unicode code points (*required by `tools/check.py` in this repository; optional in the Hilody app). |
+| `license` | Yes | Single-paragraph text, `1..64` Unicode code points (e.g. `CC0-1.0`). |
+| `description` | No | Single-paragraph text, `0..200` Unicode code points. |
+| `preview` | Yes* | Object mapping each skin part (`seekbar`) to `{ "light": "...", "dark": "..." }` or a single path string used for both themes (*required by `tools/check.py` in this repository; optional in the Hilody app — see [Preview Rules](#preview-rules)). |
+| `seekbar` | Yes† | Declarative seek bar definition (†required for seek bar skins). |
+
+> **Text length units**: Lengths for `name`, `author`, `license`, and `description` are counted in **Unicode code points** (matching Python `len()` and Dart `runes.length`).
+>
+> **Unknown keys**: The Hilody app ignores unknown keys so skins written for newer versions still open on older app builds. In this repository, `tools/check.py` **treats unknown keys as errors** to catch typos before publishing.
+
+### `seekbar` Block Schema
+
+Colors (`SkinColor`) accept a theme role (`primary`, `secondary`, `tertiary`, `onSurface`, `onSurfaceVariant`) or a 6-digit hex color `#rrggbb` (no alpha).
+
+#### Top-level `seekbar` keys
+
+| Key | Required | Rules & Defaults |
+| :--- | :---: | :--- |
+| `track` | Yes | Track geometry and style (see below). |
+| `colors` | No | `{ "primary"?: SkinColor, "secondary"?: SkinColor }` (omitted follows active theme). |
+| `baseline` | No | Number `0.2..0.9` (default `0.5`), vertical anchor fraction inside the 72 dp seek bar band. |
+| `glow` | No | Number `0..16` (default `0`), glow radius. |
+| `thumb` | No | Custom sprite strip or Lottie animation riding at the playhead. |
+| `emitter` | No | Particle emitter spawning images from the playhead while playing. |
+
+#### `seekbar.track`
+
+Requires `kind`. Only keys belonging to the chosen `kind` are permitted:
+
+| `kind` | Allowed keys & values |
+| :--- | :--- |
+| `bars`, `dots`, `line`, `mirror` | `density`: `loose` \| `mid` *(default)* \| `dense`; `color`: `solid` *(default)* \| `grad` \| `height`; `rest`: `dim` *(default)* \| `outline` \| `hide` |
+| `squig` | `amplitude`: `low` \| `mid` *(default)* \| `high`; `wavelength`: `short` \| `mid` *(default)* \| `long`; `motion`: `drift` *(default)* \| `music` \| `still`; `thumb`: `bar` *(default)* \| `dot` \| `none` |
+| `strands` | `count`: integer `2..4` *(default `4`)*; `amplitude`: `low` \| `mid` *(default)* \| `high`; `motion`: `drift` \| `music` *(default)* \| `still`; `thumb`: `bar` *(default)* \| `dot` \| `none`; `color`: `solid` *(default)* \| `grad` \| `perStrand`; `pinch`: boolean *(default `false`)* |
+| `flat` | `thickness`: `thin` \| `mid` *(default)* \| `thick`; `stroke`: `solid` *(default)* \| `dots` \| `dashes`; `thumb`: `bar` *(default)* \| `dot` \| `none`; `color`: `solid` *(default)* \| `grad` |
+
+#### `seekbar.thumb`
+
+Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
+
+- **Common keys**:
+  - `size` *(required)*: `[width, height]` in dp, each `4..32` (thumbs are capped at `32 × 32` dp so they always fit inside the seek bar bleed margin).
+  - `anchor`: `[x, y]`, each `0..1` (default `[0.5, 0.5]`).
+- **Sprite (`image`)**:
+  - `image` *(required)*: `assets/<name>.png` or `.webp` (`[A-Za-z0-9_.-]{1,64}`).
+  - `frames`: integer `1..64` (default `1`); image pixel width must be divisible by `frames`.
+  - `fps`: integer `1..30` (default `12`).
+  - `tint`: `SkinColor`.
+  - `paused`: integer `0..frames-1` (default `0`).
+- **Lottie (`lottie`)**:
+  - `lottie` *(required)*: `assets/<name>.json` (`[A-Za-z0-9_.-]{1,64}`, ≤ 256 KiB; validated against the strict safe-subset whitelist in [`tools/lottie_rules.py`](../tools/lottie_rules.py): shape (`ty: 4`) and null (`ty: 3`) layers only, 1–20 layers with unique integer `ind` and acyclic `parent`, ≤ 300 frames with `ip < op`, `fr` `1..60`, canvas `w`/`h` `1..1024`, `ddd` `0` or omitted, empty `assets`/`fonts`/`chars`, max nesting depth 32, ≤ 20,000 JSON nodes, finite numbers `|n| <= 1e5`, allowed shape items `gr sh rc el sr fl st gf gs tr tm`, star points ≤ 64, gradient stops `1..16`, easing handles `x` in `0..1` and `y` in `-1..2` with ≤ 64 distinct curves, and no expressions, mattes, effects, slots, dashed strokes, or duplicate keys).
+  - `recolor`: `{ "<groupName>": SkinColor }` (max 8 group names, each 1..64 UTF-16 code units matching a shape group `nm` in the Lottie file).
+  - `paused`: frame index (`0 <= paused < op - ip`) or `"freeze"` (default `0`).
+
+#### `seekbar.emitter`
+
+| Key | Required | Rules |
+| :--- | :---: | :--- |
+| `image` | Yes | `assets/<name>.png` or `.webp` (`[A-Za-z0-9_.-]{1,64}`). |
+| `size` | Yes | `[width, height]` in dp: width `4..64`, height `4..72`. |
+| `rate` | Yes | Number `0 < rate <= 20` particles per second. |
+| `life` | Yes | `[min, max]` seconds with `0 < min <= max <= 3`. |
+| `velocity` | Yes | `{ "x": [min, max], "y": [min, max] }` in px/s, each `-200..200` with `min <= max`. |
+| `tint` | No | `SkinColor`. |
+| `spin` | No | `[min, max]` deg/s within `-720..720` (`min <= max`). |
+| `fade` | No | Boolean (`true` or `false`). |
+
+## Package & Asset Limits
+
+All file-size limits use **binary units** (KiB = 1,024 bytes, MiB = 1,048,576 bytes):
+
+- `skin.json`: ≤ 256 KiB (`262,144` bytes), valid UTF-8 JSON without duplicate keys or non-JSON constants (`NaN`, `Infinity`).
+- Total unpacked size ≤ 1 MiB (`1,048,576` bytes); compressed `skin.zip` ≤ 1 MiB (`1,048,576` bytes); max 50 zip entries in the Hilody app.
+- Asset images (`assets/*.png|webp`): static PNG or WebP (extension must match file header; no APNG or animated WebP), ≤ 512 KiB (`524,288` bytes), each side `1..2048` px.
+- Lottie files (`assets/*.json`): ≤ 256 KiB (`262,144` bytes), valid against [`tools/lottie_rules.py`](../tools/lottie_rules.py).
+- No `.js` files anywhere in the package, and no unreferenced files inside the skin folder.
+- Full rendering and runtime specification: [`docs/skins.md`](https://github.com/hilody/hilody/blob/dev/docs/skins.md) and [`docs/plugin-host-api.md#seekbar-plugins`](https://github.com/hilody/hilody/blob/dev/docs/plugin-host-api.md#seekbar-plugins) in the main Hilody repository (`dev` branch).
+
+## Preview Rules
+
+- **Optional in the Hilody app**: Preview images are optional in `skin.json` when installing a `.zip` file or hosting your own repository — if a skin has no preview (or a preview image is unreadable), Hilody still installs and renders the skin and shows a placeholder tile in the store/list. In this official `hilody-skins` repository, `tools/check.py` requires `preview` so every published skin has a preview for the Skin store and README gallery.
+- **Light & dark variants**: Under `preview.seekbar`, provide either both theme variants (`{ "light": "preview/seekbar-light.webp", "dark": "preview/seekbar-dark.webp" }`) or a **single path string** (e.g. `"preview/seekbar.webp"`) when the skin uses one look for both themes. Paths may live under `preview/` (recommended) or at the skin root.
+- **Format**: Static WebP or PNG (extension must match header; no animated images).
+- **Dimensions**: **Exactly `800 × 320` px** (5:2) for `seekbar` (and never exceeding 2048 px on any side).
+- **File size**: **≤ 100 KiB (`102,400` bytes)** each (binary KiB).
+- **Where previews go**: Previews are stored inside `skin.zip` (for offline display in Installed Skins) and extracted to `dist/<id>/` by `tools/build.py` (for Store listings without downloading packages, and for the README gallery). For single-string previews, `tools/build.py` extracts one file (`dist/<id>/seekbar.<ext>`) and sets both `light` and `dark` in `skins.json` to that file so the app always reads one catalog shape.
+- **Planned preview tooling**: An app-rendered preview generator tool (rendering skins with Hilody's own seek bar renderer) and an in-app **"Export preview"** button in the Preview screen are planned so skin authors can generate exact `800 × 320` light/dark preview images without manual screenshots.
+
+## Check, Build & Test
+
+Requires Python 3.10+ (standard library only):
+
+```bash
+python3 -I tools/check.py        # validate all skins under src/*/<id>/
+python3 -I tools/build.py        # run checks, build dist/<id>/skin.zip + previews, write skins.json, update README galleries
+python3 -I tools/test_tools.py   # run checker, deterministic-build, and README gallery sync tests
+```
+
+The one-off migration converter kept for reference (idempotent, re-runnable):
+
+```bash
+python3 -I tools/import_from_plugins.py /path/to/hilody-plugins
+```
+
+## Testing Locally in Hilody
+
+> Skin store and `.zip` skin installation ship with the next Hilody release.
+
+To test your skin on-device before opening a pull request:
+
+1. Build the package with `python3 -I tools/build.py` (or zip `skin.json`, `preview/`, and `assets/` directly into a `.zip` file).
+2. Copy `dist/<id>/skin.zip` to your phone or desktop.
+3. Open Hilody and go to **Settings › Skin store** → `⋮` menu → **Install from .zip file…**.
+4. Pick your `.zip` file. Hilody opens the live **Preview** screen where you can inspect both light and dark themes, toggle waveform/no-waveform tracks, review any manifest warnings, and tap **Install & use** to test it on Now Playing.
+
+## Submitting a Skin (PR)
+
+1. Fork this repository and create a new branch from `main`.
+2. Add your skin under `src/seekbar/<id>/` with `skin.json`, `preview/`, and any optional `assets/`.
+   - Declare a clear `license` in `skin.json` and make sure you own or have permission to distribute all images/Lottie assets.
+3. Run the build and self-tests so `dist/<id>/`, `skins.json`, `README.md`, and `README.vi.md` are all generated and in sync:
+   ```bash
+   python3 -I tools/build.py
+   python3 -I tools/test_tools.py
+   ```
+4. Add a short note to [`CHANGELOG.md`](../CHANGELOG.md) under `## [Unreleased]` if appropriate.
+5. Commit your changes and open a pull request against `main`.
+
+## Known Gaps
+
+- **Interim previews**: The current seek bar preview images were captured from the web mockup renderer and will be redrawn using the Hilody app's own renderer once the app-rendered preview tool lands. In particular, the 3 `*-strands` skins with particle emitters (`firefly-strands`, `nebula-strands`, `sakura-strands`) currently show no particles in their interim previews.
+- **Hostile rule test suite**: `tools/test_tools.py` currently covers core schema, preview, type-safety, deterministic-build, and README gallery sync checks. Porting the full hostile seekbar rule tests and Lottie fixture/limit suites from `hilody-plugins` is planned as a follow-up.
