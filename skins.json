@@ -17,8 +17,8 @@
         "seekbar"
       ],
       "path": "dist/aurora/skin.zip",
-      "size": 15274,
-      "sha256": "ef310c50962ac0c37fd96ad109584dc9f0f0153520f6e944c90fb19f7739b3bd",
+      "size": 17365,
+      "sha256": "65e772ca4321d8e2493f46eb88ec1004c9d9a536b88b5ca9e77eca4cf06f787b",
       "preview": {
         "seekbar": {
           "light": "dist/aurora/seekbar-light.webp",
@@ -38,8 +38,8 @@
         "seekbar"
       ],
       "path": "dist/aurora-strands/skin.zip",
-      "size": 18631,
-      "sha256": "f655bc3a25f0cced0ecb1fc776c43bfec24fa2523709706e9248cfd6f479aa08",
+      "size": 13137,
+      "sha256": "ff8eb286ec29a67c5ac59b8b6e5bd8ace43cf21f01a616d0bb266f38bf933aa6",
       "preview": {
         "seekbar": {
           "light": "dist/aurora-strands/seekbar-light.webp",
@@ -59,8 +59,8 @@
         "seekbar"
       ],
       "path": "dist/autumn/skin.zip",
-      "size": 4189,
-      "sha256": "cb378b2cc2a1428ffdee14611664a436e889e24fdd02bd838c691fbe8c690281",
+      "size": 4770,
+      "sha256": "06bf8ab2f4d576e96d6f59a0aff648079d6f9aef67b5fa37166e7b0e1dfe4f9b",
       "preview": {
         "seekbar": {
           "light": "dist/autumn/seekbar-light.webp",
@@ -80,8 +80,8 @@
         "seekbar"
       ],
       "path": "dist/bubble/skin.zip",
-      "size": 22495,
-      "sha256": "0b93d161d56a32507ccfd75b329645caaa75cf8d9a2cfab2ea6e5378f3dbcf07",
+      "size": 22353,
+      "sha256": "6cab3c88fbfbf4c00674e0185c8c5275bc054e12ed0cc509a5b50b63cd48fa37",
       "preview": {
         "seekbar": {
           "light": "dist/bubble/seekbar-light.webp",
@@ -101,8 +101,8 @@
         "seekbar"
       ],
       "path": "dist/car/skin.zip",
-      "size": 7159,
-      "sha256": "634000b2dcf09ee419e184389a2d936c34ff34811e4bf0a98c9320a462fbe41e",
+      "size": 6698,
+      "sha256": "cfae40904db0a147f045b28c13531c61878523e63dad734013a37967e348a287",
       "preview": {
         "seekbar": {
           "light": "dist/car/seekbar-light.webp",
@@ -122,8 +122,8 @@
         "seekbar"
       ],
       "path": "dist/cassette/skin.zip",
-      "size": 7609,
-      "sha256": "a29bcd868785fe411c4ede00247ccf45dc2396a26e1b3749073ccbe80db1f195",
+      "size": 7136,
+      "sha256": "62c649aeb16086fd0ec357d8a9f05b98b4974865bf27854b8b94f436c31ffd0f",
       "preview": {
         "seekbar": {
           "light": "dist/cassette/seekbar-light.webp",
@@ -143,8 +143,8 @@
         "seekbar"
       ],
       "path": "dist/cat/skin.zip",
-      "size": 15039,
-      "sha256": "c2bed1b1c6b5b9ce9eae3b32d6b647f7db8351384437822c665081abd2662d50",
+      "size": 14929,
+      "sha256": "f21a391fa9e8ebc3460bd07b57e0b98d3dbfa751ec6f1ed84ebcdaca523bdb23",
       "preview": {
         "seekbar": {
           "light": "dist/cat/seekbar-light.webp",
@@ -164,8 +164,8 @@
         "seekbar"
       ],
       "path": "dist/coffee/skin.zip",
-      "size": 4727,
-      "sha256": "a63e192e6f825614d3d89ab0b71efc6ae5877db57930e759128af93b256573ae",
+      "size": 4653,
+      "sha256": "fa7d3382a80db615105a777a3e6380eda38c5e070123adf7ab0d4d6d1319ec45",
       "preview": {
         "seekbar": {
           "light": "dist/coffee/seekbar-light.webp",
@@ -185,8 +185,8 @@
         "seekbar"
       ],
       "path": "dist/firefly/skin.zip",
-      "size": 17973,
-      "sha256": "cce45bdb963cabc18b4f4338370c5603cfb2b300e88c7e45da741abf95549e8a",
+      "size": 18511,
+      "sha256": "4874ef46752b840177555d489e6e4fbad8357f866d9542e874893189edddb451",
       "preview": {
         "seekbar": {
           "light": "dist/firefly/seekbar-light.webp",
@@ -206,8 +206,8 @@
         "seekbar"
       ],
       "path": "dist/firefly-strands/skin.zip",
-      "size": 16191,
-      "sha256": "223ab436672f6f4ea93a01eda694f624fac9afcaad9e573e839451f866b9dac5",
+      "size": 13386,
+      "sha256": "c03d2243dab2fd732752a37bb66e7cbe35fd6e28702257cb3fb8141133d1e33f",
       "preview": {
         "seekbar": {
           "light": "dist/firefly-strands/seekbar-light.webp",
@@ -227,8 +227,8 @@
         "seekbar"
       ],
       "path": "dist/fish/skin.zip",
-      "size": 10840,
-      "sha256": "982d04f406fd47b298edfdfdede9ba846ac7825f5dcd0d0d593b2dd4a375c0dd",
+      "size": 11584,
+      "sha256": "5a3147c281ac290a2bc7bc9beb8582fcc9daf221c5a81f2a57a5e30179e33298",
       "preview": {
         "seekbar": {
           "light": "dist/fish/seekbar-light.webp",
@@ -248,8 +248,8 @@
         "seekbar"
       ],
       "path": "dist/flame/skin.zip",
-      "size": 13448,
-      "sha256": "5c24ab89e0150150b4a3a1c88c61371283d53e4af9f57bde2ef8e2246be03c04",
+      "size": 16822,
+      "sha256": "86a6197f42f3a84da47488f579501352422d38ab51e6e4be8d3e7b3e1304e94e",
       "preview": {
         "seekbar": {
           "light": "dist/flame/seekbar-light.webp",
@@ -269,8 +269,8 @@
         "seekbar"
       ],
       "path": "dist/ghost/skin.zip",
-      "size": 10023,
-      "sha256": "4ed8a05b8307dc0ae55dd521c4595811f9811c979a6cfafb55da5d4d951c9761",
+      "size": 11133,
+      "sha256": "ec8e0ada57e806630b03db93a06bb3c150d9c324e24d7c2c493b80c51f1a4377",
       "preview": {
         "seekbar": {
           "light": "dist/ghost/seekbar-light.webp",
@@ -290,8 +290,8 @@
         "seekbar"
       ],
       "path": "dist/heartbeat/skin.zip",
-      "size": 8679,
-      "sha256": "094c493bb88bce2e1c0dbf8cb06cbed16af0a8f3f25077f12f9f0e4558dc37c4",
+      "size": 10940,
+      "sha256": "b2a6efa3ddc40d3d3bcbcc67c5be88824dea30d94c61b1d49ba1db518ea8082e",
       "preview": {
         "seekbar": {
           "light": "dist/heartbeat/seekbar-light.webp",
@@ -311,8 +311,8 @@
         "seekbar"
       ],
       "path": "dist/matrix/skin.zip",
-      "size": 14816,
-      "sha256": "27cd8e582a6a1d153b0c9157aca295c2042724f4cbf88e2d48e9db73514c9e48",
+      "size": 20410,
+      "sha256": "06e23da9409fb30b8a3625ebc648b1066252a4d0a7f0c03c222b3c183a598771",
       "preview": {
         "seekbar": {
           "light": "dist/matrix/seekbar-light.webp",
@@ -332,8 +332,8 @@
         "seekbar"
       ],
       "path": "dist/nebula-strands/skin.zip",
-      "size": 131882,
-      "sha256": "887d270a8ec46703c58af2ff17d08dedb4b0d5034201c56a50b0113f7c12d5fb",
+      "size": 125699,
+      "sha256": "303296211be490b3ebc71a9c8f1aeac7454cc69af7037d5249f71ac812b24dc0",
       "preview": {
         "seekbar": {
           "light": "dist/nebula-strands/seekbar-light.webp",
@@ -353,8 +353,8 @@
         "seekbar"
       ],
       "path": "dist/neon/skin.zip",
-      "size": 10614,
-      "sha256": "27f01713a001cd216c0a0b04618042bb84e8a555677f2d303ecc9fd7be353b6a",
+      "size": 14676,
+      "sha256": "234f7c84e374a6c2f6ec66121f5feee1b45c1bcf64a2bb529d8b450822e8f8fe",
       "preview": {
         "seekbar": {
           "light": "dist/neon/seekbar-light.webp",
@@ -374,8 +374,8 @@
         "seekbar"
       ],
       "path": "dist/notes/skin.zip",
-      "size": 6826,
-      "sha256": "527e15457ba545fe8d418ae49d09c8ee1fe07969b756f32418a4fe8962004df0",
+      "size": 8103,
+      "sha256": "d8e197feff820cc37212d216bb02c2825b9db69718da11e18de3932138de682f",
       "preview": {
         "seekbar": {
           "light": "dist/notes/seekbar-light.webp",
@@ -395,8 +395,8 @@
         "seekbar"
       ],
       "path": "dist/ocean/skin.zip",
-      "size": 12360,
-      "sha256": "3eb142c5bf3155d2e53dea7c187b1c5b579731e371c8ad21e9d65d611dffe5ba",
+      "size": 16697,
+      "sha256": "b611a78498da5c330c6dcdb90164e0dc28de0be121b85d7ace172c276d26c54c",
       "preview": {
         "seekbar": {
           "light": "dist/ocean/seekbar-light.webp",
@@ -416,8 +416,8 @@
         "seekbar"
       ],
       "path": "dist/rainbow/skin.zip",
-      "size": 16853,
-      "sha256": "e63dbcb766a82e51cd63731d128d035a3d74431d464b110fdce75c99b84b7a65",
+      "size": 20071,
+      "sha256": "af50d22e90253a60f85f0a0ff6d1609e856e1678c098bce3e88c0ea4bfb82f65",
       "preview": {
         "seekbar": {
           "light": "dist/rainbow/seekbar-light.webp",
@@ -437,8 +437,8 @@
         "seekbar"
       ],
       "path": "dist/rocket/skin.zip",
-      "size": 9472,
-      "sha256": "185e24734e7ad733f8085705afffed2ec8d9eba2b6b92efc37bd8141b6c1a04f",
+      "size": 10399,
+      "sha256": "de7c863331e27a44e23fd2b57b21355ebaebbf0e6814d6a3ea37b090ea2a3923",
       "preview": {
         "seekbar": {
           "light": "dist/rocket/seekbar-light.webp",
@@ -458,8 +458,8 @@
         "seekbar"
       ],
       "path": "dist/runner/skin.zip",
-      "size": 9955,
-      "sha256": "686336fcf4f32083e86199dbbdbcc535122086dcb1b3f43dc2bed8181565d42c",
+      "size": 9829,
+      "sha256": "3f65297d32c9dc5f2b829fd6ca9a8f3666aef80c9b87876ad24e1082ea2d6b54",
       "preview": {
         "seekbar": {
           "light": "dist/runner/seekbar-light.webp",
@@ -479,8 +479,8 @@
         "seekbar"
       ],
       "path": "dist/sakura/skin.zip",
-      "size": 5594,
-      "sha256": "7ae10258174aa6e40d56fc155596b38f7da0050fd827a58bcd5894a1b3da1937",
+      "size": 6067,
+      "sha256": "dfe2d10e6c8eea87031f5fd4aa8a6070ac85ddd260551b8edd0ed3db5f362092",
       "preview": {
         "seekbar": {
           "light": "dist/sakura/seekbar-light.webp",
@@ -500,8 +500,8 @@
         "seekbar"
       ],
       "path": "dist/sakura-strands/skin.zip",
-      "size": 78508,
-      "sha256": "77e94a7370d0232fe6125d6266323a5e295ebd8f96172fe868beb73ff8c8d741",
+      "size": 76842,
+      "sha256": "d10feebeede5ca6677a278ac3f1c925db9f9a015a9c7fef381f6bccbefc97a7d",
       "preview": {
         "seekbar": {
           "light": "dist/sakura-strands/seekbar-light.webp",
@@ -521,8 +521,8 @@
         "seekbar"
       ],
       "path": "dist/snail/skin.zip",
-      "size": 12857,
-      "sha256": "4c6c8ef212cce9d509448bf091773e41ea4f63f1a334ac1794d03ce2901423b7",
+      "size": 12571,
+      "sha256": "dd5fb98b6435e4ead6acb4ac154db54df0fcbc8560893d38ed9c72dcf2ef6b67",
       "preview": {
         "seekbar": {
           "light": "dist/snail/seekbar-light.webp",
@@ -542,8 +542,8 @@
         "seekbar"
       ],
       "path": "dist/starfall/skin.zip",
-      "size": 15903,
-      "sha256": "235f996ac6718721bf6d9d224b0765b09673c0da5cdafd9a14642dcf9fdc2f72",
+      "size": 22731,
+      "sha256": "872dafda8013bedb820170ca275a7674bf897feeea929edd7adc0a922599c87a",
       "preview": {
         "seekbar": {
           "light": "dist/starfall/seekbar-light.webp",
@@ -563,8 +563,8 @@
         "seekbar"
       ],
       "path": "dist/sunset/skin.zip",
-      "size": 12968,
-      "sha256": "89f15d32791cd04efb7dd6cce6bd651a85dade248c54510a31b3c054d40ac512",
+      "size": 14634,
+      "sha256": "68e7a05b361fd9fb04423f60ada054dd38110367f25f3934d75011b615032c96",
       "preview": {
         "seekbar": {
           "light": "dist/sunset/seekbar-light.webp",
@@ -584,8 +584,8 @@
         "seekbar"
       ],
       "path": "dist/vinyl/skin.zip",
-      "size": 4265,
-      "sha256": "f58df787c961fc580fbdf399ceb919a306e21ba3ea9d3e36af284ee9a4b9214c",
+      "size": 4373,
+      "sha256": "62cd2f565367bc82e3fbfb275a045df6a9304e3ff77e869aa77eb2b397e6fb62",
       "preview": {
         "seekbar": {
           "light": "dist/vinyl/seekbar-light.webp",
