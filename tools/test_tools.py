@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Self-test for tools/check.py and tools/build.py.
+"""Self-test for tools/check.py, tools/build.py, and tools/render_previews.py.
 
 Usage:
-  python3 tools/test_tools.py
+  python3 -I tools/test_tools.py
 """
 import copy
 import importlib.util
@@ -28,6 +28,7 @@ def _load(name: str):
 
 check = _load("check")
 build = _load("build")
+render_previews = _load("render_previews")
 
 
 def make_png(w: int, h: int, extra: bytes = b"") -> bytes:
@@ -295,6 +296,7 @@ def _write_skin(root: pathlib.Path, skin_id: str, manifest: dict, files: dict[st
 
 
 def _write_stub_readmes(root: pathlib.Path) -> None:
+    root.mkdir(parents=True, exist_ok=True)
     stub = (
         "# test\n\n"
         f"{build.GALLERY_START}\n"
@@ -392,6 +394,425 @@ def test_readme_gallery_single_preview_and_escaping() -> None:
         assert 'alt="A &#124; &quot;B&quot; &lt;C&gt; (light)"' in en_gallery
 
 
+def _make_tagged_png(w: int, h: int, tag: bytes, pad: int = 0) -> bytes:
+    payload = tag + (b"\0" * pad)
+    extra = struct.pack(">I", len(payload)) + b"tEXt" + payload + b"\0\0\0\0"
+    return make_png(w, h, extra=extra)
+
+
+def _make_tagged_webp(w: int, h: int, tag: bytes, pad: int = 0) -> bytes:
+    bits = ((w - 1) & 0x3FFF) | (((h - 1) & 0x3FFF) << 14)
+    body = b"\x2f" + struct.pack("<I", bits) + tag + (b"\0" * (16 + pad))
+    return b"RIFF" + struct.pack("<I", 4 + 8 + len(body)) + b"WEBPVP8L" + struct.pack("<I", len(body)) + body
+
+
+def _snapshot_tree(root: pathlib.Path) -> dict[str, bytes]:
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_render_previews_light_dark_and_version_preserved() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp)
+        root = base / "repo"
+        app_dir = base / "app"
+        app_dir.mkdir(parents=True)
+        _write_stub_readmes(root)
+
+        m_webp, f_webp = base_skin()
+        m_webp["id"] = "demo"
+        m_webp["version"] = 7
+        _write_skin(root, "demo", m_webp, f_webp)
+
+        m_png, _ = base_skin()
+        m_png["id"] = "pngskin"
+        m_png["version"] = 4
+        m_png["preview"]["seekbar"] = {
+            "light": "preview/custom-l.png",
+            "dark": "preview/custom-d.png",
+        }
+        f_png = {
+            "preview/custom-l.png": make_png(800, 320),
+            "preview/custom-d.png": make_png(800, 320),
+        }
+        _write_skin(root, "pngskin", m_png, f_png)
+
+        orig_demo_manifest = (root / "src" / "seekbar" / "demo" / "skin.json").read_bytes()
+        orig_png_manifest = (root / "src" / "seekbar" / "pngskin" / "skin.json").read_bytes()
+
+        rendered_pngs = {
+            ("demo", "light"): _make_tagged_png(800, 320, b"DEMO_LIGHT"),
+            ("demo", "dark"): _make_tagged_png(800, 320, b"DEMO_DARK"),
+            ("pngskin", "light"): _make_tagged_png(800, 320, b"PNG_LIGHT"),
+            ("pngskin", "dark"): _make_tagged_png(800, 320, b"PNG_DARK"),
+        }
+        seen_zips: list[str] = []
+        webp_calls: list[tuple[str, int]] = []
+
+        def fake_render(app: pathlib.Path, zips: list[pathlib.Path], out: pathlib.Path) -> None:
+            assert app == app_dir.resolve()
+            for z in zips:
+                assert z.is_file(), f"missing built zip: {z}"
+                sid = z.parent.name
+                seen_zips.append(sid)
+                d = out / sid
+                d.mkdir(parents=True, exist_ok=True)
+                (d / "seekbar-light.png").write_bytes(rendered_pngs[(sid, "light")])
+                (d / "seekbar-dark.png").write_bytes(rendered_pngs[(sid, "dark")])
+
+        def fake_cwebp(src_png: pathlib.Path, dst_webp: pathlib.Path, q: int) -> None:
+            webp_calls.append((f"{src_png.parent.name}/{src_png.name}", q))
+            raw = src_png.read_bytes()
+            tag = b"DEMO_LIGHT" if b"DEMO_LIGHT" in raw else b"DEMO_DARK"
+            dst_webp.write_bytes(_make_tagged_webp(800, 320, tag + f"_q{q}".encode()))
+
+        summary = render_previews.render_previews(
+            app_dir,
+            root=root,
+            quiet=True,
+            render_fn=fake_render,
+            webp_converter=fake_cwebp,
+            commit_fn=lambda _: "111122223333444455556666777788889999aaaa",
+        )
+
+        assert seen_zips == ["demo", "pngskin"]
+        assert webp_calls == [
+            ("demo/seekbar-light.png", 90),
+            ("demo/seekbar-dark.png", 90),
+        ]
+
+        demo_light = (root / "src" / "seekbar" / "demo" / "preview" / "seekbar-light.webp").read_bytes()
+        demo_dark = (root / "src" / "seekbar" / "demo" / "preview" / "seekbar-dark.webp").read_bytes()
+        assert b"DEMO_LIGHT_q90" in demo_light and b"DEMO_DARK" not in demo_light
+        assert b"DEMO_DARK_q90" in demo_dark and b"DEMO_LIGHT" not in demo_dark
+
+        png_light = (root / "src" / "seekbar" / "pngskin" / "preview" / "custom-l.png").read_bytes()
+        png_dark = (root / "src" / "seekbar" / "pngskin" / "preview" / "custom-d.png").read_bytes()
+        assert png_light == rendered_pngs[("pngskin", "light")]
+        assert png_dark == rendered_pngs[("pngskin", "dark")]
+
+        # skin.json and version must never change.
+        assert (root / "src" / "seekbar" / "demo" / "skin.json").read_bytes() == orig_demo_manifest
+        assert (root / "src" / "seekbar" / "pngskin" / "skin.json").read_bytes() == orig_png_manifest
+        assert json.loads(orig_demo_manifest)["version"] == 7
+        assert json.loads(orig_png_manifest)["version"] == 4
+
+        # Second build synced dist/, skins.json, and README galleries.
+        assert (root / "dist" / "demo" / "seekbar-light.webp").read_bytes() == demo_light
+        assert (root / "dist" / "pngskin" / "seekbar-dark.png").read_bytes() == png_dark
+        build.check_readmes_in_sync(root)
+
+        assert "App commit: 111122223333444455556666777788889999aaaa" in summary.table
+        assert "demo" in summary.table and "pngskin" in summary.table and "OK" in summary.table
+
+
+def test_render_previews_single_path_uses_dark() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp)
+        root = base / "repo"
+        app_dir = base / "app"
+        app_dir.mkdir(parents=True)
+        _write_stub_readmes(root)
+
+        m, f = base_skin()
+        m["id"] = "mono"
+        m["version"] = 5
+        m["preview"]["seekbar"] = "preview/seekbar.webp"
+        files = {"preview/seekbar.webp": f["preview/seekbar-light.webp"]}
+        _write_skin(root, "mono", m, files)
+        orig_manifest = (root / "src" / "seekbar" / "mono" / "skin.json").read_bytes()
+
+        def fake_render(_app: pathlib.Path, zips: list[pathlib.Path], out: pathlib.Path) -> None:
+            assert [z.parent.name for z in zips] == ["mono"]
+            d = out / "mono"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "seekbar-light.png").write_bytes(_make_tagged_png(800, 320, b"LIGHT_ONLY"))
+            (d / "seekbar-dark.png").write_bytes(_make_tagged_png(800, 320, b"DARK_ONLY"))
+
+        def fake_cwebp(src_png: pathlib.Path, dst_webp: pathlib.Path, q: int) -> None:
+            raw = src_png.read_bytes()
+            tag = b"DARK_ONLY" if b"DARK_ONLY" in raw else b"LIGHT_ONLY"
+            dst_webp.write_bytes(_make_tagged_webp(800, 320, tag))
+
+        summary = render_previews.render_previews(
+            app_dir,
+            ["mono"],
+            root=root,
+            quiet=True,
+            render_fn=fake_render,
+            webp_converter=fake_cwebp,
+            commit_fn=lambda _: "abcdef0123456789",
+        )
+
+        pv_dir = root / "src" / "seekbar" / "mono" / "preview"
+        assert sorted(p.name for p in pv_dir.iterdir()) == ["seekbar.webp"]
+        data = (pv_dir / "seekbar.webp").read_bytes()
+        assert b"DARK_ONLY" in data and b"LIGHT_ONLY" not in data
+        assert (root / "src" / "seekbar" / "mono" / "skin.json").read_bytes() == orig_manifest
+        assert len(summary.results) == 1
+        build.check_readmes_in_sync(root)
+
+
+def test_render_previews_render_failure_leaves_src_untouched() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp)
+        root = base / "repo"
+        app_dir = base / "app"
+        render_script = app_dir / "tool" / "skin_preview" / "render.sh"
+        render_script.parent.mkdir(parents=True)
+        render_script.write_text("#!/usr/bin/env bash\nexit 1\n", encoding="utf-8")
+        _write_stub_readmes(root)
+
+        for sid in ("alpha", "beta"):
+            m, f = base_skin()
+            m["id"] = sid
+            _write_skin(root, sid, m, f)
+
+        before_src = _snapshot_tree(root / "src")
+
+        # Monkeypatch subprocess.run to verify command shape and partial-output failure handling.
+        orig_subprocess_run = render_previews.subprocess.run
+        recorded_cmd: list[str] = []
+        recorded_cwd: pathlib.Path | None = None
+
+        def fake_subprocess_run(cmd, cwd=None, capture_output=False, text=False, **kwargs):
+            nonlocal recorded_cwd
+            recorded_cmd[:] = list(cmd)
+            recorded_cwd = cwd
+            # Simulate render.sh writing alpha PNGs before failing on beta.
+            out_idx = cmd.index("--out") + 1
+            out_path = pathlib.Path(cmd[out_idx])
+            (out_path / "alpha").mkdir(parents=True, exist_ok=True)
+            (out_path / "alpha" / "seekbar-light.png").write_bytes(_make_tagged_png(800, 320, b"NEW"))
+            (out_path / "alpha" / "seekbar-dark.png").write_bytes(_make_tagged_png(800, 320, b"NEW"))
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="beta failed to decode")
+
+        render_previews.subprocess.run = fake_subprocess_run
+        try:
+            try:
+                render_previews.render_previews(
+                    app_dir,
+                    root=root,
+                    quiet=True,
+                    webp_converter=lambda src, dst, q: dst.write_bytes(make_webp_vp8l(800, 320)),
+                )
+            except render_previews.RenderError as e:
+                assert "exit code 1" in str(e) and "beta failed to decode" in str(e)
+            else:
+                raise AssertionError("expected RenderError on non-zero render.sh exit")
+        finally:
+            render_previews.subprocess.run = orig_subprocess_run
+
+        assert recorded_cwd == app_dir.resolve()
+        assert recorded_cmd[:6] == ["nix", "develop", "-c", "nice", "-n", "19"]
+        assert recorded_cmd[6] == "tool/skin_preview/render.sh"
+        assert _snapshot_tree(root / "src") == before_src
+
+
+def test_render_previews_oversized_quality_fallback_and_failure() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp)
+        root = base / "repo"
+        app_dir = base / "app"
+        app_dir.mkdir(parents=True)
+        _write_stub_readmes(root)
+
+        m, f = base_skin()
+        m["id"] = "demo"
+        m["version"] = 2
+        _write_skin(root, "demo", m, f)
+
+        def fake_render(_app: pathlib.Path, zips: list[pathlib.Path], out: pathlib.Path) -> None:
+            for z in zips:
+                d = out / z.parent.name
+                d.mkdir(parents=True, exist_ok=True)
+                (d / "seekbar-light.png").write_bytes(make_png(800, 320))
+                (d / "seekbar-dark.png").write_bytes(make_png(800, 320))
+
+        # 1) Oversized at q=90 and q=80, fits at q=70 -> succeeds with quality 70.
+        tried_q70: list[int] = []
+
+        def cwebp_fits_at_70(_src: pathlib.Path, dst: pathlib.Path, q: int) -> None:
+            tried_q70.append(q)
+            pad = check.MAX_PREVIEW_BYTES if q > 70 else 0
+            dst.write_bytes(_make_tagged_webp(800, 320, f"q{q}".encode(), pad=pad))
+
+        summary = render_previews.render_previews(
+            app_dir,
+            ["demo"],
+            root=root,
+            quiet=True,
+            render_fn=fake_render,
+            webp_converter=cwebp_fits_at_70,
+            commit_fn=lambda _: "feedface",
+        )
+        assert tried_q70 == [90, 80, 70, 90, 80, 70]
+        assert all(r.ok and r.quality == 70 for r in summary.results)
+        assert b"q70" in (root / "src" / "seekbar" / "demo" / "preview" / "seekbar-light.webp").read_bytes()
+
+        # 2) Fits at q=80 -> stops at 80 without trying 70.
+        tried_q80: list[int] = []
+
+        def cwebp_fits_at_80(_src: pathlib.Path, dst: pathlib.Path, q: int) -> None:
+            tried_q80.append(q)
+            pad = check.MAX_PREVIEW_BYTES if q > 80 else 0
+            dst.write_bytes(_make_tagged_webp(800, 320, f"q{q}".encode(), pad=pad))
+
+        summary80 = render_previews.render_previews(
+            app_dir,
+            ["demo"],
+            root=root,
+            quiet=True,
+            render_fn=fake_render,
+            webp_converter=cwebp_fits_at_80,
+            commit_fn=lambda _: "feedface",
+        )
+        assert tried_q80 == [90, 80, 90, 80]
+        assert all(r.ok and r.quality == 80 for r in summary80.results)
+
+        # 3) Still > 100 KiB even at q=70 -> fails and leaves ALL skins in src/ untouched.
+        m2, f2 = base_skin()
+        m2["id"] = "huge"
+        _write_skin(root, "huge", m2, f2)
+        before_src = _snapshot_tree(root / "src")
+        tried_fail: list[tuple[str, int]] = []
+
+        def cwebp_huge_fails(src: pathlib.Path, dst: pathlib.Path, q: int) -> None:
+            sid = src.parent.name
+            tried_fail.append((sid, q))
+            pad = check.MAX_PREVIEW_BYTES if sid == "huge" else 0
+            dst.write_bytes(_make_tagged_webp(800, 320, b"OVER", pad=pad))
+
+        try:
+            render_previews.render_previews(
+                app_dir,
+                ["demo", "huge"],
+                root=root,
+                quiet=True,
+                render_fn=fake_render,
+                webp_converter=cwebp_huge_fails,
+                commit_fn=lambda _: "feedface",
+            )
+        except render_previews.RenderError as e:
+            assert "failed validation" in str(e)
+        else:
+            raise AssertionError("expected RenderError when WebP remains > 100 KiB at q=70")
+
+        huge_qs = [q for sid, q in tried_fail if sid == "huge"]
+        assert huge_qs == [90, 80, 70, 90, 80, 70]
+        assert _snapshot_tree(root / "src") == before_src
+
+        # 4) Oversized PNG (> 100 KiB) fails cleanly without touching src/.
+        m3, _ = base_skin()
+        m3["id"] = "bigpng"
+        m3["preview"]["seekbar"] = "preview/seekbar.png"
+        _write_skin(root, "bigpng", m3, {"preview/seekbar.png": make_png(800, 320)})
+        before_png_src = _snapshot_tree(root / "src")
+
+        def render_huge_png(_app: pathlib.Path, zips: list[pathlib.Path], out: pathlib.Path) -> None:
+            d = out / "bigpng"
+            d.mkdir(parents=True, exist_ok=True)
+            big = _make_tagged_png(800, 320, b"BIG", pad=check.MAX_PREVIEW_BYTES)
+            (d / "seekbar-light.png").write_bytes(big)
+            (d / "seekbar-dark.png").write_bytes(big)
+
+        try:
+            render_previews.render_previews(
+                app_dir,
+                ["bigpng"],
+                root=root,
+                quiet=True,
+                render_fn=render_huge_png,
+                commit_fn=lambda _: "feedface",
+            )
+        except render_previews.RenderError as e:
+            assert "failed validation" in str(e)
+        else:
+            raise AssertionError("expected RenderError for oversized PNG")
+        assert _snapshot_tree(root / "src") == before_png_src
+
+
+def test_render_previews_dry_run_and_missing_cwebp() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp)
+        root = base / "repo"
+        app_dir = base / "app"
+        app_dir.mkdir(parents=True)
+        out_dir = base / "dry-out"
+        _write_stub_readmes(root)
+
+        m, f = base_skin()
+        _write_skin(root, "demo", m, f)
+        before_src = _snapshot_tree(root / "src")
+
+        # 1) Missing cwebp fails early (before running render_fn) with nix shell hint.
+        render_called = False
+
+        def should_not_run(*_args) -> None:
+            nonlocal render_called
+            render_called = True
+
+        try:
+            render_previews.render_previews(
+                app_dir,
+                ["demo"],
+                root=root,
+                quiet=True,
+                render_fn=should_not_run,
+                find_cwebp=lambda: None,
+            )
+        except render_previews.RenderError as e:
+            assert "nix shell 'nixpkgs#libwebp'" in str(e)
+        else:
+            raise AssertionError("expected RenderError when cwebp is missing")
+        assert not render_called
+
+        # 2) Dry run renders + converts + checks, keeps src/ untouched, skips second build.
+        build_calls = 0
+        orig_build_all = render_previews.build.build_all
+
+        def counting_build_all(*args, **kwargs):
+            nonlocal build_calls
+            build_calls += 1
+            return orig_build_all(*args, **kwargs)
+
+        def fake_render(_app: pathlib.Path, zips: list[pathlib.Path], out: pathlib.Path) -> None:
+            d = out / "demo"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "seekbar-light.png").write_bytes(_make_tagged_png(800, 320, b"DRY_L"))
+            (d / "seekbar-dark.png").write_bytes(_make_tagged_png(800, 320, b"DRY_D"))
+
+        def fake_cwebp(_src: pathlib.Path, dst: pathlib.Path, q: int) -> None:
+            dst.write_bytes(_make_tagged_webp(800, 320, b"DRY_WEBP"))
+
+        render_previews.build.build_all = counting_build_all
+        try:
+            summary = render_previews.render_previews(
+                app_dir,
+                ["demo"],
+                root=root,
+                out_dir=out_dir,
+                dry_run=True,
+                quiet=True,
+                render_fn=fake_render,
+                webp_converter=fake_cwebp,
+                commit_fn=lambda _: "cafebabe",
+            )
+        finally:
+            render_previews.build.build_all = orig_build_all
+
+        assert build_calls == 1, f"expected 1 build_all call in --dry-run, got {build_calls}"
+        assert _snapshot_tree(root / "src") == before_src
+        assert summary.dry_run
+        assert "Dry run" in summary.table
+        assert "App commit: cafebabe" in summary.table
+        assert (out_dir / "_staged" / "demo" / "preview" / "seekbar-light.webp").is_file()
+        assert (out_dir / "_staged" / "demo" / "preview" / "seekbar-dark.webp").is_file()
+
+
 def main() -> None:
     test_checks()
     test_deterministic_build()
@@ -400,7 +821,15 @@ def main() -> None:
     test_repo_readmes_in_sync()
     test_readme_gallery_sync_and_drift()
     test_readme_gallery_single_preview_and_escaping()
-    print("test_tools ok: all check, deterministic build, and README gallery sync tests passed")
+    test_render_previews_light_dark_and_version_preserved()
+    test_render_previews_single_path_uses_dark()
+    test_render_previews_render_failure_leaves_src_untouched()
+    test_render_previews_oversized_quality_fallback_and_failure()
+    test_render_previews_dry_run_and_missing_cwebp()
+    print(
+        "test_tools ok: all check, deterministic build, README gallery sync, "
+        "and render_previews tests passed"
+    )
 
 
 if __name__ == "__main__":

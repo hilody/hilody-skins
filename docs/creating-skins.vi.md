@@ -15,6 +15,7 @@ Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và t
   - [Cấu trúc khối `seekbar`](#cấu-trúc-khối-seekbar)
 - [Giới hạn gói & tài nguyên](#giới-hạn-gói--tài-nguyên)
 - [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)
+  - [Ảnh xem trước](#ảnh-xem-trước)
 - [Kiểm tra, đóng gói & tự kiểm thử](#kiểm-tra-đóng-gói--tự-kiểm-thử)
 - [Thử skin cục bộ trong Hilody](#thử-skin-cục-bộ-trong-hilody)
 - [Gửi skin mới (PR)](#gửi-skin-mới-pr)
@@ -165,7 +166,18 @@ Mọi giới hạn dung lượng đều dùng **đơn vị nhị phân** (KiB = 
 - **Kích thước**: **Đúng `800 × 320` px** (tỉ lệ 5:2) cho `seekbar` (và không vượt quá 2048 px mỗi cạnh).
 - **Dung lượng**: **≤ 100 KiB (`102.400` byte)** mỗi ảnh (KiB nhị phân).
 - **Nơi lưu ảnh**: Ảnh nằm ở cả hai nơi — bên trong `skin.zip` (để xem mục Skin đã cài khi mất mạng) và được `tools/build.py` tách riêng ra `dist/<id>/` (cho danh sách Cửa hàng mà không cần tải gói, cũng như bảng thư viện trong README). Với dạng một đường dẫn duy nhất, `tools/build.py` chỉ tách một tệp (`dist/<id>/seekbar.<đuôi>`) và gán cả `light` lẫn `dark` trong `skins.json` cùng trỏ tới tệp đó để ứng dụng luôn đọc một cấu trúc thống nhất.
-- **Công cụ xuất preview dự kiến**: Một công cụ dựng preview bằng chính bộ vẽ của ứng dụng Hilody và một nút **"Xuất ảnh xem trước"** ngay trong màn Xem thử của ứng dụng đang nằm trong kế hoạch để người làm skin có thể xuất đúng ảnh sáng/tối `800 × 320` mà không cần chụp thủ công.
+
+### Ảnh xem trước
+
+Có hai cách tạo ảnh xem trước `800 × 320` vẽ trực tiếp bằng ứng dụng Hilody:
+
+1. **Trong ứng dụng Hilody (cho tác giả skin):** mở màn **Xem thử** tệp `.zip` của skin (**Cửa hàng skin › `⋮` › Cài từ tệp .zip…**) rồi bấm nút **Xuất ảnh xem trước**. Ứng dụng xuất một tệp `.zip` chứa `preview/seekbar-light.png` và `preview/seekbar-dark.png`. Chép hai ảnh này vào thư mục skin (`src/seekbar/<id>/`), đổi đuôi đường dẫn trong `skin.json` sang `.png` nếu dùng PNG (mỗi ảnh phải ≤ 100 KiB), hoặc chuyển sang WebP (vd `cwebp -q 90 -m 6 -metadata none`).
+2. **`tools/render_previews.py` (cho kho này):** vẽ lại ảnh cho một vài skin (hoặc tất cả skin thanh tua nếu không truyền `id`) từ thư mục mã nguồn `hilody-community` cục bộ:
+   ```bash
+   nix shell 'nixpkgs#libwebp' -c python3 -I tools/render_previews.py \
+     --app /duong/dan/hilody-community [id ...]
+   ```
+   Script đóng gói lại `dist/<id>/skin.zip`, gọi `tool/skin_preview/render.sh` qua `nix develop -c nice -n 19`, giữ đúng tên và đuôi tệp khai báo trong `preview.seekbar` (`.webp` chuyển bằng `cwebp -q 90 -m 6 -metadata none`, tự hạ chất lượng `90 → 80 → 70` nếu vượt 100 KiB; `.png` chép trực tiếp), giữ nguyên `version` trong `skin.json`, rồi chạy lại `tools/build.py` để cập nhật `dist/`, `skins.json` và bảng thư viện README. Với skin khai báo **một đường dẫn dùng chung** ở `preview.seekbar`, script ghi 1 tệp từ ảnh PNG **theme tối** (`seekbar-dark.png`). Thêm `--dry-run` (kèm `--out-dir <thư-mục>` nếu muốn giữ tệp tạm) để vẽ, chuyển đổi và kiểm tra dung lượng mà không ghi vào `src/` hay chạy lần đóng gói thứ hai.
 
 ## Kiểm tra, đóng gói & tự kiểm thử
 
@@ -209,5 +221,4 @@ python3 -I tools/import_from_plugins.py /path/to/hilody-plugins
 
 ## Hạn chế hiện tại (Known Gaps)
 
-- **Ảnh preview tạm thời**: Các ảnh preview thanh tua hiện tại là bản tạm chụp từ bộ vẽ mockup trên web và sẽ được vẽ lại bằng chính bộ dựng của ứng dụng Hilody khi công cụ dựng preview hoàn tất. Riêng 3 skin `*-strands` có bộ phát hạt (`firefly-strands`, `nebula-strands`, `sakura-strands`) hiện chưa hiện hạt trong ảnh preview tạm này.
 - **Bộ kiểm thử quy tắc chuyên sâu**: `tools/test_tools.py` hiện phủ các kiểm tra cốt lõi về cấu trúc, preview, kiểm tra kiểu dữ liệu, tính tất định của bản đóng gói và độ đồng bộ bảng thư viện README. Việc chuyển toàn bộ bộ ca thử hostile cho thanh tua và bộ fixture/giới hạn Lottie từ `hilody-plugins` sẽ được làm ở đợt sau.
