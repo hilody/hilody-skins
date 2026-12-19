@@ -191,7 +191,7 @@ python3 -I tools/import_from_plugins.py /path/to/hilody-plugins
 
 1. Đóng gói bằng lệnh `python3 -I tools/build.py` (hoặc tự nén `skin.json`, `preview/`, `assets/` thành tệp `.zip`).
 2. Chép tệp `dist/<id>/skin.zip` sang điện thoại hoặc máy tính.
-3. Mở Hilody, vào **Cài đặt › Cửa hàng skin** → menu `⋮` → **Cài từ tệp .zip…**.
+3. Mở Hilody, vào **Cài đặt › Giao diện › Thanh tua** → nút cửa hàng (**Cửa hàng skin**) → menu `⋮` → **Cài từ tệp .zip…**.
 4. Chọn tệp `.zip` vừa tạo. Hilody sẽ mở màn **Xem thử** trực tiếp để bạn kiểm tra cả giao diện sáng/tối, bật/tắt bài có waveform, xem cảnh báo (nếu có), rồi bấm **Cài và dùng** để thử ngay trên màn Đang phát.
 
 ## Gửi skin mới (PR)

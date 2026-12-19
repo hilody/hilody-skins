@@ -49,7 +49,7 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 
 > **Note:** Skin store and `.zip` skin installation ship with the next Hilody release.
 
-1. Open **Settings › Skin store** (or the **Repositories** page) in Hilody and tap the **Hilody skin** suggestion to add this repository.
+1. Open **Settings › Appearance › Seek bar** and tap the store button to open the **Skin store** (or open its **Repositories** page) in Hilody and tap the **Hilody skin** suggestion to add this repository.
 2. Or add the catalog URL manually:
    ```text
    https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json

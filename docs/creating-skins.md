@@ -191,7 +191,7 @@ To test your skin on-device before opening a pull request:
 
 1. Build the package with `python3 -I tools/build.py` (or zip `skin.json`, `preview/`, and `assets/` directly into a `.zip` file).
 2. Copy `dist/<id>/skin.zip` to your phone or desktop.
-3. Open Hilody and go to **Settings › Skin store** → `⋮` menu → **Install from .zip file…**.
+3. Open Hilody and go to **Settings › Appearance › Seek bar** → store button (**Skin store**) → `⋮` menu → **Install from .zip file…**.
 4. Pick your `.zip` file. Hilody opens the live **Preview** screen where you can inspect both light and dark themes, toggle waveform/no-waveform tracks, review any manifest warnings, and tap **Install & use** to test it on Now Playing.
 
 ## Submitting a Skin (PR)

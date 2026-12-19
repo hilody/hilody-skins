@@ -49,7 +49,7 @@ Hiện có 28 skin.
 
 > **Lưu ý:** Cửa hàng skin và tính năng cài skin từ tệp `.zip` sẽ có trong phiên bản Hilody kế tiếp.
 
-1. Mở **Cài đặt › Cửa hàng skin** (hoặc trang **Repository**) trong Hilody và chọn gợi ý **Hilody skin** để thêm kho này.
+1. Mở **Cài đặt › Giao diện › Thanh tua**, bấm nút cửa hàng để vào **Cửa hàng skin** (hoặc trang **Repository** của nó) trong Hilody và chọn gợi ý **Hilody skin** để thêm kho này.
 2. Hoặc dán thủ công URL danh mục:
    ```text
    https://raw.githubusercontent.com/hilody/hilody-skins/main/skins.json
