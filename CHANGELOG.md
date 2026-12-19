@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Generated deterministic `dist/<id>/skin.zip` packages, extracted previews, and the root `skins.json` catalog.
 - Added English (`README.md`) and Vietnamese (`README.vi.md`) documentation covering the skin format, every `seekbar` key, preview rules, and build commands.
 - Added standalone skin-authoring guides in English (`docs/creating-skins.md`) and Vietnamese (`docs/creating-skins.vi.md`) with a table of contents, local `.zip` testing steps, and PR submission instructions.
+- Added `tools/render_previews.py` to render canonical `800 × 320` seek bar previews via the Hilody app renderer, convert WebP with quality fallback (`90 → 80 → 70`) under 100 KiB, and rebuild the catalog, along with unit tests and preview-generation documentation.
 
 ### Changed
 - Rewrote `README.md` and `README.vi.md` into concise user-facing READMEs featuring a full light/dark preview gallery, install instructions, and links to the skin-making guides.

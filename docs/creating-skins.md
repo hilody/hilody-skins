@@ -15,6 +15,7 @@ This guide covers the `skin.json` format, asset and package limits, preview rule
   - [`seekbar` Block Schema](#seekbar-block-schema)
 - [Package & Asset Limits](#package--asset-limits)
 - [Preview Rules](#preview-rules)
+  - [Preview Images](#preview-images)
 - [Check, Build & Test](#check-build--test)
 - [Testing Locally in Hilody](#testing-locally-in-hilody)
 - [Submitting a Skin (PR)](#submitting-a-skin-pr)
@@ -165,7 +166,18 @@ All file-size limits use **binary units** (KiB = 1,024 bytes, MiB = 1,048,576 by
 - **Dimensions**: **Exactly `800 × 320` px** (5:2) for `seekbar` (and never exceeding 2048 px on any side).
 - **File size**: **≤ 100 KiB (`102,400` bytes)** each (binary KiB).
 - **Where previews go**: Previews are stored inside `skin.zip` (for offline display in Installed Skins) and extracted to `dist/<id>/` by `tools/build.py` (for Store listings without downloading packages, and for the README gallery). For single-string previews, `tools/build.py` extracts one file (`dist/<id>/seekbar.<ext>`) and sets both `light` and `dark` in `skins.json` to that file so the app always reads one catalog shape.
-- **Planned preview tooling**: An app-rendered preview generator tool (rendering skins with Hilody's own seek bar renderer) and an in-app **"Export preview"** button in the Preview screen are planned so skin authors can generate exact `800 × 320` light/dark preview images without manual screenshots.
+
+### Preview Images
+
+There are two ways to generate canonical `800 × 320` preview images rendered by Hilody itself:
+
+1. **In the Hilody app (for skin authors):** open your `.zip` skin in **Preview** (**Skin store › `⋮` › Install from .zip file…**) and tap **Export preview images**. Hilody saves a `.zip` containing `preview/seekbar-light.png` and `preview/seekbar-dark.png`. Copy them into your skin folder (`src/seekbar/<id>/`) and either update the file extensions in `skin.json` to `.png` (provided each file is ≤ 100 KiB) or convert them to WebP (e.g. `cwebp -q 90 -m 6 -metadata none`).
+2. **`tools/render_previews.py` (for this repository):** render selected skins (or all seek bar skins when no `id` is passed) using a local `hilody-community` checkout:
+   ```bash
+   nix shell 'nixpkgs#libwebp' -c python3 -I tools/render_previews.py \
+     --app /path/to/hilody-community [id ...]
+   ```
+   The script builds fresh `dist/<id>/skin.zip` packages, runs `tool/skin_preview/render.sh` via `nix develop -c nice -n 19`, preserves the exact filenames and extensions declared in `preview.seekbar` (converting `.webp` with `cwebp -q 90 -m 6 -metadata none` and stepping quality `90 → 80 → 70` if needed to stay ≤ 100 KiB; copying `.png` directly), leaves `version` in `skin.json` unchanged, and runs `tools/build.py` again to update `dist/`, `skins.json`, and the README galleries. For skins whose `preview.seekbar` is a single shared path string, the script writes that one file from the **dark-theme** PNG (`seekbar-dark.png`). Pass `--dry-run` (optionally with `--out-dir <dir>`) to render, convert, and check file sizes without writing to `src/` or running the second build.
 
 ## Check, Build & Test
 
@@ -209,5 +221,4 @@ To test your skin on-device before opening a pull request:
 
 ## Known Gaps
 
-- **Interim previews**: The current seek bar preview images were captured from the web mockup renderer and will be redrawn using the Hilody app's own renderer once the app-rendered preview tool lands. In particular, the 3 `*-strands` skins with particle emitters (`firefly-strands`, `nebula-strands`, `sakura-strands`) currently show no particles in their interim previews.
 - **Hostile rule test suite**: `tools/test_tools.py` currently covers core schema, preview, type-safety, deterministic-build, and README gallery sync checks. Porting the full hostile seekbar rule tests and Lottie fixture/limit suites from `hilody-plugins` is planned as a follow-up.
