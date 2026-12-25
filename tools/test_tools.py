@@ -213,15 +213,18 @@ def test_scene_checks() -> None:
     m, f = scene_skin()
     m["seekbar"]["track"]["restTint"] = "onSurface"
     ok(m, f)
-    # One pixel off the exact aspect is rounding.
-    ok(*scene_skin(px=(361, 216)))
-    ok(*scene_skin(tile=25, px=(76, 216)))
+    # Up to 2 % off the exact aspect, or one pixel on a small picture, is rounding.
+    ok(*scene_skin(px=(367, 216)))
+    ok(*scene_skin(tile=25, px=(26, 72)))
+    expect_problem("2 % over", *scene_skin(px=(370, 216)), "not 120 x 72")
+    expect_problem("2 px over", *scene_skin(tile=25, px=(27, 72)), "not 25 x 72")
+    # Pictures of the right aspect, so only the range can reject them.
+    expect_problem("tile too narrow", *scene_skin(tile=23, px=(69, 216)), "24..144")
+    expect_problem("tile too wide", *scene_skin(tile=145, px=(435, 216)), "24..144")
 
     for key, value, why in (
         ("rest", None, "seekbar.track.rest"),
         ("played", "assets/nope.png", "seekbar.track.played"),
-        ("tileWidth", 23, "seekbar.track.tileWidth"),
-        ("tileWidth", 145, "seekbar.track.tileWidth"),
         ("tileWidth", "120", "seekbar.track.tileWidth"),
         ("restTint", "red", "seekbar.track.restTint"),
         ("density", "mid", "seekbar.track.density: not a key"),
@@ -239,6 +242,8 @@ def test_scene_checks() -> None:
     expect_problem("scene aspect", *scene_skin(px=(380, 216)), "not 120 x 72")
 
     ok(*scene_skin(tile=144, px=(432, 216)), warning="stretched")
+    # -16 % on a 340 dp bar: just past the 12 % limit.
+    ok(*scene_skin(tile=135, px=(405, 216)), warning="stretched")
     m, f = scene_skin()
     del m["seekbar"]["thumb"], f["assets/t.png"]
     ok(m, f, warning="without a thumb")
@@ -253,12 +258,28 @@ def test_motion_checks() -> None:
 
     m, f = thumb_skin(bob=[6, 8], sway=[15, 1], bounce=[0, 0.3], pulse=0.4)
     check.validate("demo", m, f, expected_part="seekbar")
+    lottie = json.dumps(
+        {"v": "5.7", "fr": 30, "ip": 0, "op": 30, "w": 32, "h": 32, "layers": [{"ty": 3, "ind": 1, "ks": {}}]}
+    ).encode("utf-8")
+    m, f = base_skin()
+    m["seekbar"]["thumb"] = {"lottie": "assets/t.json", "size": [20, 20], "bob": [1, 2],
+                             "sway": [5, 2], "bounce": [2, 0.5], "pulse": 0.2}
+    f["assets/t.json"] = lottie
+    check.validate("demo", m, f, expected_part="seekbar")
+
     for key, value in (
         ("bob", [7, 2]),
+        ("bob", [-1, 2]),
         ("bob", [1, 0.5]),
+        ("bob", [1, 9]),
         ("sway", [16, 2]),
+        ("sway", [1, 0.5]),
+        ("sway", [1, 9]),
+        ("bounce", [7, 0.5]),
+        ("bounce", [1, 0.2]),
         ("bounce", [1, 2]),
         ("bounce", 3),
+        ("pulse", -0.1),
         ("pulse", 0.5),
         ("pulse", [0.2]),
     ):
@@ -281,7 +302,9 @@ def test_motion_checks() -> None:
     # Bottom of the thumb on a line 70 dp down: still inside the band.
     assert not warned(0.97)
     assert warned(0.97, bob=[3, 2]), "bob pushes it below the band"
-    assert warned(0.9, sway=[15, 2], anchor=[0, 0]), "sway swings a corner below the band"
+    # Level, the thumb ends at 71.2 dp; only its tilted corner leaves the band.
+    assert not warned(0.85, anchor=[0.5, 0.5])
+    assert warned(0.85, anchor=[0.5, 0.5], sway=[15, 2]), "sway swings a corner below the band"
     # Top of the thumb 1.6 dp under the top edge.
     assert not warned(0.3)
     assert warned(0.3, bounce=[3, 0.5]), "bounce lifts it above the band"
