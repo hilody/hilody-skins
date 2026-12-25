@@ -11,7 +11,7 @@ Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hì
 ## Thư viện skin
 
 <!-- skins-gallery:start -->
-Hiện có 33 skin.
+Hiện có 35 skin.
 
 | Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |
 | :---: | :---: | :--- | :--- | :---: | :---: |
@@ -45,6 +45,8 @@ Hiện có 33 skin.
 | <img src="dist/sakura/seekbar-light.webp" alt="Hoa anh đào (sáng)" width="240"> | <img src="dist/sakura/seekbar-dark.webp" alt="Hoa anh đào (tối)" width="240"> | **Hoa anh đào**<br>`sakura` | Đường lượn màu hồng phấn dịu dàng, từng cánh hoa đào khẽ rơi theo gió. | 3 | [skin.zip](dist/sakura/skin.zip) |
 | <img src="dist/sakura-strands/seekbar-light.webp" alt="Dải anh đào (sáng)" width="240"> | <img src="dist/sakura-strands/seekbar-dark.webp" alt="Dải anh đào (tối)" width="240"> | **Dải anh đào**<br>`sakura-strands` | Ba sợi lụa hồng phấn trôi êm, thu gom qua cánh hoa đào cùng những cánh hoa khẽ rơi. | 2 | [skin.zip](dist/sakura-strands/skin.zip) |
 | <img src="dist/snail/seekbar-light.webp" alt="Ốc sên (sáng)" width="240"> | <img src="dist/snail/seekbar-dark.webp" alt="Ốc sên (tối)" width="240"> | **Ốc sên**<br>`snail` | Ốc sên bò để lại vệt nhầy, màu cố định không theo theme. | 3 | [skin.zip](dist/snail/skin.zip) |
+| <img src="dist/snowball/seekbar-light.webp" alt="Quả cầu tuyết (sáng)" width="240"> | <img src="dist/snowball/seekbar-dark.webp" alt="Quả cầu tuyết (tối)" width="240"> | **Quả cầu tuyết**<br>`snowball` | Quả cầu lăn mãi, càng về cuối bài càng to. | 1 | [skin.zip](dist/snowball/skin.zip) |
+| <img src="dist/snowplow/seekbar-light.webp" alt="Xe đẩy tuyết (sáng)" width="240"> | <img src="dist/snowplow/seekbar-dark.webp" alt="Xe đẩy tuyết (tối)" width="240"> | **Xe đẩy tuyết**<br>`snowplow` | Xe ủi đi qua, đường phủ tuyết được dọn sạch. | 1 | [skin.zip](dist/snowplow/skin.zip) |
 | <img src="dist/starfall/seekbar-light.webp" alt="Mưa sao băng (sáng)" width="240"> | <img src="dist/starfall/seekbar-dark.webp" alt="Mưa sao băng (tối)" width="240"> | **Mưa sao băng**<br>`starfall` | Đường sóng vàng kim cùng những ngôi sao lấp lánh bay ra khi phát nhạc. | 4 | [skin.zip](dist/starfall/skin.zip) |
 | <img src="dist/sunset/seekbar-light.webp" alt="Hoàng hôn (sáng)" width="240"> | <img src="dist/sunset/seekbar-dark.webp" alt="Hoàng hôn (tối)" width="240"> | **Hoàng hôn**<br>`sunset` | Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp. | 2 | [skin.zip](dist/sunset/skin.zip) |
 | <img src="dist/vinyl/seekbar-light.webp" alt="Đĩa than (sáng)" width="240"> | <img src="dist/vinyl/seekbar-dark.webp" alt="Đĩa than (tối)" width="240"> | **Đĩa than**<br>`vinyl` | Đĩa than (Lottie) quay ở đầu thanh, nhãn theo màu theme. | 2 | [skin.zip](dist/vinyl/skin.zip) |

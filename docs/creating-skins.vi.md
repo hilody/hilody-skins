@@ -15,6 +15,7 @@ Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và t
   - [Cấu trúc khối `seekbar`](#cấu-trúc-khối-seekbar)
   - [Cảnh](#cảnh)
   - [Chuyển động](#chuyển-động)
+  - [Cỡ theo vị trí bài](#cỡ-theo-vị-trí-bài)
 - [Giới hạn gói & tài nguyên](#giới-hạn-gói--tài-nguyên)
 - [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)
   - [Ảnh xem trước](#ảnh-xem-trước)
@@ -127,6 +128,7 @@ Khai báo **đúng một** trong hai khoá `image` (dải ảnh sprite) hoặc `
   - `size` *(bắt buộc)*: `[rộng, cao]` theo dp, mỗi chiều `4..32` (tối đa `32 × 32` dp để luôn vừa vùng lấn của thanh tua).
   - `anchor`: `[x, y]`, mỗi giá trị `0..1` (mặc định `[0.5, 0.5]`).
   - `bob`, `sway`, `bounce`, `pulse`: [chuyển động](#chuyển-động), không bắt buộc.
+  - `grow`: `[từ, tới]`, mỗi số `0.2..1`, không bắt buộc: xem [Cỡ theo vị trí bài](#cỡ-theo-vị-trí-bài).
 - **Sprite (`image`)**:
   - `image` *(bắt buộc)*: `assets/<tên>.png` hoặc `.webp` (`[A-Za-z0-9_.-]{1,64}`).
   - `frames`: số nguyên `1..64` (mặc định `1`); chiều rộng pixel của ảnh phải chia hết cho `frames`.
@@ -198,6 +200,10 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 | `emitter.follow` | `"music"` | Số hạt × 0,4 (êm nhất) tới × 2 (to nhất), vẫn tối đa 20 hạt mỗi giây. |
 
 Độ to lấy từ dạng sóng của bài, khoảng bốn mức mỗi giây, nên chuyển động không bắt từng nhịp trống. Bài chưa có dạng sóng (hay gặp ở bài online) thì `bounce` và `pulse` đứng yên ở đủ cỡ, còn `follow` thả hạt ở mức thường. Tạm dừng hoặc bật Giảm chuyển động thì mọi thứ đứng yên. Con trỏ nên nằm trong dải 72 dp khi chuyển động; `check.py` cảnh báo khi nó có thể ra ngoài.
+
+### Cỡ theo vị trí bài
+
+`thumb.grow` là `[từ, tới]`: cỡ con trỏ, tính theo phần của `size`, ở đầu bài và ở cuối bài, ở giữa thay đổi đều theo vị trí. `[0.375, 1]` làm quả cầu tuyết 32 dp lớn dần từ 12 dp lên 32 dp; `[1, 0.5]` thì nhỏ dần. Con trỏ co giãn quanh `anchor`, nên đặt neo ở đáy thì nó luôn chạm đất. Cỡ đi theo vị trí chứ không theo thời gian: tạm dừng thì giữ nguyên, kéo tua thì đổi ngay, bật Giảm chuyển động vẫn đổi. `check.py` xét con trỏ có ra ngoài dải hay không theo cỡ lớn nhất. Bản app chưa có `grow` bỏ qua khoá này và vẽ con trỏ đủ cỡ `size`.
 
 ## Giới hạn gói & tài nguyên
 

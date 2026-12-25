@@ -15,6 +15,7 @@ This guide covers the `skin.json` format, asset and package limits, preview rule
   - [`seekbar` Block Schema](#seekbar-block-schema)
   - [Scenes](#scenes)
   - [Motion](#motion)
+  - [Size along the song](#size-along-the-song)
 - [Package & Asset Limits](#package--asset-limits)
 - [Preview Rules](#preview-rules)
   - [Preview Images](#preview-images)
@@ -127,6 +128,7 @@ Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
   - `size` *(required)*: `[width, height]` in dp, each `4..32` (thumbs are capped at `32 × 32` dp so they always fit inside the seek bar bleed margin).
   - `anchor`: `[x, y]`, each `0..1` (default `[0.5, 0.5]`).
   - `bob`, `sway`, `bounce`, `pulse`: optional [motion](#motion).
+  - `grow`: `[from, to]`, each `0.2..1`, optional: see [Size along the song](#size-along-the-song).
 - **Sprite (`image`)**:
   - `image` *(required)*: `assets/<name>.png` or `.webp` (`[A-Za-z0-9_.-]{1,64}`).
   - `frames`: integer `1..64` (default `1`); image pixel width must be divisible by `frames`.
@@ -198,6 +200,10 @@ All optional. A skin that declares none draws as before. Motion needs a newer ap
 | `emitter.follow` | `"music"` | Particle rate × 0.4 (quietest) to × 2 (loudest), still at most 20 per second. |
 
 Loudness comes from the track's waveform, about four levels per second, so motion does not land on individual drum beats. While a track has no waveform yet (common for online tracks), `bounce` and `pulse` stay still at full size and `follow` keeps the normal particle rate. Everything rests while paused and with reduced motion. The thumb should stay inside the 72 dp band while it moves; `check.py` warns when it can leave it.
+
+### Size along the song
+
+`thumb.grow` is `[from, to]`: the thumb's size, as a share of `size`, at the start and at the end of the song, changing evenly with the position. `[0.375, 1]` turns a 32 dp snowball from 12 dp into 32 dp; `[1, 0.5]` shrinks it. It scales about `anchor`, so an anchor at the bottom keeps the thumb on the ground. The size follows the position, not time: it stays while paused, follows a drag, and applies with reduced motion too. `check.py` judges whether the thumb leaves the band at its largest size. An app build without `grow` ignores the key and draws the thumb at full `size`.
 
 ## Package & Asset Limits
 

@@ -636,6 +636,48 @@
       }
     },
     {
+      "id": "snowball",
+      "name": "Quả cầu tuyết",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Quả cầu lăn mãi, càng về cuối bài càng to.",
+      "license": "CC0-1.0",
+      "parts": [
+        "seekbar"
+      ],
+      "path": "dist/snowball/skin.zip",
+      "size": 115473,
+      "sha256": "64894c0d2915f038c68693996c0f1a521b0ab23f96eedf284908cc2aff499f27",
+      "preview": {
+        "seekbar": {
+          "light": "dist/snowball/seekbar-light.webp",
+          "dark": "dist/snowball/seekbar-dark.webp"
+        }
+      }
+    },
+    {
+      "id": "snowplow",
+      "name": "Xe đẩy tuyết",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Xe ủi đi qua, đường phủ tuyết được dọn sạch.",
+      "license": "CC0-1.0",
+      "parts": [
+        "seekbar"
+      ],
+      "path": "dist/snowplow/skin.zip",
+      "size": 54767,
+      "sha256": "13a8377129a321b9c121cbcbff92681833dbe00c4500f5e015e4e5eb1b9b65a8",
+      "preview": {
+        "seekbar": {
+          "light": "dist/snowplow/seekbar-light.webp",
+          "dark": "dist/snowplow/seekbar-dark.webp"
+        }
+      }
+    },
+    {
       "id": "starfall",
       "name": "Mưa sao băng",
       "version": 4,

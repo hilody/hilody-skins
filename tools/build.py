@@ -62,6 +62,8 @@ EN_DESCRIPTIONS: dict[str, str] = {
     "sakura": "Soft pink wave with falling cherry blossom petals",
     "sakura-strands": "Three soft-pink silk strands converging with falling petals",
     "snail": "Crawling snail with a fixed-color trail",
+    "snowball": "A snowball that grows as it rolls through the song",
+    "snowplow": "Snow plough clearing the road past pines and a cabin",
     "starfall": "Golden wave with sparkling falling stars",
     "sunset": "Red-to-gold sunset hills with warm glow",
     "vinyl": "Spinning Lottie vinyl record tinted to your theme",

@@ -11,7 +11,7 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 ## Gallery
 
 <!-- skins-gallery:start -->
-33 skins available.
+35 skins available.
 
 | Light | Dark | Skin | Description | Version | Download |
 | :---: | :---: | :--- | :--- | :---: | :---: |
@@ -45,6 +45,8 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 | <img src="dist/sakura/seekbar-light.webp" alt="Hoa anh đào (light)" width="240"> | <img src="dist/sakura/seekbar-dark.webp" alt="Hoa anh đào (dark)" width="240"> | **Hoa anh đào**<br>`sakura` | Soft pink wave with falling cherry blossom petals | 3 | [skin.zip](dist/sakura/skin.zip) |
 | <img src="dist/sakura-strands/seekbar-light.webp" alt="Dải anh đào (light)" width="240"> | <img src="dist/sakura-strands/seekbar-dark.webp" alt="Dải anh đào (dark)" width="240"> | **Dải anh đào**<br>`sakura-strands` | Three soft-pink silk strands converging with falling petals | 2 | [skin.zip](dist/sakura-strands/skin.zip) |
 | <img src="dist/snail/seekbar-light.webp" alt="Ốc sên (light)" width="240"> | <img src="dist/snail/seekbar-dark.webp" alt="Ốc sên (dark)" width="240"> | **Ốc sên**<br>`snail` | Crawling snail with a fixed-color trail | 3 | [skin.zip](dist/snail/skin.zip) |
+| <img src="dist/snowball/seekbar-light.webp" alt="Quả cầu tuyết (light)" width="240"> | <img src="dist/snowball/seekbar-dark.webp" alt="Quả cầu tuyết (dark)" width="240"> | **Quả cầu tuyết**<br>`snowball` | A snowball that grows as it rolls through the song | 1 | [skin.zip](dist/snowball/skin.zip) |
+| <img src="dist/snowplow/seekbar-light.webp" alt="Xe đẩy tuyết (light)" width="240"> | <img src="dist/snowplow/seekbar-dark.webp" alt="Xe đẩy tuyết (dark)" width="240"> | **Xe đẩy tuyết**<br>`snowplow` | Snow plough clearing the road past pines and a cabin | 1 | [skin.zip](dist/snowplow/skin.zip) |
 | <img src="dist/starfall/seekbar-light.webp" alt="Mưa sao băng (light)" width="240"> | <img src="dist/starfall/seekbar-dark.webp" alt="Mưa sao băng (dark)" width="240"> | **Mưa sao băng**<br>`starfall` | Golden wave with sparkling falling stars | 4 | [skin.zip](dist/starfall/skin.zip) |
 | <img src="dist/sunset/seekbar-light.webp" alt="Hoàng hôn (light)" width="240"> | <img src="dist/sunset/seekbar-dark.webp" alt="Hoàng hôn (dark)" width="240"> | **Hoàng hôn**<br>`sunset` | Red-to-gold sunset hills with warm glow | 2 | [skin.zip](dist/sunset/skin.zip) |
 | <img src="dist/vinyl/seekbar-light.webp" alt="Đĩa than (light)" width="240"> | <img src="dist/vinyl/seekbar-dark.webp" alt="Đĩa than (dark)" width="240"> | **Đĩa than**<br>`vinyl` | Spinning Lottie vinyl record tinted to your theme | 2 | [skin.zip](dist/vinyl/skin.zip) |
