@@ -297,6 +297,24 @@ def test_motion_checks() -> None:
     check.validate("demo", m, f, expected_part="seekbar")
     em["follow"] = "beat"
     expect_problem("follow", m, f, "seekbar.emitter.follow")
+    em["follow"] = "music"
+    em["area"] = "bar"
+    check.validate("demo", m, f, expected_part="seekbar")
+    em["area"] = "thumb"
+    expect_problem("area", m, f, "seekbar.emitter.area")
+
+    def vanishes(y: list, **extra) -> bool:
+        em = {"size": [8, 8], "life": [2, 3], "velocity": {"x": [0, 0], "y": y}, **extra}
+        return bool(check.seekbar_warnings({"track": {"kind": "flat"}, "emitter": em}))
+
+    # 2 s at 38 dp/s is 76 dp: the 72 dp band and half an 8 dp particle.
+    assert not vanishes([38, 50], area="bar", fade=False)
+    assert not vanishes([-50, -38], area="bar", fade=False)
+    assert vanishes([37, 50], area="bar", fade=False)
+    assert vanishes([-50, -37], area="bar")
+    assert vanishes([-50, 50], area="bar"), "some particles hardly move"
+    assert not vanishes([37, 50], area="bar", fade=True)
+    assert not vanishes([37, 50], fade=False)
 
     def warned(baseline: float, **thumb) -> bool:
         s = {"track": {"kind": "flat"}, "baseline": baseline,

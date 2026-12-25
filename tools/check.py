@@ -105,7 +105,7 @@ SEEKBAR_TOP_KEYS = {"track", "colors", "baseline", "glow", "thumb", "emitter"}
 MOTION_KEYS = {*THUMB_MOTION, "pulse", "grow"}
 SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused"} | MOTION_KEYS
 LOTTIE_KEYS = {"lottie", "size", "anchor", "recolor", "paused"} | MOTION_KEYS
-EMITTER_KEYS = {"image", "tint", "size", "rate", "life", "velocity", "spin", "fade", "follow"}
+EMITTER_KEYS = {"image", "tint", "size", "rate", "life", "velocity", "spin", "fade", "follow", "area"}
 SCENE_KEYS = {"kind", "rest", "played", "tileWidth", "restTint"}
 
 
@@ -416,6 +416,8 @@ def check_emitter(em, files: dict, used: set) -> None:
         bad("seekbar.emitter.fade", "must be true or false")
     if "follow" in em and em["follow"] != "music":
         bad("seekbar.emitter.follow", 'must be "music"')
+    if "area" in em and em["area"] != "bar":
+        bad("seekbar.emitter.area", 'must be "bar"')
 
 
 def check_seekbar(s, files: dict, used: set) -> None:
@@ -487,6 +489,16 @@ def seekbar_warnings(s: dict) -> list[str]:
         if top < -0.5 or bottom > BAND_HEIGHT + 0.5:
             out.append(
                 f"seekbar.thumb: the thumb reaches {top:.1f}..{bottom:.1f} of the {BAND_HEIGHT} dp band"
+            )
+    em = s.get("emitter", {})
+    if "area" in em and not em.get("fade", False):
+        # Born on one edge of the band: without fading it must leave by the other one.
+        lo, hi = em["velocity"]["y"]
+        travel = (0 if lo <= 0 <= hi else min(abs(lo), abs(hi))) * em["life"][0]
+        if travel < BAND_HEIGHT + em["size"][1] / 2:
+            out.append(
+                f"seekbar.emitter: a particle that does not fade can vanish after {travel:.0f} dp, "
+                f"inside the {BAND_HEIGHT} dp band"
             )
     return out
 
