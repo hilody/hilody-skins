@@ -24,7 +24,7 @@ BAND = 72
 SKINS = ("lantern", "garden", "lotus", "hanoi", "glass")
 # Thumbs whose drawing spills out of its own viewBox (the mockup lets it show):
 # export this wider box instead, or the edge is cut off.
-THUMB_VIEW = {"hanoi": (-0.4, 0, 32.8, 29.9)}
+THUMB_VIEW = {"garden": (0, 0, 33, 24.2), "hanoi": (-0.4, 0, 32.8, 29.9)}
 
 # Loads both drawing files with the little of a browser they touch at load time.
 JS = r"""

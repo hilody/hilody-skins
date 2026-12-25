@@ -269,8 +269,8 @@
         "seekbar"
       ],
       "path": "dist/garden/skin.zip",
-      "size": 46581,
-      "sha256": "a1837a120d4023454991d5c312702c68bbd164b275a88a42edda0d1a1f47eae2",
+      "size": 47276,
+      "sha256": "9f6fbfe671b3641faa8fd06c70c0758c16c31ac3474d99a220b14f1215755e44",
       "preview": {
         "seekbar": {
           "light": "dist/garden/seekbar-light.webp",
