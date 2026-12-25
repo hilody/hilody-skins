@@ -5,17 +5,19 @@ Writes src/seekbar/<id>/assets/{rest,played,thumb}.webp at three times the drawn
 size (lossless WebP, no metadata, so a rerun gives the same bytes on the same
 tool versions) and prints the thumb numbers that skin.json must declare. A thumb
 with frames becomes one horizontal strip; a skin with particles also gets
-flake.webp.
+flake.webp; lotus gets petal.webp.
 
 Needs `node`, `rsvg-convert` (librsvg) and `magick` (ImageMagick) on PATH:
 
   nix shell 'nixpkgs#nodejs' 'nixpkgs#librsvg' 'nixpkgs#imagemagick' -c python3 -I tools/export_scenes.py /path/to/mockups
 
-The mockups folder holds _seekbar-scene.js and _seekbar-scene-art.js. They are
+The mockups folder holds _seekbar-scene.js, _seekbar-scene-art.js and
+_seekbar-area.js (only the petal drawing is read from the last). The first two are
 run as code by node: point this only at a checkout you trust.
 """
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -36,6 +38,8 @@ THUMB_VIEW = {
 # Falling snow (mockups/mobile/00-seekbar-snowfall.html): one colour, no rim, filling
 # its box. It replaces the emitter of the drawing file, which the page overrides too.
 SNOWFALL = {"snowball": (4.5, "#8fbbe2")}
+# Particles drawn in full colour in _seekbar-area.js: (drawing in AR.ART, size in dp, file).
+AREA_ART = {"lotus": ("lotus", 12, "petal.webp")}
 # The app's smallest particle box; a smaller flake is drawn centred in it.
 MIN_PARTICLE = 4
 
@@ -148,11 +152,24 @@ def export(skin_id: str, d: dict, out_dir: pathlib.Path) -> dict:
     }
 
 
+def area_drawing(mockups: pathlib.Path, name: str) -> str:
+    """The SVG of AR.ART.[name], read as text: that file needs a whole page to run."""
+    source = (mockups / "_seekbar-area.js").read_text(encoding="utf-8")
+    found = re.search(rf"\b{name}:`(<svg[^`]*</svg>)`", source)
+    if not found:
+        raise SystemExit(f"_seekbar-area.js has no drawing {name}")
+    return found[1]
+
+
 def main(argv: list) -> None:
     if len(argv) != 1:
         raise SystemExit(__doc__)
-    for skin_id, d in read_drawings(pathlib.Path(argv[0])).items():
+    mockups = pathlib.Path(argv[0])
+    for skin_id, d in read_drawings(mockups).items():
         print(skin_id, json.dumps(export(skin_id, d, ROOT / "src" / "seekbar" / skin_id / "assets")))
+    for skin_id, (name, size, file) in AREA_ART.items():
+        out = ROOT / "src" / "seekbar" / skin_id / "assets" / file
+        rasterize(area_drawing(mockups, name), size * SCALE, size * SCALE, out)
 
 
 if __name__ == "__main__":

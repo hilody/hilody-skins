@@ -37,6 +37,34 @@
         2,
         2.8
       ]
+    },
+    "emitter": {
+      "image": "assets/petal.webp",
+      "size": [
+        12,
+        12
+      ],
+      "rate": 1,
+      "life": [
+        2.7,
+        3
+      ],
+      "velocity": {
+        "x": [
+          -9,
+          -2
+        ],
+        "y": [
+          17,
+          20
+        ]
+      },
+      "spin": [
+        -50,
+        50
+      ],
+      "fade": true,
+      "area": "bar"
     }
   }
 }
