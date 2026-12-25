@@ -52,7 +52,7 @@ EN_DESCRIPTIONS: dict[str, str] = {
     "heartbeat": "Rhythmic wave with floating hearts",
     "lantern": "Old-town lanterns that light up behind a drifting boat",
     "lotus": "Lotus buds open behind a swimming koi",
-    "matrix": "Cyberpunk neon-green bars with rising code blocks",
+    "matrix": "Cyberpunk neon-green bars with character rain that follows the music",
     "nebula-strands": "Four per-strand colored waves converging through a glowing star",
     "neon": "Pure declarative pink-to-blue glowing bars",
     "notes": "Music-reactive wave emitting musical notes",
