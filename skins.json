@@ -668,8 +668,8 @@
         "seekbar"
       ],
       "path": "dist/snowball/skin.zip",
-      "size": 113050,
-      "sha256": "a6945147ded9d7db81210f9a06d2a8bd228a49e0f16651b3de004fc2d2721163",
+      "size": 113036,
+      "sha256": "4b5235b29ddf2900cf7b681a214e6ca83e5fe5732f81673be192c990fa8442a5",
       "preview": {
         "seekbar": {
           "light": "dist/snowball/seekbar-light.webp",

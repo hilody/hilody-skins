@@ -35,8 +35,8 @@ THUMB_VIEW = {
     "hanoi": (-0.4, 0, 32.8, 29.9),
     "snowplow": (0, 0, 32.2, 27.6),
 }
-# Falling snow (mockups/mobile/00-seekbar-snowfall.html): one colour, no rim, filling
-# its box. It replaces the emitter of the drawing file, which the page overrides too.
+# Falling snow (mockups/mobile/00-seekbar-snowfall.html): one colour, no rim, drawn 1 dp
+# narrower than its box, as the page's canvas paints it. It replaces the emitter of the drawing file, which the page overrides too.
 SNOWFALL = {"snowball": (4.5, "#8fbbe2")}
 # Particles drawn in full colour in _seekbar-area.js: (drawing in AR.ART, size in dp, file).
 AREA_ART = {"lotus": ("lotus", 12, "petal.webp")}
@@ -134,7 +134,7 @@ def export(skin_id: str, d: dict, out_dir: pathlib.Path) -> dict:
         dot, fill = SNOWFALL[skin_id]
         rasterize(
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {dot} {dot}">'
-            f'<circle cx="{dot / 2}" cy="{dot / 2}" r="{dot / 2}" fill="{fill}"/></svg>',
+            f'<circle cx="{dot / 2}" cy="{dot / 2}" r="{dot / 2 - 0.5}" fill="{fill}"/></svg>',
             round(dot * SCALE), round(dot * SCALE), out_dir / "flake.webp",
         )
     elif "emit" in d:
