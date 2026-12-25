@@ -154,7 +154,7 @@ Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
 
 ### Scenes
 
-`"kind": "scene"` draws a picture along the bar instead of a line or waveform: houses whose lanterns light up, buds that bloom. A scene is **two still pictures of one tile**, 72 dp high. The app repeats the tile across the bar, draws `rest` everywhere and `played` up to the playhead, with a soft 16 dp edge.
+`"kind": "scene"` draws a picture along the bar instead of a line or waveform: houses whose lanterns light up, buds that bloom. A scene is **two still pictures of one tile**, 72 dp high. The app repeats the tile across the bar, draws `rest` everywhere and `played` up to the playhead, with a soft 16 dp edge. Scenes need an app build that supports them; older builds show a plain flat bar instead.
 
 ```json
 "seekbar": {
@@ -187,7 +187,7 @@ The scene skins in this repository are exported by [`tools/export_scenes.py`](..
 
 ### Motion
 
-All optional. A skin that declares none draws as before, and app builds without motion ignore these keys.
+All optional. A skin that declares none draws as before. Motion needs a newer app build than scenes do: a build without motion ignores these keys and the thumb stays still.
 
 | Key | Value | Effect |
 | :--- | :--- | :--- |

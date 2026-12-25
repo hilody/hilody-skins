@@ -154,7 +154,7 @@ Khai báo **đúng một** trong hai khoá `image` (dải ảnh sprite) hoặc `
 
 ### Cảnh
 
-`"kind": "scene"` vẽ cả một cảnh dọc thanh thay cho đường hay dạng sóng: dãy đèn lồng sáng dần, nụ hoa nở dần. Một cảnh là **hai ảnh tĩnh của cùng một ô**, cao 72 dp. App lặp ô cho đầy thanh, vẽ `rest` cả dải và vẽ `played` tới chỗ đang phát, mép mờ dần 16 dp.
+`"kind": "scene"` vẽ cả một cảnh dọc thanh thay cho đường hay dạng sóng: dãy đèn lồng sáng dần, nụ hoa nở dần. Một cảnh là **hai ảnh tĩnh của cùng một ô**, cao 72 dp. App lặp ô cho đầy thanh, vẽ `rest` cả dải và vẽ `played` tới chỗ đang phát, mép mờ dần 16 dp. Cảnh cần bản app có hỗ trợ cảnh; bản cũ hơn chỉ hiện một thanh phẳng.
 
 ```json
 "seekbar": {
@@ -187,7 +187,7 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 ### Chuyển động
 
-Đều không bắt buộc. Skin không khai thì vẽ như cũ, bản app chưa có chuyển động bỏ qua các khoá này.
+Đều không bắt buộc. Skin không khai thì vẽ như cũ. Chuyển động cần bản app mới hơn bản có skin cảnh: bản chưa có chuyển động bỏ qua các khoá này và con trỏ đứng yên.
 
 | Khoá | Giá trị | Tác dụng |
 | :--- | :--- | :--- |
