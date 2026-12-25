@@ -10,6 +10,7 @@ Usage:
 import importlib.util
 import io
 import json
+import math
 import pathlib
 import re
 import struct
@@ -34,6 +35,18 @@ MAX_PREVIEW_BYTES = 100 * KIB
 MAX_ASSET_IMAGE_BYTES = 512 * KIB
 MAX_IMAGE_SIDE = 2048
 MAX_VERSION = 1_000_000
+BAND_HEIGHT = 72
+SCENE_TILE_WIDTH = (24, 144)
+# Seek bar widths of common phones; a tile stretched more than this looks wrong there.
+PHONE_BAND_WIDTHS = (340, 352)
+MAX_TILE_STRETCH = 0.12
+# [amplitude, seconds] ranges of the thumb's motion keys, as in the app's seekbar_limits.dart.
+THUMB_MOTION = {
+    "bob": ((0, 6), (1, 8)),
+    "sway": ((0, 15), (1, 8)),
+    "bounce": ((0, 6), (0.3, 1)),
+}
+THUMB_PULSE = (0, 0.4)
 
 SKIN_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 ROLES = {"primary", "secondary", "tertiary", "onSurface", "onSurfaceVariant"}
@@ -87,9 +100,11 @@ KIND_KEYS = {
     },
 }
 SEEKBAR_TOP_KEYS = {"track", "colors", "baseline", "glow", "thumb", "emitter"}
-SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused"}
-LOTTIE_KEYS = {"lottie", "size", "anchor", "recolor", "paused"}
-EMITTER_KEYS = {"image", "tint", "size", "rate", "life", "velocity", "spin", "fade"}
+MOTION_KEYS = {*THUMB_MOTION, "pulse"}
+SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused"} | MOTION_KEYS
+LOTTIE_KEYS = {"lottie", "size", "anchor", "recolor", "paused"} | MOTION_KEYS
+EMITTER_KEYS = {"image", "tint", "size", "rate", "life", "velocity", "spin", "fade", "follow"}
+SCENE_KEYS = {"kind", "rest", "played", "tileWidth", "restTint"}
 
 
 class Problem(Exception):
@@ -234,12 +249,15 @@ def _image_info(path: str, data: bytes) -> tuple[int, int]:
 
 # ---- seekbar rules ----------------------------------------------------------------------------
 
-def check_track(t) -> None:
+def check_track(t, files: dict, used: set) -> None:
     if not isinstance(t, dict):
         bad("seekbar.track", "must be an object")
     kind = t.get("kind")
+    if kind == "scene":
+        check_scene(t, files, used)
+        return
     if not isinstance(kind, str) or kind not in KIND_KEYS:
-        bad("seekbar.track.kind", f"must be one of {sorted(KIND_KEYS)}")
+        bad("seekbar.track.kind", f"must be one of {sorted([*KIND_KEYS, 'scene'])}")
     allowed = KIND_KEYS[kind]
     for k, v in t.items():
         if k == "kind":
@@ -258,17 +276,39 @@ def check_track(t) -> None:
             bad(f"seekbar.track.{k}", f"must be one of {sorted(rule)}")
 
 
-def check_image_part(part: str, a: dict, files: dict, used: set) -> tuple[int, int]:
-    img = a.get("image")
+def check_image_part(part: str, a: dict, files: dict, used: set, key: str = "image") -> tuple[int, int]:
+    where = f"seekbar.{part}.{key}"
+    img = a.get(key)
     if not isinstance(img, str) or not ASSET.match(img) or ".." in img:
-        bad(f"seekbar.{part}.image", "assets/<A-Za-z0-9_.->.png or .webp (name 1-64 chars)")
+        bad(where, "assets/<A-Za-z0-9_.->.png or .webp (name 1-64 chars)")
     if img not in files:
-        bad(f"seekbar.{part}.image", f"{img} is not in the package")
+        bad(where, f"{img} is not in the package")
     used.add(img)
     data = files[img]
     if len(data) > MAX_ASSET_IMAGE_BYTES:
-        bad(f"seekbar.{part}.image", "image file is larger than 512 KiB")
+        bad(where, "image file is larger than 512 KiB")
     return image_info(img, data)
+
+
+def check_scene(t: dict, files: dict, used: set) -> None:
+    for k in t:
+        if k not in SCENE_KEYS:
+            bad(f"seekbar.track.{k}", "not a key of kind scene")
+    rest = check_image_part("track", t, files, used, "rest")
+    played = check_image_part("track", t, files, used, "played")
+    if rest != played:
+        bad("seekbar.track.played", f"{played[0]}x{played[1]} px, but rest is {rest[0]}x{rest[1]} px")
+    lo, hi = SCENE_TILE_WIDTH
+    tile = t.get("tileWidth")
+    if not is_num(tile) or not lo <= tile <= hi:
+        bad("seekbar.track.tileWidth", f"required number {lo}..{hi} (dp)")
+    w, h = rest
+    # One pixel of rounding in the width, then 2 % of the tile's aspect.
+    want = h * tile / BAND_HEIGHT
+    if abs(w - want) > max(1.0, want * 0.02):
+        bad("seekbar.track.tileWidth", f"{w}x{h} px is not {tile} x {BAND_HEIGHT}; expected about {round(want)}x{h} px")
+    if "restTint" in t:
+        colour("seekbar.track.restTint", t["restTint"])
 
 
 def check_size_anchor(part: str, a: dict) -> None:
@@ -297,6 +337,18 @@ def check_thumb(th, files: dict, used: set) -> None:
     check_size_anchor("thumb", th)
     if not (th["size"][0] <= 32 and th["size"][1] <= 32):
         bad("seekbar.thumb.size", "thumb at most 32 x 32 (particles may be up to 64)")
+    for key, ranges in THUMB_MOTION.items():
+        if key not in th:
+            continue
+        v = th[key]
+        if not isinstance(v, list) or len(v) != 2 or not all(
+            is_num(x) and lo <= x <= hi for x, (lo, hi) in zip(v, ranges)
+        ):
+            (a, b), (c, d) = ranges
+            bad(f"seekbar.thumb.{key}", f"must be [{a}..{b}, {c}..{d} seconds]")
+    lo, hi = THUMB_PULSE
+    if "pulse" in th and not (is_num(th["pulse"]) and lo <= th["pulse"] <= hi):
+        bad("seekbar.thumb.pulse", f"number {lo}..{hi}")
     if lottie:
         src = th["lottie"]
         if not isinstance(src, str) or not LOTTIE_ASSET.match(src) or ".." in src:
@@ -358,6 +410,8 @@ def check_emitter(em, files: dict, used: set) -> None:
         range_pair("seekbar.emitter.spin", em["spin"], -720, 720)
     if "fade" in em and not isinstance(em["fade"], bool):
         bad("seekbar.emitter.fade", "must be true or false")
+    if "follow" in em and em["follow"] != "music":
+        bad("seekbar.emitter.follow", 'must be "music"')
 
 
 def check_seekbar(s, files: dict, used: set) -> None:
@@ -368,7 +422,7 @@ def check_seekbar(s, files: dict, used: set) -> None:
             bad(f"seekbar.{k}", "unknown key")
     if "track" not in s:
         bad("seekbar.track", "required")
-    check_track(s["track"])
+    check_track(s["track"], files, used)
     if "colors" in s:
         c = s["colors"]
         if not isinstance(c, dict):
@@ -385,6 +439,52 @@ def check_seekbar(s, files: dict, used: set) -> None:
         check_thumb(s["thumb"], files, used)
     if "emitter" in s:
         check_emitter(s["emitter"], files, used)
+
+
+def thumb_reach(s: dict) -> tuple[float, float]:
+    """(top, bottom) the thumb can cover in the 72 dp band, motion included.
+
+    The app turns a thumb about its anchor and lifts it upwards when it bounces.
+    """
+    th = s["thumb"]
+    w, h = th["size"]
+    ax, ay = th.get("anchor", [0.5, 0.5])
+    line = BAND_HEIGHT * s.get("baseline", 0.5)
+    angle = math.radians(th.get("sway", [0, 1])[0])
+    ys = [
+        (x - ax * w) * math.sin(a) + (y - ay * h) * math.cos(a)
+        for a in (-angle, 0, angle)
+        for x in (0, w)
+        for y in (0, h)
+    ]
+    bob = th.get("bob", [0, 1])[0]
+    bounce = th.get("bounce", [0, 1])[0]
+    return line + min(ys) - bob - bounce, line + max(ys) + bob
+
+
+def seekbar_warnings(s: dict) -> list[str]:
+    """Things that load but look wrong. [s] must already have passed check_seekbar."""
+    out: list[str] = []
+    track = s["track"]
+    if track["kind"] == "scene":
+        tile = track["tileWidth"]
+        for band in PHONE_BAND_WIDTHS:
+            stretch = band / max(1, math.floor(band / tile + 0.5)) / tile - 1
+            if abs(stretch) > MAX_TILE_STRETCH:
+                out.append(
+                    f"seekbar.track.tileWidth: a {tile} dp tile is stretched {stretch:+.0%} on a {band} dp bar"
+                )
+                break
+        if "thumb" not in s:
+            out.append("seekbar.thumb: a scene without a thumb does not show where the playhead is")
+    if "thumb" in s:
+        top, bottom = thumb_reach(s)
+        # Half a dp of slack: baselines are written with two decimals.
+        if top < -0.5 or bottom > BAND_HEIGHT + 0.5:
+            out.append(
+                f"seekbar.thumb: the thumb reaches {top:.1f}..{bottom:.1f} of the {BAND_HEIGHT} dp band"
+            )
+    return out
 
 
 # ---- preview & manifest -----------------------------------------------------------------------
@@ -553,6 +653,9 @@ def check_all(src_dir: pathlib.Path = SRC_DIR, quiet: bool = False) -> list[tupl
         results.append((skin_dir, manifest, parts))
         if not quiet:
             print(f"ok {skin_id}")
+            if "seekbar" in manifest:
+                for w in seekbar_warnings(manifest["seekbar"]):
+                    print(f"warning {skin_id}: {w}")
     results.sort(key=lambda item: item[1]["id"])
     return results
 
