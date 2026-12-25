@@ -416,8 +416,8 @@
         "seekbar"
       ],
       "path": "dist/lotus/skin.zip",
-      "size": 31786,
-      "sha256": "0070bfbd631ec064113f18d87ea39f785fa65bb29e691517d66c0eb2a45b6a41",
+      "size": 32885,
+      "sha256": "964aebc5280b648e8d90992ab1173fc1be87793effa0a9d243dda737deae68ad",
       "preview": {
         "seekbar": {
           "light": "dist/lotus/seekbar-light.webp",
@@ -668,8 +668,8 @@
         "seekbar"
       ],
       "path": "dist/snowball/skin.zip",
-      "size": 115473,
-      "sha256": "64894c0d2915f038c68693996c0f1a521b0ab23f96eedf284908cc2aff499f27",
+      "size": 113050,
+      "sha256": "a6945147ded9d7db81210f9a06d2a8bd228a49e0f16651b3de004fc2d2721163",
       "preview": {
         "seekbar": {
           "light": "dist/snowball/seekbar-light.webp",

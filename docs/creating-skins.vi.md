@@ -106,7 +106,7 @@ Màu sắc (`SkinColor`) chấp nhận vai trò màu của theme (`primary`, `se
 | `baseline` | Không | Số `0.2..0.9` (mặc định `0.5`), vị trí đường gốc theo chiều cao khung 72 dp. |
 | `glow` | Không | Số `0..16` (mặc định `0`), bán kính phát sáng. |
 | `thumb` | Không | Con trỏ bằng ảnh sprite hoặc hoạt ảnh Lottie tại điểm phát. |
-| `emitter` | Không | Bộ phát hạt hình ảnh từ điểm phát khi đang phát nhạc. |
+| `emitter` | Không | Bộ phát hạt hình ảnh khi đang phát nhạc, từ điểm phát hoặc khắp thanh. |
 
 #### `seekbar.track`
 
@@ -153,6 +153,9 @@ Khai báo **đúng một** trong hai khoá `image` (dải ảnh sprite) hoặc `
 | `spin` | Không | `[min, max]` độ/s trong khoảng `-720..720` (`min <= max`). |
 | `fade` | Không | Boolean (`true` hoặc `false`). |
 | `follow` | Không | `"music"`: đoạn to thả nhiều hạt hơn (xem [Chuyển động](#chuyển-động)). |
+| `area` | Không | `"bar"`: hạt sinh ở bất kỳ đâu dọc thanh thay vì ở điểm phát. |
+
+Với `"area": "bar"`, hạt sinh ở mép dải 72 dp: mép trên khi `velocity.y` hướng xuống, mép dưới khi hướng lên. Cho `velocity.y` một chiều duy nhất. Trần số hạt không tăng theo bề rộng (20 hạt mỗi giây, 60 hạt cùng lúc), nên thanh rộng thì thưa hơn. Không có `fade: true` thì `life` nhân `velocity.y` chậm nhất phải ít nhất bằng 72 dp cộng nửa chiều cao hạt, nếu không hạt biến mất giữa chừng; `check.py` cảnh báo trường hợp này. Bản app chưa có `area` bỏ qua khoá này và thả hạt ở điểm phát.
 
 ### Cảnh
 

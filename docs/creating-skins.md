@@ -106,7 +106,7 @@ Colors (`SkinColor`) accept a theme role (`primary`, `secondary`, `tertiary`, `o
 | `baseline` | No | Number `0.2..0.9` (default `0.5`), vertical anchor fraction inside the 72 dp seek bar band. |
 | `glow` | No | Number `0..16` (default `0`), glow radius. |
 | `thumb` | No | Custom sprite strip or Lottie animation riding at the playhead. |
-| `emitter` | No | Particle emitter spawning images from the playhead while playing. |
+| `emitter` | No | Particle emitter spawning images while playing, from the playhead or along the whole bar. |
 
 #### `seekbar.track`
 
@@ -153,6 +153,9 @@ Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
 | `spin` | No | `[min, max]` deg/s within `-720..720` (`min <= max`). |
 | `fade` | No | Boolean (`true` or `false`). |
 | `follow` | No | `"music"`: more particles in loud parts (see [Motion](#motion)). |
+| `area` | No | `"bar"`: particles are born anywhere along the bar instead of at the playhead. |
+
+With `"area": "bar"`, a particle is born on an edge of the 72 dp band: the top one when `velocity.y` points down, the bottom one when it points up. Give `velocity.y` one direction. The limits do not grow with the bar (20 per second, 60 at once), so a wider bar looks sparser. Without `fade: true`, make `life` times the slowest `velocity.y` at least 72 dp plus half the particle height, or the particle vanishes in mid-air; `check.py` warns about that. An app build without `area` ignores the key and spawns at the playhead.
 
 ### Scenes
 

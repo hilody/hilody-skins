@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `emitter.area: "bar"`: particles born along the whole seek bar. `tools/check.py` accepts it, warns when a particle that does not fade can vanish inside the band, and both skin-making guides describe it.
+- Falling snow on `snowball` (in place of the crumbs behind the ball and the still dots) and falling petals on `lotus`.
 - A scene seek bar skin, `brushstroke`: a brush paints over a mountain sketch.
 - Two snow scene seek bar skins: `snowplow` and `snowball`.
 - `tools/check.py` accepts `thumb.grow`, the thumb size at the start and end of the song, and both skin-making guides describe it.
