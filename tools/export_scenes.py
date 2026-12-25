@@ -33,6 +33,9 @@ THUMB_VIEW = {
     "hanoi": (-0.4, 0, 32.8, 29.9),
     "snowplow": (0, 0, 32.2, 27.6),
 }
+# Falling snow (mockups/mobile/00-seekbar-snowfall.html): one colour, no rim, filling
+# its box. It replaces the emitter of the drawing file, which the page overrides too.
+SNOWFALL = {"snowball": (4.5, "#8fbbe2")}
 # The app's smallest particle box; a smaller flake is drawn centred in it.
 MIN_PARTICLE = 4
 
@@ -123,7 +126,14 @@ def export(skin_id: str, d: dict, out_dir: pathlib.Path) -> dict:
         strip_svg(frames, (x, y, w, h)),
         round(size[0] * k) * len(frames), round(size[1] * k), out_dir / "thumb.webp",
     )
-    if "emit" in d:
+    if skin_id in SNOWFALL:
+        dot, fill = SNOWFALL[skin_id]
+        rasterize(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {dot} {dot}">'
+            f'<circle cx="{dot / 2}" cy="{dot / 2}" r="{dot / 2}" fill="{fill}"/></svg>',
+            round(dot * SCALE), round(dot * SCALE), out_dir / "flake.webp",
+        )
+    elif "emit" in d:
         box = max(d["emit"]["size"], MIN_PARTICLE)
         rasterize(flake_svg(d["emit"]["size"], box), box * SCALE, box * SCALE, out_dir / "flake.webp")
     anchor = [
