@@ -197,7 +197,7 @@ All optional. A skin that declares none draws as before. Motion needs a newer ap
 | `thumb.pulse` | number `0..0.4` | Full size on the loudest beat, smaller by up to this share in quiet parts. |
 | `emitter.follow` | `"music"` | Particle rate × 0.4 (quietest) to × 2 (loudest), still at most 20 per second. |
 
-Loudness comes from the track's waveform, about four levels per second, so motion does not land on individual drum beats. Everything rests while paused and with reduced motion. The thumb should stay inside the 72 dp band while it moves; `check.py` warns when it can leave it.
+Loudness comes from the track's waveform, about four levels per second, so motion does not land on individual drum beats. While a track has no waveform yet (common for online tracks), `bounce` and `pulse` stay still at full size and `follow` keeps the normal particle rate. Everything rests while paused and with reduced motion. The thumb should stay inside the 72 dp band while it moves; `check.py` warns when it can leave it.
 
 ## Package & Asset Limits
 

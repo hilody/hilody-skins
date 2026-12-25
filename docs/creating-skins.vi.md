@@ -197,7 +197,7 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 | `thumb.pulse` | số `0..0.4` | Đủ cỡ ở nhịp to nhất, nhỏ đi tối đa chừng ấy ở đoạn êm. |
 | `emitter.follow` | `"music"` | Số hạt × 0,4 (êm nhất) tới × 2 (to nhất), vẫn tối đa 20 hạt mỗi giây. |
 
-Độ to lấy từ dạng sóng của bài, khoảng bốn mức mỗi giây, nên chuyển động không bắt từng nhịp trống. Tạm dừng hoặc bật Giảm chuyển động thì mọi thứ đứng yên. Con trỏ nên nằm trong dải 72 dp khi chuyển động; `check.py` cảnh báo khi nó có thể ra ngoài.
+Độ to lấy từ dạng sóng của bài, khoảng bốn mức mỗi giây, nên chuyển động không bắt từng nhịp trống. Bài chưa có dạng sóng (hay gặp ở bài online) thì `bounce` và `pulse` đứng yên ở đủ cỡ, còn `follow` thả hạt ở mức thường. Tạm dừng hoặc bật Giảm chuyển động thì mọi thứ đứng yên. Con trỏ nên nằm trong dải 72 dp khi chuyển động; `check.py` cảnh báo khi nó có thể ra ngoài.
 
 ## Giới hạn gói & tài nguyên
 
