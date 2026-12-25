@@ -3,7 +3,9 @@
 
 Writes src/seekbar/<id>/assets/{rest,played,thumb}.webp at three times the drawn
 size (lossless WebP, no metadata, so a rerun gives the same bytes on the same
-tool versions) and prints the thumb numbers that skin.json must declare.
+tool versions) and prints the thumb numbers that skin.json must declare. A thumb
+with frames becomes one horizontal strip; a skin with particles also gets
+flake.webp.
 
 Needs `node`, `rsvg-convert` (librsvg) and `magick` (ImageMagick) on PATH:
 
@@ -21,20 +23,29 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCALE = 3
 BAND = 72
-SKINS = ("lantern", "garden", "lotus", "hanoi", "glass")
+SKINS = ("lantern", "garden", "lotus", "hanoi", "glass", "snowplow", "snowball")
+# A 32-frame strip at three times would pass the app's 2048 px side limit.
+THUMB_SCALE = {"snowball": 2}
 # Thumbs whose drawing spills out of its own viewBox (the mockup lets it show):
 # export this wider box instead, or the edge is cut off.
-THUMB_VIEW = {"garden": (0, 0, 33, 24.2), "hanoi": (-0.4, 0, 32.8, 29.9)}
+THUMB_VIEW = {
+    "garden": (0, 0, 33, 24.2),
+    "hanoi": (-0.4, 0, 32.8, 29.9),
+    "snowplow": (0, 0, 32.2, 27.6),
+}
+# The app's smallest particle box; a smaller flake is drawn centred in it.
+MIN_PARTICLE = 4
 
 # Loads both drawing files with the little of a browser they touch at load time.
 JS = r"""
 const fs=require("fs");
 const [dir,ids]=[process.argv[1],JSON.parse(process.argv[2])];
 const src=["_seekbar-scene-art.js","_seekbar-scene.js"].map(f=>fs.readFileSync(dir+"/"+f,"utf8"));
-const SCN=new Function("location",src.join("\n")+";return SCN")({search:""});
+const [SCN,SCNA]=new Function("location",src.join("\n")+";return [SCN,SCNA]")({search:""});
 console.log(JSON.stringify(Object.fromEntries(ids.map(id=>{
   const s=SCN.LIST[id];
-  return [id,{w:s.w,base:s.base??62,thumb:s.thumb,thumbSvg:SCN[s.thumb.s],rest:SCN[id](false),played:SCN[id](true)}];
+  const t=s.thumb,thumbSvgs=t.frames?Array.from({length:t.frames},(_,i)=>SCNA.frames[t.s](i)):[SCN[t.s]];
+  return [id,{w:s.w,base:s.base??62,thumb:t,thumbSvgs,emit:s.emit,rest:SCN[id](false),played:SCN[id](true)}];
 }))));
 """
 
@@ -75,23 +86,46 @@ def thumb_svg(svg: str, view: tuple) -> str:
     )
 
 
+def strip_svg(frames: list, view: tuple) -> str:
+    """The frames side by side, each clipped to its own cell."""
+    w, h = view[2:]
+    cells = "".join(
+        thumb_svg(svg, view).replace("<svg ", f'<svg x="{i * w}" width="{w}" height="{h}" ', 1)
+        for i, svg in enumerate(frames)
+    )
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w * len(frames)} {h}">{cells}</svg>'
+
+
+def flake_svg(diameter: float, box: float) -> str:
+    """The particle _seekbar-snow.js paints on its canvas: white with a 1 dp blue rim."""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box} {box}">'
+        f'<circle cx="{box / 2}" cy="{box / 2}" r="{diameter / 2 - 0.5}" fill="#fff" stroke="#6f9fc9"/></svg>'
+    )
+
+
 def export(skin_id: str, d: dict, out_dir: pathlib.Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in ("rest", "played"):
         rasterize(d[name], d["w"] * SCALE, BAND * SCALE, out_dir / f"{name}.webp", black=name == "rest")
 
     t = d["thumb"]
-    drawn = d["thumbSvg"].split('viewBox="0 0 ')[1].split('"')[0]
+    frames = d["thumbSvgs"]
+    drawn = frames[0].split('viewBox="0 0 ')[1].split('"')[0]
     vw, vh = map(float, drawn.split())
     x, y, w, h = THUMB_VIEW.get(skin_id, (0, 0, vw, vh))
     # The mockup draws the viewBox into thumb.w x thumb.h; a wider box keeps
     # that scale, shrunk only as far as the app's 32 dp limit asks.
     scale = min(t["w"] / vw, 32 / w, 32 / h)
     size = [round(w * scale, 1), round(h * scale, 1)]
+    k = THUMB_SCALE.get(skin_id, SCALE)
     rasterize(
-        thumb_svg(d["thumbSvg"], (x, y, w, h)),
-        round(size[0] * SCALE), round(size[1] * SCALE), out_dir / "thumb.webp",
+        strip_svg(frames, (x, y, w, h)),
+        round(size[0] * k) * len(frames), round(size[1] * k), out_dir / "thumb.webp",
     )
+    if "emit" in d:
+        box = max(d["emit"]["size"], MIN_PARTICLE)
+        rasterize(flake_svg(d["emit"]["size"], box), box * SCALE, box * SCALE, out_dir / "flake.webp")
     anchor = [
         (t["ax"] * vw - x) / w,
         ((d["base"] - t["y"]) / t["h"] * vh - y) / h,
