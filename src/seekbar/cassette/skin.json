@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "cassette",
-  "version": 3,
+  "version": 4,
   "name": "Băng cát-xét",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -32,7 +32,11 @@
         0.9
       ],
       "tint": "onSurface",
-      "paused": 0
+      "paused": 0,
+      "bounce": [
+        3,
+        0.5
+      ]
     }
   }
 }

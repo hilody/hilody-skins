@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "nebula-strands",
-  "version": 2,
+  "version": 3,
   "name": "Tinh vân",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -34,7 +34,8 @@
       "size": [
         28,
         28
-      ]
+      ],
+      "pulse": 0.3
     },
     "emitter": {
       "image": "assets/sparkle.png",

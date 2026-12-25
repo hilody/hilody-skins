@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "car",
-  "version": 4,
+  "version": 5,
   "name": "Xe dạo phố",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -36,7 +36,11 @@
         0.9
       ],
       "tint": "onSurface",
-      "paused": 0
+      "paused": 0,
+      "bounce": [
+        2,
+        0.4
+      ]
     }
   }
 }
