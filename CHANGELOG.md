@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Five scene seek bar skins: `lantern`, `garden`, `lotus`, `hanoi` and `glass`, with `tools/export_scenes.py` to export their pictures from the mockup drawings.
+- `tools/check.py` accepts `track.kind: "scene"` and the motion keys `thumb.bob` / `sway` / `bounce` / `pulse` and `emitter.follow`, and warns when a tile is stretched too far or a thumb can leave the band.
+- "Scenes" and "Motion" sections in both skin-making guides.
 - Imported all 28 seek bar skins from `hilody-plugins` into `src/seekbar/<id>/` using the `skin.json` schema v1 format (preserving plugin version numbers for migration order).
 - Added light and dark 800 × 320 WebP interim previews for all 28 seek bar skins (24 copied from mockups, 4 `*-strands` skins captured from the mockup renderer).
 - Added validation, build, import, and self-test tooling (`tools/check.py`, `tools/lottie_rules.py`, `tools/build.py`, `tools/import_from_plugins.py`, `tools/test_tools.py`).

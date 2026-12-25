@@ -258,6 +258,27 @@
       }
     },
     {
+      "id": "garden",
+      "name": "Vườn hoa",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Bình tưới đi qua, mầm cây nở thành hoa.",
+      "license": "CC0-1.0",
+      "parts": [
+        "seekbar"
+      ],
+      "path": "dist/garden/skin.zip",
+      "size": 46581,
+      "sha256": "a1837a120d4023454991d5c312702c68bbd164b275a88a42edda0d1a1f47eae2",
+      "preview": {
+        "seekbar": {
+          "light": "dist/garden/seekbar-light.webp",
+          "dark": "dist/garden/seekbar-dark.webp"
+        }
+      }
+    },
+    {
       "id": "ghost",
       "name": "Bóng ma nhỏ",
       "version": 3,
@@ -279,6 +300,48 @@
       }
     },
     {
+      "id": "glass",
+      "name": "Kính màu",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Ngọn nến đi tới đâu, cửa kính rực màu tới đó.",
+      "license": "CC0-1.0",
+      "parts": [
+        "seekbar"
+      ],
+      "path": "dist/glass/skin.zip",
+      "size": 53117,
+      "sha256": "f9c15e2e910ecb3a69e091aee50683b4d7c544423fffd7ed6c2d85b86c7c48cf",
+      "preview": {
+        "seekbar": {
+          "light": "dist/glass/seekbar-light.webp",
+          "dark": "dist/glass/seekbar-dark.webp"
+        }
+      }
+    },
+    {
+      "id": "hanoi",
+      "name": "Phố Hà Nội",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Xe hoa đi qua, phố nét mực được tô màu.",
+      "license": "CC0-1.0",
+      "parts": [
+        "seekbar"
+      ],
+      "path": "dist/hanoi/skin.zip",
+      "size": 47588,
+      "sha256": "0e1f6343df99f2fd6f5309a02e5df291a2f157e29c7572ce8c997c1d708cdac6",
+      "preview": {
+        "seekbar": {
+          "light": "dist/hanoi/seekbar-light.webp",
+          "dark": "dist/hanoi/seekbar-dark.webp"
+        }
+      }
+    },
+    {
       "id": "heartbeat",
       "name": "Nhịp tim",
       "version": 3,
@@ -296,6 +359,48 @@
         "seekbar": {
           "light": "dist/heartbeat/seekbar-light.webp",
           "dark": "dist/heartbeat/seekbar-dark.webp"
+        }
+      }
+    },
+    {
+      "id": "lantern",
+      "name": "Đèn lồng Hội An",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Dây đèn lồng trên phố cổ, bài chạy tới đâu đèn sáng tới đó.",
+      "license": "CC0-1.0",
+      "parts": [
+        "seekbar"
+      ],
+      "path": "dist/lantern/skin.zip",
+      "size": 83897,
+      "sha256": "a48cba732361c41b294b18606ac8b3ae9487039595b1f600750c07d90c680a48",
+      "preview": {
+        "seekbar": {
+          "light": "dist/lantern/seekbar-light.webp",
+          "dark": "dist/lantern/seekbar-dark.webp"
+        }
+      }
+    },
+    {
+      "id": "lotus",
+      "name": "Hồ sen",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Cá koi bơi tới đâu, nụ sen nở tới đó.",
+      "license": "CC0-1.0",
+      "parts": [
+        "seekbar"
+      ],
+      "path": "dist/lotus/skin.zip",
+      "size": 31786,
+      "sha256": "0070bfbd631ec064113f18d87ea39f785fa65bb29e691517d66c0eb2a45b6a41",
+      "preview": {
+        "seekbar": {
+          "light": "dist/lotus/seekbar-light.webp",
+          "dark": "dist/lotus/seekbar-dark.webp"
         }
       }
     },

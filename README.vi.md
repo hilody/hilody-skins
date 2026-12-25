@@ -11,7 +11,7 @@ Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hì
 ## Thư viện skin
 
 <!-- skins-gallery:start -->
-Hiện có 28 skin.
+Hiện có 33 skin.
 
 | Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |
 | :---: | :---: | :--- | :--- | :---: | :---: |
@@ -27,8 +27,13 @@ Hiện có 28 skin.
 | <img src="dist/firefly-strands/seekbar-light.webp" alt="Dải đom đóm (sáng)" width="240"> | <img src="dist/firefly-strands/seekbar-dark.webp" alt="Dải đom đóm (tối)" width="240"> | **Dải đom đóm**<br>`firefly-strands` | Hai sợi ánh sáng vàng ấm gom vào điểm tròn nhún theo nhạc cùng đàn đom đóm bay lên. | 1 | [skin.zip](dist/firefly-strands/skin.zip) |
 | <img src="dist/fish/seekbar-light.webp" alt="Cá bơi (sáng)" width="240"> | <img src="dist/fish/seekbar-dark.webp" alt="Cá bơi (tối)" width="240"> | **Cá bơi**<br>`fish` | Chú cá nhỏ vẫy đuôi bơi lượn trên dòng nước êm đềm theo điệu nhạc. | 3 | [skin.zip](dist/fish/skin.zip) |
 | <img src="dist/flame/seekbar-light.webp" alt="Ngọn lửa (sáng)" width="240"> | <img src="dist/flame/seekbar-dark.webp" alt="Ngọn lửa (tối)" width="240"> | **Ngọn lửa**<br>`flame` | Vạch sóng đổi màu theo độ cao từ vàng sang đỏ rực, tia lửa bập bùng bay lên. | 3 | [skin.zip](dist/flame/skin.zip) |
+| <img src="dist/garden/seekbar-light.webp" alt="Vườn hoa (sáng)" width="240"> | <img src="dist/garden/seekbar-dark.webp" alt="Vườn hoa (tối)" width="240"> | **Vườn hoa**<br>`garden` | Bình tưới đi qua, mầm cây nở thành hoa. | 1 | [skin.zip](dist/garden/skin.zip) |
 | <img src="dist/ghost/seekbar-light.webp" alt="Bóng ma nhỏ (sáng)" width="240"> | <img src="dist/ghost/seekbar-dark.webp" alt="Bóng ma nhỏ (tối)" width="240"> | **Bóng ma nhỏ**<br>`ghost` | Bóng ma đáng yêu nhấp nhô bay lơ lửng trên đường sóng lượn huyền bí. | 3 | [skin.zip](dist/ghost/skin.zip) |
+| <img src="dist/glass/seekbar-light.webp" alt="Kính màu (sáng)" width="240"> | <img src="dist/glass/seekbar-dark.webp" alt="Kính màu (tối)" width="240"> | **Kính màu**<br>`glass` | Ngọn nến đi tới đâu, cửa kính rực màu tới đó. | 1 | [skin.zip](dist/glass/skin.zip) |
+| <img src="dist/hanoi/seekbar-light.webp" alt="Phố Hà Nội (sáng)" width="240"> | <img src="dist/hanoi/seekbar-dark.webp" alt="Phố Hà Nội (tối)" width="240"> | **Phố Hà Nội**<br>`hanoi` | Xe hoa đi qua, phố nét mực được tô màu. | 1 | [skin.zip](dist/hanoi/skin.zip) |
 | <img src="dist/heartbeat/seekbar-light.webp" alt="Nhịp tim (sáng)" width="240"> | <img src="dist/heartbeat/seekbar-dark.webp" alt="Nhịp tim (tối)" width="240"> | **Nhịp tim**<br>`heartbeat` | Đường lượn nhịp nhàng theo điệu nhạc, trái tim nhỏ bay bổng. | 3 | [skin.zip](dist/heartbeat/skin.zip) |
+| <img src="dist/lantern/seekbar-light.webp" alt="Đèn lồng Hội An (sáng)" width="240"> | <img src="dist/lantern/seekbar-dark.webp" alt="Đèn lồng Hội An (tối)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Dây đèn lồng trên phố cổ, bài chạy tới đâu đèn sáng tới đó. | 1 | [skin.zip](dist/lantern/skin.zip) |
+| <img src="dist/lotus/seekbar-light.webp" alt="Hồ sen (sáng)" width="240"> | <img src="dist/lotus/seekbar-dark.webp" alt="Hồ sen (tối)" width="240"> | **Hồ sen**<br>`lotus` | Cá koi bơi tới đâu, nụ sen nở tới đó. | 1 | [skin.zip](dist/lotus/skin.zip) |
 | <img src="dist/matrix/seekbar-light.webp" alt="Ma trận xanh (sáng)" width="240"> | <img src="dist/matrix/seekbar-dark.webp" alt="Ma trận xanh (tối)" width="240"> | **Ma trận xanh**<br>`matrix` | Vạch sóng phong cách cyberpunk xanh neon rực rỡ, các khối mã số bay lên. | 3 | [skin.zip](dist/matrix/skin.zip) |
 | <img src="dist/nebula-strands/seekbar-light.webp" alt="Tinh vân (sáng)" width="240"> | <img src="dist/nebula-strands/seekbar-dark.webp" alt="Tinh vân (tối)" width="240"> | **Tinh vân**<br>`nebula-strands` | Bốn sợi sóng đổi sắc từng sợi gom qua ngôi sao phát sáng cùng bụi sao lấp lánh. | 2 | [skin.zip](dist/nebula-strands/skin.zip) |
 | <img src="dist/neon/seekbar-light.webp" alt="Neon (sáng)" width="240"> | <img src="dist/neon/seekbar-dark.webp" alt="Neon (tối)" width="240"> | **Neon**<br>`neon` | Vạch dày, hồng sang xanh, phát sáng. Không có ảnh, chỉ khai báo. | 2 | [skin.zip](dist/neon/skin.zip) |
