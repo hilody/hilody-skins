@@ -304,7 +304,7 @@ def test_motion_checks() -> None:
     expect_problem("area", m, f, "seekbar.emitter.area")
 
     def vanishes(y: list, **extra) -> bool:
-        em = {"size": [8, 8], "life": [2, 3], "velocity": {"x": [0, 0], "y": y}, **extra}
+        em = {"size": [20, 8], "life": [2, 3], "velocity": {"x": [0, 0], "y": y}, **extra}
         return bool(check.seekbar_warnings({"track": {"kind": "flat"}, "emitter": em}))
 
     # 2 s at 38 dp/s is 76 dp: the 72 dp band and half an 8 dp particle.

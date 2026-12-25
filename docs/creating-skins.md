@@ -155,7 +155,7 @@ Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
 | `follow` | No | `"music"`: more particles in loud parts (see [Motion](#motion)). |
 | `area` | No | `"bar"`: particles are born anywhere along the bar instead of at the playhead. |
 
-With `"area": "bar"`, a particle is born on an edge of the 72 dp band: the top one when `velocity.y` points down, the bottom one when it points up. Give `velocity.y` one direction. The limits do not grow with the bar (20 per second, 60 at once), so a wider bar looks sparser. Without `fade: true`, make `life` times the slowest `velocity.y` at least 72 dp plus half the particle height, or the particle vanishes in mid-air; `check.py` warns about that. An app build without `area` ignores the key and spawns at the playhead.
+With `"area": "bar"`, a particle is born on an edge of the 72 dp band: the top one when `velocity.y` points down, the bottom one when it points up. Give `velocity.y` one direction. The limits do not grow with the bar (20 per second, 60 at once), so a wider bar looks sparser. Without `fade: true`, make `life` times the slowest `velocity.y` at least 72 dp plus half the particle height, or the particle vanishes in mid-air; `check.py` warns about that. An app build without `area` ignores the key and spawns at the playhead. The Curved layout does not use `area` either: particles spawn at the playhead there.
 
 ### Scenes
 
