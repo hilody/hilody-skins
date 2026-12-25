@@ -35,6 +35,7 @@ EN_DESCRIPTIONS: dict[str, str] = {
     "aurora": "Mirrored wave with teal-to-purple glow",
     "aurora-strands": "Four glowing teal-to-purple strands pulsing with the music",
     "autumn": "Warm autumn colors with drifting maple leaves",
+    "brushstroke": "A brush paints jade mountains and a vermilion sun over a sketch",
     "bubble": "Jade dots with rising bubbles",
     "car": "Classic car cruising along a thin track",
     "cassette": "Retro cassette tape with spinning reels",

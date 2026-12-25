@@ -11,13 +11,14 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 ## Gallery
 
 <!-- skins-gallery:start -->
-35 skins available.
+36 skins available.
 
 | Light | Dark | Skin | Description | Version | Download |
 | :---: | :---: | :--- | :--- | :---: | :---: |
 | <img src="dist/aurora/seekbar-light.webp" alt="Cực quang (light)" width="240"> | <img src="dist/aurora/seekbar-dark.webp" alt="Cực quang (dark)" width="240"> | **Cực quang**<br>`aurora` | Mirrored wave with teal-to-purple glow | 2 | [skin.zip](dist/aurora/skin.zip) |
 | <img src="dist/aurora-strands/seekbar-light.webp" alt="Dải cực quang (light)" width="240"> | <img src="dist/aurora-strands/seekbar-dark.webp" alt="Dải cực quang (dark)" width="240"> | **Dải cực quang**<br>`aurora-strands` | Four glowing teal-to-purple strands pulsing with the music | 1 | [skin.zip](dist/aurora-strands/skin.zip) |
 | <img src="dist/autumn/seekbar-light.webp" alt="Mùa thu lá bay (light)" width="240"> | <img src="dist/autumn/seekbar-dark.webp" alt="Mùa thu lá bay (dark)" width="240"> | **Mùa thu lá bay**<br>`autumn` | Warm autumn colors with drifting maple leaves | 3 | [skin.zip](dist/autumn/skin.zip) |
+| <img src="dist/brushstroke/seekbar-light.webp" alt="Nét son (light)" width="240"> | <img src="dist/brushstroke/seekbar-dark.webp" alt="Nét son (dark)" width="240"> | **Nét son**<br>`brushstroke` | A brush paints jade mountains and a vermilion sun over a sketch | 1 | [skin.zip](dist/brushstroke/skin.zip) |
 | <img src="dist/bubble/seekbar-light.webp" alt="Bọt khí (light)" width="240"> | <img src="dist/bubble/seekbar-dark.webp" alt="Bọt khí (dark)" width="240"> | **Bọt khí**<br>`bubble` | Jade dots with rising bubbles | 3 | [skin.zip](dist/bubble/skin.zip) |
 | <img src="dist/car/seekbar-light.webp" alt="Xe dạo phố (light)" width="240"> | <img src="dist/car/seekbar-dark.webp" alt="Xe dạo phố (dark)" width="240"> | **Xe dạo phố**<br>`car` | Classic car cruising along a thin track | 4 | [skin.zip](dist/car/skin.zip) |
 | <img src="dist/cassette/seekbar-light.webp" alt="Băng cát-xét (light)" width="240"> | <img src="dist/cassette/seekbar-dark.webp" alt="Băng cát-xét (dark)" width="240"> | **Băng cát-xét**<br>`cassette` | Retro cassette tape with spinning reels | 3 | [skin.zip](dist/cassette/skin.zip) |

@@ -11,13 +11,14 @@ Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hì
 ## Thư viện skin
 
 <!-- skins-gallery:start -->
-Hiện có 35 skin.
+Hiện có 36 skin.
 
 | Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |
 | :---: | :---: | :--- | :--- | :---: | :---: |
 | <img src="dist/aurora/seekbar-light.webp" alt="Cực quang (sáng)" width="240"> | <img src="dist/aurora/seekbar-dark.webp" alt="Cực quang (tối)" width="240"> | **Cực quang**<br>`aurora` | Dạng sóng phản chiếu hai cực, chuyển màu xanh ngọc sang tím, phát sáng huyền ảo. | 2 | [skin.zip](dist/aurora/skin.zip) |
 | <img src="dist/aurora-strands/seekbar-light.webp" alt="Dải cực quang (sáng)" width="240"> | <img src="dist/aurora-strands/seekbar-dark.webp" alt="Dải cực quang (tối)" width="240"> | **Dải cực quang**<br>`aurora-strands` | Bốn sợi sóng phát sáng chuyển màu xanh ngọc sang tím, nhún nhịp theo âm nhạc. | 1 | [skin.zip](dist/aurora-strands/skin.zip) |
 | <img src="dist/autumn/seekbar-light.webp" alt="Mùa thu lá bay (sáng)" width="240"> | <img src="dist/autumn/seekbar-dark.webp" alt="Mùa thu lá bay (tối)" width="240"> | **Mùa thu lá bay**<br>`autumn` | Thanh phát sắc màu mùa thu ấm áp cùng những chiếc lá phong khẽ chao liệng. | 3 | [skin.zip](dist/autumn/skin.zip) |
+| <img src="dist/brushstroke/seekbar-light.webp" alt="Nét son (sáng)" width="240"> | <img src="dist/brushstroke/seekbar-dark.webp" alt="Nét son (tối)" width="240"> | **Nét son**<br>`brushstroke` | Bút lông phủ màu ngọc lên nét phác núi và điểm một mặt trời son. | 1 | [skin.zip](dist/brushstroke/skin.zip) |
 | <img src="dist/bubble/seekbar-light.webp" alt="Bọt khí (sáng)" width="240"> | <img src="dist/bubble/seekbar-dark.webp" alt="Bọt khí (tối)" width="240"> | **Bọt khí**<br>`bubble` | Hàng chấm ngọc bích, bọt khí trong trẻo nổi lên từ thanh phát nhạc. | 3 | [skin.zip](dist/bubble/skin.zip) |
 | <img src="dist/car/seekbar-light.webp" alt="Xe dạo phố (sáng)" width="240"> | <img src="dist/car/seekbar-dark.webp" alt="Xe dạo phố (tối)" width="240"> | **Xe dạo phố**<br>`car` | Chiếc xe hơi cổ điển bon bon trên thanh mảnh, bánh xe quay tròn theo bài hát. | 4 | [skin.zip](dist/car/skin.zip) |
 | <img src="dist/cassette/seekbar-light.webp" alt="Băng cát-xét (sáng)" width="240"> | <img src="dist/cassette/seekbar-dark.webp" alt="Băng cát-xét (tối)" width="240"> | **Băng cát-xét**<br>`cassette` | Cuộn băng cát-xét hoài niệm quay bánh răng khi phát nhạc, đứng lại khi dừng. | 3 | [skin.zip](dist/cassette/skin.zip) |
