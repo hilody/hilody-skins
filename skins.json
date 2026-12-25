@@ -59,8 +59,8 @@
         "seekbar"
       ],
       "path": "dist/autumn/skin.zip",
-      "size": 5190,
-      "sha256": "5e9eabca5affe25dcf9ab2ad0b8e743f3523999133ef3bc9f11c84047e15e329",
+      "size": 7610,
+      "sha256": "3605fef4dcf0c85970a79497a7d4660049f1ac4c7bd304f4b6b869f690c9b8dc",
       "preview": {
         "seekbar": {
           "light": "dist/autumn/seekbar-light.webp",
@@ -101,8 +101,8 @@
         "seekbar"
       ],
       "path": "dist/bubble/skin.zip",
-      "size": 22372,
-      "sha256": "0b118f338d0d0c2a80a19f52243af37ba12be8583d9b04422a49415eee6cb3b8",
+      "size": 26531,
+      "sha256": "035450e089cb3cb1d0f1bf862a70d35671ccff88c22d3a2fbb551914c7d190a9",
       "preview": {
         "seekbar": {
           "light": "dist/bubble/seekbar-light.webp",
@@ -437,8 +437,8 @@
         "seekbar"
       ],
       "path": "dist/matrix/skin.zip",
-      "size": 20375,
-      "sha256": "905cf648404c73dc1afd7d7f67a4b72580fc62bf70deafa0d246e15680adedcd",
+      "size": 24023,
+      "sha256": "4c18cccdb051837f1e9bf3589e275fa273b7bb60cf242156fb689d0e6e9662c0",
       "preview": {
         "seekbar": {
           "light": "dist/matrix/seekbar-light.webp",
@@ -605,8 +605,8 @@
         "seekbar"
       ],
       "path": "dist/sakura/skin.zip",
-      "size": 6487,
-      "sha256": "d8b32e3d3f1457dea7733e9e6296a1c98de2cec5e9cbea3b7bc3c1d59f408bbc",
+      "size": 7857,
+      "sha256": "81e149f14fb7820827b1ac54d5e8514967c3232d7fe6b8992ad7d15dd3be8c4c",
       "preview": {
         "seekbar": {
           "light": "dist/sakura/seekbar-light.webp",
@@ -626,8 +626,8 @@
         "seekbar"
       ],
       "path": "dist/sakura-strands/skin.zip",
-      "size": 77276,
-      "sha256": "4d6cfdeaef0b1203f7d6456311c53780e9f8003a6d30225c345918ff66674b0d",
+      "size": 78408,
+      "sha256": "7e01c995722f4c0344619d774b131812291b8f7392dd367ff3ba889191c6b6f4",
       "preview": {
         "seekbar": {
           "light": "dist/sakura-strands/seekbar-light.webp",
