@@ -47,6 +47,8 @@ THUMB_MOTION = {
     "bounce": ((0, 6), (0.3, 1)),
 }
 THUMB_PULSE = (0, 0.4)
+# Thumb scale at the start and at the end of the song; it may shrink.
+THUMB_GROW = (0.2, 1)
 
 SKIN_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 ROLES = {"primary", "secondary", "tertiary", "onSurface", "onSurfaceVariant"}
@@ -100,7 +102,7 @@ KIND_KEYS = {
     },
 }
 SEEKBAR_TOP_KEYS = {"track", "colors", "baseline", "glow", "thumb", "emitter"}
-MOTION_KEYS = {*THUMB_MOTION, "pulse"}
+MOTION_KEYS = {*THUMB_MOTION, "pulse", "grow"}
 SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused"} | MOTION_KEYS
 LOTTIE_KEYS = {"lottie", "size", "anchor", "recolor", "paused"} | MOTION_KEYS
 EMITTER_KEYS = {"image", "tint", "size", "rate", "life", "velocity", "spin", "fade", "follow"}
@@ -349,6 +351,8 @@ def check_thumb(th, files: dict, used: set) -> None:
     lo, hi = THUMB_PULSE
     if "pulse" in th and not (is_num(th["pulse"]) and lo <= th["pulse"] <= hi):
         bad("seekbar.thumb.pulse", f"number {lo}..{hi}")
+    if "grow" in th:
+        pair("seekbar.thumb.grow", th["grow"], *THUMB_GROW)
     if lottie:
         src = th["lottie"]
         if not isinstance(src, str) or not LOTTIE_ASSET.match(src) or ".." in src:
@@ -442,12 +446,12 @@ def check_seekbar(s, files: dict, used: set) -> None:
 
 
 def thumb_reach(s: dict) -> tuple[float, float]:
-    """(top, bottom) the thumb can cover in the 72 dp band, motion included.
+    """(top, bottom) the thumb can cover in the 72 dp band, motion included, at its largest size.
 
     The app turns a thumb about its anchor and lifts it upwards when it bounces.
     """
     th = s["thumb"]
-    w, h = th["size"]
+    w, h = (side * max(th.get("grow", [1, 1])) for side in th["size"])
     ax, ay = th.get("anchor", [0.5, 0.5])
     line = BAND_HEIGHT * s.get("baseline", 0.5)
     angle = math.radians(th.get("sway", [0, 1])[0])

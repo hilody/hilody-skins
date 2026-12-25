@@ -256,14 +256,14 @@ def test_motion_checks() -> None:
         f["assets/t.png"] = make_png(20, 20)
         return m, f
 
-    m, f = thumb_skin(bob=[6, 8], sway=[15, 1], bounce=[0, 0.3], pulse=0.4)
+    m, f = thumb_skin(bob=[6, 8], sway=[15, 1], bounce=[0, 0.3], pulse=0.4, grow=[0.2, 1])
     check.validate("demo", m, f, expected_part="seekbar")
     lottie = json.dumps(
         {"v": "5.7", "fr": 30, "ip": 0, "op": 30, "w": 32, "h": 32, "layers": [{"ty": 3, "ind": 1, "ks": {}}]}
     ).encode("utf-8")
     m, f = base_skin()
     m["seekbar"]["thumb"] = {"lottie": "assets/t.json", "size": [20, 20], "bob": [1, 2],
-                             "sway": [5, 2], "bounce": [2, 0.5], "pulse": 0.2}
+                             "sway": [5, 2], "bounce": [2, 0.5], "pulse": 0.2, "grow": [1, 0.2]}
     f["assets/t.json"] = lottie
     check.validate("demo", m, f, expected_part="seekbar")
 
@@ -282,6 +282,10 @@ def test_motion_checks() -> None:
         ("pulse", -0.1),
         ("pulse", 0.5),
         ("pulse", [0.2]),
+        ("grow", [0.1, 1]),
+        ("grow", [1, 1.1]),
+        ("grow", 0.5),
+        ("grow", [0.5]),
     ):
         expect_problem(f"{key}={value}", *thumb_skin(**{key: value}), f"seekbar.thumb.{key}")
 
@@ -308,6 +312,11 @@ def test_motion_checks() -> None:
     # Top of the thumb 1.6 dp under the top edge.
     assert not warned(0.3)
     assert warned(0.3, bounce=[3, 0.5]), "bounce lifts it above the band"
+    # 20 dp tall on a line 14.4 dp down sticks out; the warning follows the larger end of grow.
+    assert warned(0.2)
+    assert not warned(0.2, grow=[0.5, 0.5])
+    assert warned(0.2, grow=[0.5, 1])
+    assert warned(0.2, grow=[1, 0.5])
 
 
 def test_deterministic_build() -> None:
