@@ -7,8 +7,7 @@ tool versions) and prints the thumb numbers that skin.json must declare.
 
 Needs `node`, `rsvg-convert` (librsvg) and `magick` (ImageMagick) on PATH:
 
-  nix shell 'nixpkgs#nodejs' 'nixpkgs#librsvg' 'nixpkgs#imagemagick' -c \\
-    python3 -I tools/export_scenes.py /path/to/mockups
+  nix shell 'nixpkgs#nodejs' 'nixpkgs#librsvg' 'nixpkgs#imagemagick' -c python3 -I tools/export_scenes.py /path/to/mockups
 
 The mockups folder holds _seekbar-scene.js and _seekbar-scene-art.js. They are
 run as code by node: point this only at a checkout you trust.
