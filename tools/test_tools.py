@@ -814,6 +814,59 @@ def test_render_previews_light_dark_and_version_preserved() -> None:
         assert "demo" in summary.table and "pngskin" in summary.table and "OK" in summary.table
 
 
+def test_render_previews_parts() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp)
+        root = base / "repo"
+        app_dir = base / "app"
+        app_dir.mkdir(parents=True)
+        _write_stub_readmes(root)
+        _write_skin(root, "duo", *_two_part_skin())
+        m, f = lyrics_skin("chat")
+        m["id"] = "words"
+        _write_skin(root, "words", m, {"preview/lyrics.webp": f["preview/lyrics.webp"]}, part="lyrics")
+        lyrics_before = _snapshot_tree(root / "src" / "lyrics")
+
+        def run(expected_ids: list[str]) -> None:
+            def fake_render(_app, zips: list[pathlib.Path], out: pathlib.Path) -> None:
+                assert [z.parent.name for z in zips] == expected_ids
+                for z in zips:
+                    d = out / z.parent.name
+                    d.mkdir(parents=True, exist_ok=True)
+                    for part in ("seekbar", "lyrics"):
+                        for mode in ("light", "dark"):
+                            (d / f"{part}-{mode}.png").write_bytes(
+                                _make_tagged_png(800, 320, f"{part}-{mode};".encode())
+                            )
+
+            def fake_cwebp(src_png: pathlib.Path, dst: pathlib.Path, q: int) -> None:
+                tag = src_png.name.encode()
+                dst.write_bytes(_make_tagged_webp(800, 320, tag))
+
+            render_previews.render_previews(
+                app_dir, root=root, quiet=True, render_fn=fake_render,
+                webp_converter=fake_cwebp, commit_fn=lambda _: "feedface",
+            )
+
+        duo = root / "src" / "seekbar" / "duo" / "preview"
+        run(["duo"])
+        assert b"seekbar-dark.png" in (duo / "seekbar-dark.webp").read_bytes()
+        assert b"LYRICS_D" in (duo / "lyrics-dark.webp").read_bytes(), "lyrics picture was replaced"
+        assert _snapshot_tree(root / "src" / "lyrics") == lyrics_before
+
+        # Once the app draws lyrics, both parts and the lyrics-only skin are rendered.
+        orig = render_previews.RENDERED_PARTS
+        render_previews.RENDERED_PARTS = ("seekbar", "lyrics")
+        try:
+            run(["duo", "words"])
+        finally:
+            render_previews.RENDERED_PARTS = orig
+        assert b"lyrics-light.png" in (duo / "lyrics-light.webp").read_bytes()
+        assert b"seekbar-light.png" in (duo / "seekbar-light.webp").read_bytes()
+        words = root / "src" / "lyrics" / "words" / "preview" / "lyrics.webp"
+        assert b"lyrics-dark.png" in words.read_bytes()
+
+
 def test_render_previews_single_path_uses_dark() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp)
@@ -1133,6 +1186,7 @@ def main() -> None:
     test_published_seekbar_skins_unchanged()
     test_render_previews_light_dark_and_version_preserved()
     test_render_previews_single_path_uses_dark()
+    test_render_previews_parts()
     test_render_previews_render_failure_leaves_src_untouched()
     test_render_previews_oversized_quality_fallback_and_failure()
     test_render_previews_dry_run_and_missing_cwebp()
