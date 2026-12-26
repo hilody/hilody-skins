@@ -432,6 +432,125 @@ def test_lyrics_checks() -> None:
     fails("no preview", "preview.lyrics: required", skin=(m, f))
 
 
+def code_skin() -> tuple[dict, dict[str, bytes]]:
+    """A code skin using every key, its colours readable on every ground."""
+    m, f = lyrics_skin("chat")
+    m["lyrics"] = {
+        "kind": "code",
+        "font": "xanhMono",
+        "statement": '{artist}.{fn}("{text}");',
+        "comment": "// {text}",
+        "functions": ["hát", "say2"],
+        "numbers": False,
+        "activeLine": "band",
+        "caret": {"image": "assets/c.png"},
+        "texture": "dots",
+        "glow": 8,
+        "pictures": ["assets/a.png"],
+        "colors": {"background": ["#000000", "#101010"], "text": "#ffffff", "primary": "primary",
+                   "function": "#ffffff", "accent": "#ffffff", "line": "#202020", "pattern": "#181818"},
+        "dark": {"comment": "#cccccc"},
+    }
+    f["assets/c.png"] = make_png(96, 96)
+    f["assets/a.png"] = make_png(8, 8)
+    return m, f
+
+
+def test_code_checks() -> None:
+    def ok(**keys) -> None:
+        m, f = code_skin()
+        m["lyrics"].update(keys)
+        check.validate("demo", m, f, expected_part="lyrics")
+
+    def fails(label: str, why: str, files: dict | None = None, **keys) -> None:
+        m, f = code_skin()
+        m["lyrics"].update(keys)
+        f.update(files or {})
+        try:
+            check.validate("demo", m, f, expected_part="lyrics")
+        except check.Problem as e:
+            assert why in str(e), f"{label}: got {e}, expected {why!r}"
+            return
+        raise AssertionError(f"{label}: passed")
+
+    ok()
+    ok(statement="x" * 32 + "{text}" + "y" * 10)
+    ok(statement="{fn}{fn}{text}", comment="c" * 10 + "{text}", functions=["a" * 12] * 16)
+    ok(pictures=["assets/a.png"] * 6)
+
+    fails("unknown key", "lyrics.sing: not a key", sing=True)
+    fails("statement type", "lyrics.statement: must be a string", statement=1)
+    fails("no text", "{text} exactly once", statement="{fn}()")
+    fails("two texts", "{text} exactly once", statement="{text}{text}")
+    fails("statement cap", "at most 48", statement="{text}" + "y" * 43)
+    fails("head cap", "32 characters before", statement="x" * 33 + "{text}")
+    fails("stray brace", "no braces", statement="{ {text}")
+    fails("braces across the words", "no braces", statement="{{text}artist}")
+    fails("two artists", "{artist} at most once", statement="{artist}{artist}{text}")
+    fails("three fn", "{fn} at most twice", statement="{fn}{fn}{fn}{text}")
+    fails("direction char", "direction", statement="\u202e{text}")
+    fails("right to left", "right-to-left", statement="\u05d0{text}")
+    fails("surrogate", "control", statement="{text}\ud800")
+    fails("padding", "whitespace", comment="{text} ")
+    fails("comment cap", "at most 16", comment="c" * 11 + "{text}")
+    for names in ([], "sing", ["a"] * 17, ["a" * 13], ["a b"], [""], [1], ["\u05e7"]):
+        fails(f"functions {names!r}", "lyrics.functions", functions=names)
+    fails("numbers", "lyrics.numbers", numbers="no")
+    fails("activeLine", "lyrics.activeLine", activeLine="box")
+    fails("texture", "lyrics.texture", texture="glow")
+    for glow in (-1, 9, True):
+        fails(f"glow {glow}", "lyrics.glow", glow=glow)
+    fails("caret name", "lyrics.caret", caret="art")
+    fails("caret keys", "lyrics.caret", caret={"image": "assets/c.png", "size": 2})
+    fails("caret missing", "not in the package", caret={"image": "assets/no.png"})
+    fails("caret side", "at most 96", files={"assets/c.png": make_png(97, 8)})
+    fails("picture side", "at most 96", files={"assets/a.png": make_png(8, 97)})
+    fails("picture path", "lyrics.pictures.image", pictures=["a.png"])
+    fails("too many pictures", "at most 6", pictures=["assets/a.png"] * 7)
+
+    black = {"background": "#000000"}
+    fails("colors type", "lyrics.colors: must be an object", colors="#000000", dark={})
+    fails("dark type", "lyrics.dark: must be an object", dark=3)
+    fails("colour key", "lyrics.colors.current", colors=black | {"current": "#ffffff"})
+    fails("dark colour key", "lyrics.dark.current", dark={"current": "#ffffff"})
+    fails("no background", "lyrics.colors.background: required", colors={"text": "#ffffff"}, dark={})
+    fails("dark alone", "lyrics.dark.background: required", colors={}, dark={"text": "#ffffff"})
+    for bg in ([], ["#000000"] * 4):
+        fails(f"stops {len(bg)}", "1 to 3", colors={"background": bg}, dark={})
+    fails("background role", "#rrggbb", colors={"background": "primary"}, dark={})
+    for key in ("text", "line", "pattern"):
+        fails(f"{key} role", f"lyrics.colors.{key}", colors=black | {key: "primary"}, dark={})
+    fails("side value", "lyrics.colors.code", colors=black | {"code": "red"}, dark={})
+
+    # On black: #757575 reads 4.56:1, #747474 4.49:1; #5a5a5a 3.03:1, #595959 2.98:1.
+    for key, good, poor in (("text", "#757575", "#747474"), ("comment", "#757575", "#747474"),
+                            ("primary", "#5a5a5a", "#595959"), ("secondary", "#5a5a5a", "#595959"),
+                            ("function", "#5a5a5a", "#595959"), ("code", "#5a5a5a", "#595959"),
+                            ("accent", "#5a5a5a", "#595959")):
+        ok(colors=black | {key: good}, dark={})
+        fails(f"{key} contrast", f"lyrics.colors.{key}: contrast", colors=black | {key: poor}, dark={})
+    ok(colors=black, dark={})
+    # No ink reads on both ends, and black on neither midpoint.
+    fails("no ink", "neither black nor white", colors={"background": ["#000000", "#ffffff"]}, dark={})
+    fails("between stops", "lyrics.colors.text", colors={"background": ["#ff0000", "#0080ff"], "text": "#000000"}, dark={})
+    fails("dark contrast", "lyrics.dark.text", dark={"text": "#111111"})
+
+    # A light line under the sung words: everything but the accent is read on it, the side colours
+    # not under a marker.
+    lit = black | {"text": "#ffffff", "line": "#777777"}
+    fails("text on line", "lyrics.colors.text", colors=lit, dark={})
+    lit = black | {"text": "#ffffff", "line": "#555555", "code": "#808080"}
+    fails("side on line", "lyrics.colors.code", colors=lit, dark={})
+    ok(colors=lit, dark={}, activeLine="marker")
+    ok(colors=black | {"line": "#555555", "accent": "#5a5a5a"}, dark={})
+    # The texture's colour is a ground too, at its density; guides stand beside the words.
+    dotted = black | {"text": "#ffffff", "pattern": "#999999"}
+    fails("text on pattern", "lyrics.colors.text", colors=dotted, dark={})
+    ok(colors=dotted, dark={}, texture="guides")
+    fails("halo density", "lyrics.colors.text", colors=dotted | {"pattern": "#ffffff", "text": "#999999"}, dark={}, texture="halo")
+    ok(colors=dotted, dark={}, texture="halo")
+
+
 def test_deterministic_build() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
@@ -1181,6 +1300,7 @@ def main() -> None:
     test_scene_checks()
     test_motion_checks()
     test_lyrics_checks()
+    test_code_checks()
     test_deterministic_build()
     test_single_preview_build()
     test_cli_wrong_type_no_traceback()

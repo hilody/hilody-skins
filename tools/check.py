@@ -15,6 +15,7 @@ import pathlib
 import re
 import struct
 import sys
+import unicodedata
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -118,7 +119,21 @@ LYRICS_KINDS = {
     "chat": ({"colors"}, {"primary", "secondary"}),
     "route": ({"colors"}, {"primary"}),
     "scene": ({"rest", "played", "tileHeight", "restTint"}, set()),
+    "code": ({"colors", "dark", "statement", "comment", "functions", "numbers", "activeLine", "caret",
+              "texture", "glow", "pictures"}, set()),
 }
+# `code`, as the app's lyrics_code_read.dart and lyrics_spec.dart. The app swaps a wrong value for a
+# default; here it is an error.
+CODE_FIXED_COLOURS = ("background", "text", "line", "pattern")
+CODE_SIDE_COLOURS = ("primary", "secondary", "function", "code", "comment", "accent")
+CODE_ACTIVE_LINES = ("band", "marker", "pill", "none")
+CODE_CARETS = ("bar", "block", "underline")
+CODE_TEXTURES = ("halo", "scanlines", "ruled", "guides", "dots")
+CODE_STATEMENT_CAP, CODE_HEAD_CAP, CODE_COMMENT_CAP = 48, 32, 16
+CODE_FUNCTION_CAP, CODE_FUNCTION_LETTERS, CODE_PICTURE_CAP = 16, 12, 6
+CODE_IMAGE_SIDE, CODE_GLOW_CAP = 96, 8
+CODE_TEXT_CONTRAST, CODE_SIDE_CONTRAST = 4.5, 3
+RIGHT_TO_LEFT = re.compile("[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]")
 # The scene strip is this wide; one tile is tileHeight high.
 LYRICS_SCENE_WIDTH = 168
 LYRICS_TILE_HEIGHT = (240, 480)
@@ -472,6 +487,170 @@ def check_seekbar(s, files: dict, used: set) -> None:
         check_emitter(s["emitter"], files, used)
 
 
+# ---- code skin rules --------------------------------------------------------------------------
+
+def _luminance(rgb: int) -> float:
+    def linear(c: int) -> float:
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * linear(rgb >> 16 & 0xFF) + 0.7152 * linear(rgb >> 8 & 0xFF) + 0.0722 * linear(rgb & 0xFF)
+
+
+def contrast(a: int, b: int) -> float:
+    la, lb = _luminance(a), _luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def _blend(over: int, alpha: float, under: int) -> int:
+    out = 0
+    for shift in (16, 8, 0):
+        # Half up, as Dart rounds.
+        out |= int((over >> shift & 0xFF) * alpha + (under >> shift & 0xFF) * (1 - alpha) + 0.5) << shift
+    return out
+
+
+def check_code_text(path: str, v, cap: int) -> None:
+    if not isinstance(v, str):
+        bad(path, "must be a string")
+    # The app strips control and format characters; unpaired surrogates and right-to-left it refuses.
+    if any(unicodedata.category(c) in ("Cc", "Cf", "Cs", "Zl", "Zp") for c in v) or RIGHT_TO_LEFT.search(v):
+        bad(path, "must not contain control, direction or right-to-left characters")
+    if v != v.strip():
+        bad(path, "must not have leading or trailing whitespace")
+    if len(v) > cap:
+        bad(path, f"at most {cap} characters (got {len(v)})")
+    if v.count("{text}") != 1:
+        bad(path, "must hold {text} exactly once")
+
+
+def check_statement(v) -> None:
+    path = "lyrics.statement"
+    check_code_text(path, v, CODE_STATEMENT_CAP)
+    before, after = v.split("{text}")
+    if len(before) > CODE_HEAD_CAP:
+        bad(path, f"at most {CODE_HEAD_CAP} characters before {{text}} (got {len(before)})")
+    around = f"{before}\n{after}"
+    rest = re.sub(r"\{(artist|fn)\}", "", around)
+    if "{" in rest or "}" in rest:
+        bad(path, "no braces other than {text}, {artist} and {fn}")
+    if around.count("{artist}") > 1:
+        bad(path, "{artist} at most once")
+    if around.count("{fn}") > 2:
+        bad(path, "{fn} at most twice")
+
+
+def _hex_int(path: str, v) -> int:
+    if not isinstance(v, str) or not HEX.match(v):
+        bad(path, f"{v!r}: must be #rrggbb")
+    return int(v[1:], 16)
+
+
+def check_code_colours(path: str, c: dict, active_line: str, texture: str | None) -> None:
+    """One theme: every colour, then each against every ground it can stand on."""
+    for k in c:
+        if k not in CODE_FIXED_COLOURS + CODE_SIDE_COLOURS:
+            bad(f"{path}.{k}", "unknown colour")
+    if "background" not in c:
+        bad(f"{path}.background", "required once a skin sets a colour")
+    stops = c["background"] if isinstance(c["background"], list) else [c["background"]]
+    if not 1 <= len(stops) <= 3:
+        bad(f"{path}.background", "1 to 3 colours")
+    stops = [_hex_int(f"{path}.background", v) for v in stops]
+    fixed = {k: _hex_int(f"{path}.{k}", c[k]) for k in ("text", "line", "pattern") if k in c}
+    for k in CODE_SIDE_COLOURS:
+        if k in c:
+            colour(f"{path}.{k}", c[k])
+
+    # Each stop and seven points on the way to the next.
+    bare = []
+    for i, stop in enumerate(stops):
+        if i:
+            bare += [_blend(stop, k / 8, stops[i - 1]) for k in range(1, 8)]
+        bare.append(stop)
+    patterned = []
+    if texture not in (None, "guides") and "pattern" in fixed:
+        density = 0.34 if texture == "halo" else 1
+        patterned = [_blend(fixed["pattern"], density, under) for under in bare]
+    line = [fixed["line"]] if "line" in fixed else []
+    grounds = bare + line + patterned
+
+    def need(key: str, rgb: int, on: list[int], least: float) -> None:
+        worst = min(contrast(rgb, g) for g in on)
+        if worst < least:
+            bad(f"{path}.{key}", f"contrast {worst:.2f}:1, needs {least}:1 on its grounds")
+
+    if "text" in fixed:
+        need("text", fixed["text"], grounds, CODE_TEXT_CONTRAST)
+    elif max(min(contrast(ink, g) for g in grounds) for ink in (0x000000, 0xFFFFFF)) < CODE_TEXT_CONTRAST:
+        bad(f"{path}.background", f"neither black nor white reads {CODE_TEXT_CONTRAST}:1 on every ground")
+    # Under a marker only the words stand on the line's colour.
+    beside = bare + ([] if active_line == "marker" else line) + patterned
+    for k in CODE_SIDE_COLOURS:
+        v = c.get(k)
+        # A theme role is not known here; the app measures it when drawing.
+        if not isinstance(v, str) or not HEX.match(v):
+            continue
+        rgb = int(v[1:], 16)
+        if k == "accent":
+            need(k, rgb, bare, CODE_SIDE_CONTRAST)
+        else:
+            need(k, rgb, beside, CODE_TEXT_CONTRAST if k == "comment" else CODE_SIDE_CONTRAST)
+
+
+def _check_code_image(path: str, img, files: dict, used: set) -> None:
+    w, h = check_image_part(path.rsplit(".", 1)[0], {"image": img}, files, used)
+    if w > CODE_IMAGE_SIDE or h > CODE_IMAGE_SIDE:
+        bad(path, f"{img} is {w}x{h}, each side must be at most {CODE_IMAGE_SIDE} px")
+
+
+def check_code(s: dict, files: dict, used: set) -> None:
+    for key, allowed in (("activeLine", CODE_ACTIVE_LINES), ("texture", CODE_TEXTURES)):
+        if key in s and s[key] not in allowed:
+            bad(f"lyrics.{key}", f"must be one of {list(allowed)}")
+    if "numbers" in s and not isinstance(s["numbers"], bool):
+        bad("lyrics.numbers", "must be a boolean")
+    if "glow" in s and not (is_num(s["glow"]) and 0 <= s["glow"] <= CODE_GLOW_CAP):
+        bad("lyrics.glow", f"number 0..{CODE_GLOW_CAP}")
+    if "statement" in s:
+        check_statement(s["statement"])
+    if "comment" in s:
+        check_code_text("lyrics.comment", s["comment"], CODE_COMMENT_CAP)
+    if "functions" in s:
+        names = s["functions"]
+        if not isinstance(names, list) or not 1 <= len(names) <= CODE_FUNCTION_CAP:
+            bad("lyrics.functions", f"a list of 1 to {CODE_FUNCTION_CAP} names")
+        for n in names:
+            if (not isinstance(n, str) or not 1 <= len(n) <= CODE_FUNCTION_LETTERS
+                    or any(unicodedata.category(c)[0] not in "LMN" for c in n) or RIGHT_TO_LEFT.search(n)):
+                bad("lyrics.functions", f"{n!r}: 1 to {CODE_FUNCTION_LETTERS} letters or digits, left to right")
+
+    themes = {}
+    for key in ("colors", "dark"):
+        themes[key] = s.get(key, {})
+        if not isinstance(themes[key], dict):
+            bad(f"lyrics.{key}", "must be an object")
+    active_line, texture = s.get("activeLine", "band"), s.get("texture")
+    if themes["colors"]:
+        check_code_colours("lyrics.colors", themes["colors"], active_line, texture)
+    if themes["dark"]:
+        check_code_colours("lyrics.dark", themes["colors"] | themes["dark"], active_line, texture)
+
+    if "caret" in s:
+        caret = s["caret"]
+        if isinstance(caret, dict):
+            if set(caret) != {"image"}:
+                bad("lyrics.caret", 'must be {"image": "assets/..."}')
+            _check_code_image("lyrics.caret.image", caret["image"], files, used)
+        elif caret not in CODE_CARETS:
+            bad("lyrics.caret", f"must be one of {list(CODE_CARETS)} or an image")
+    if "pictures" in s:
+        pictures = s["pictures"]
+        if not isinstance(pictures, list) or len(pictures) > CODE_PICTURE_CAP:
+            bad("lyrics.pictures", f"a list of at most {CODE_PICTURE_CAP} images")
+        for img in pictures:
+            _check_code_image("lyrics.pictures.image", img, files, used)
+
+
 # ---- lyrics rules -----------------------------------------------------------------------------
 
 def check_lyrics(s, files: dict, used: set) -> None:
@@ -487,6 +666,9 @@ def check_lyrics(s, files: dict, used: set) -> None:
     font = s.get("font", "sans")
     if not isinstance(font, str) or font not in LYRICS_FONTS:
         bad("lyrics.font", f"must be one of {sorted(LYRICS_FONTS)}")
+    if kind == "code":
+        check_code(s, files, used)
+        return
     if "colors" in s:
         c = s["colors"]
         if not isinstance(c, dict):
