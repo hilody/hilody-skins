@@ -6,7 +6,7 @@
 
 Official skin repository for [Hilody](https://github.com/hilody/hilody).
 
-Hilody skins are **data-only** visual packages (`skin.json`, static images, and optional Lottie animations) — they carry no executable code, make no network requests, and need no permissions. Seek bar skins are available first, with cover and full-app skins planned for future updates.
+Hilody skins are **data-only** visual packages (`skin.json`, static images, and optional Lottie animations) — they carry no executable code, make no network requests, and need no permissions. Skins style the seek bar and the lyrics (lyrics skins need an app release that draws them), with cover and full-app skins planned for future updates.
 
 ## Gallery
 

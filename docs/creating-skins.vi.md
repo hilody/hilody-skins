@@ -16,6 +16,7 @@ Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và t
   - [Cảnh](#cảnh)
   - [Chuyển động](#chuyển-động)
   - [Cỡ theo vị trí bài](#cỡ-theo-vị-trí-bài)
+  - [Cấu trúc khối `lyrics`](#cấu-trúc-khối-lyrics)
 - [Giới hạn gói & tài nguyên](#giới-hạn-gói--tài-nguyên)
 - [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)
   - [Ảnh xem trước](#ảnh-xem-trước)
@@ -28,7 +29,7 @@ Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và t
 
 Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json` + hình ảnh tĩnh và/hoặc tệp Lottie JSON). Skin **không chạy mã**, **không gọi mạng** và **không cần màn xin quyền**.
 
-Đợt đầu hỗ trợ skin thanh tua (`seekbar`); skin bìa (`cover`) và skin cả ứng dụng (`app`) sẽ được bổ sung ở các phiên bản sau song song với `seekbar`.
+Một skin có một hoặc hai phần: `seekbar` và `lyrics`; skin bìa (`cover`) và skin cả ứng dụng (`app`) sẽ được bổ sung ở các phiên bản sau.
 
 ## Cấu trúc thư mục
 
@@ -86,8 +87,9 @@ Ví dụ (`src/seekbar/neon/skin.json`):
 | `author` | Có* | Một đoạn văn ngắn `1..40` điểm mã Unicode (*bắt buộc với `tools/check.py` trong kho này; tuỳ chọn ở ứng dụng Hilody). |
 | `license` | Có | Một đoạn văn ngắn `1..64` điểm mã Unicode (vd `CC0-1.0`). |
 | `description` | Không | Một đoạn văn ngắn `0..200` điểm mã Unicode. |
-| `preview` | Có* | Đối tượng trỏ ảnh preview cho từng phần (`seekbar`: `{ "light": "...", "dark": "..." }` hoặc một chuỗi đường dẫn dùng chung cho cả hai theme; *bắt buộc với `tools/check.py` trong kho này, tuỳ chọn ở ứng dụng Hilody — xem [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)). |
-| `seekbar` | Có† | Khai báo giao diện thanh tua (†bắt buộc với skin thanh tua). |
+| `preview` | Có* | Đối tượng trỏ ảnh preview cho từng phần (`seekbar`, `lyrics`: `{ "light": "...", "dark": "..." }` hoặc một chuỗi đường dẫn dùng chung cho cả hai theme; *bắt buộc với `tools/check.py` trong kho này, tuỳ chọn ở ứng dụng Hilody — xem [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)). |
+| `seekbar` | † | Khai báo giao diện thanh tua. |
+| `lyrics` | † | [Khai báo phần lời](#cấu-trúc-khối-lyrics) (†skin có ít nhất một trong hai). |
 
 > **Đơn vị đếm độ dài văn bản**: Độ dài của `name`, `author`, `license` và `description` được đếm theo **điểm mã Unicode** (Unicode code points — khớp `len()` trong Python và `runes.length` trong Dart).
 >
@@ -208,6 +210,42 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 `thumb.grow` là `[từ, tới]`: cỡ con trỏ, tính theo phần của `size`, ở đầu bài và ở cuối bài, ở giữa thay đổi đều theo vị trí. `[0.375, 1]` làm quả cầu tuyết 32 dp lớn dần từ 12 dp lên 32 dp; `[1, 0.5]` thì nhỏ dần. Con trỏ co giãn quanh `anchor`, nên đặt neo ở đáy thì nó luôn chạm đất. Cỡ đi theo vị trí chứ không theo thời gian: tạm dừng thì giữ nguyên, kéo tua thì đổi ngay, bật Giảm chuyển động vẫn đổi. `check.py` xét con trỏ có ra ngoài dải hay không theo cỡ lớn nhất. Bản app chưa có `grow` bỏ qua khoá này và vẽ con trỏ đủ cỡ `size`.
 
+### Cấu trúc khối `lyrics`
+
+`kind` chọn cách vẽ câu hát: `chat` (hội thoại hai phía), `route` (các ga trên đường ray) hoặc `scene` (cảnh đứng cạnh lời, hát tới đâu sáng tới đó). Skin không đặt màu chữ. Một gói có thể chứa `seekbar`, `lyrics` hoặc cả hai; skin chỉ có lời nằm ở `src/lyrics/<id>/`, bộ đôi ở lại `src/seekbar/<id>/`. Các bản app đã phát hành chưa vẽ skin lời.
+
+```json
+"lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
+```
+
+```json
+"lyrics": { "kind": "route", "font": "mono", "colors": { "primary": "#c2570c" } }
+```
+
+```json
+"lyrics": { "kind": "scene", "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 }
+```
+
+| Khoá | Kiểu | Luật & mặc định |
+| :--- | :--- | :--- |
+| `kind` | mọi kiểu, bắt buộc | `chat` \| `route` \| `scene` |
+| `font` | mọi kiểu | `sans` *(mặc định)* \| `serif` \| `mono`; chữ nào phông thiếu thì lấy phông app. |
+| `colors.primary` | `chat`, `route` | `SkinColor`: bong bóng đang hát phía một; ray, ga và tàu. Mặc định `primary`. |
+| `colors.secondary` | `chat` | `SkinColor`: bong bóng đang hát phía hai. Mặc định `tertiary`. |
+| `rest`, `played` | `scene`, bắt buộc | `assets/<tên>.png` hoặc `.webp`, ảnh tĩnh, hai ảnh cùng cỡ điểm ảnh. |
+| `tileHeight` | `scene`, bắt buộc | `240..480` dp. Tỉ lệ ảnh phải là `168 : tileHeight` (lệch tối đa 2 % hoặc 1 điểm ảnh). |
+| `restTint` | `scene` | `SkinColor`, mặc định `onSurfaceVariant`. |
+
+`tools/check.py` từ chối mọi khoá khác, kể cả khoá của kiểu khác.
+
+#### Vẽ cảnh cho lời
+
+- Một ô ảnh rộng 168 dp, cao `tileHeight`; app lặp ô theo chiều dọc nên **mép trên và mép dưới phải khớp nhau**.
+- Dải cảnh đứng ở mép phải màn hình. Phần chính nằm trong **88 dp sát mép ngoài**: dưới chữ app chỉ để lại **10 %** ảnh.
+- **Không vẽ chữ trong ảnh**, vì ảnh có thể bị lật.
+- `rest` chỉ tính độ mờ (đen kèm alpha) vì app tự tô màu. `played` mới có màu.
+- Xuất ở cỡ gấp ba: `504 × tileHeight × 3` điểm ảnh.
+
 ## Giới hạn gói & tài nguyên
 
 Mọi giới hạn dung lượng đều dùng **đơn vị nhị phân** (KiB = 1.024 byte, MiB = 1.048.576 byte):
@@ -224,11 +262,13 @@ Mọi giới hạn dung lượng đều dùng **đơn vị nhị phân** (KiB = 
 - **Tuỳ chọn ở ứng dụng Hilody**: Ảnh preview là tuỳ chọn trong `skin.json` khi bạn cài từ tệp `.zip` hoặc tự mở repository riêng — nếu skin không có preview (hoặc ảnh preview bị lỗi), Hilody vẫn cài và chạy bình thường, chỉ hiện ô trống giữ chỗ (placeholder) trong danh sách. Riêng trong kho chính thức `hilody-skins` này, `tools/check.py` yêu cầu có `preview` để mọi skin đăng tải đều hiển thị đầy đủ trên Cửa hàng skin và bảng thư viện README.
 - **Hai theme sáng/tối hoặc ảnh dùng chung**: Trong `preview.seekbar`, có thể khai báo đủ cả hai theme (`{ "light": "preview/seekbar-light.webp", "dark": "preview/seekbar-dark.webp" }`) hoặc **một chuỗi đường dẫn duy nhất** (vd `"preview/seekbar.webp"`) nếu skin dùng chung một kiểu cho cả hai theme. Ảnh có thể đặt trong `preview/` (khuyến nghị) hoặc ngay thư mục gốc của skin.
 - **Định dạng**: WebP hoặc PNG tĩnh (đuôi tệp khớp phần đầu tệp; không cho phép ảnh động).
-- **Kích thước**: **Đúng `800 × 320` px** (tỉ lệ 5:2) cho `seekbar` (và không vượt quá 2048 px mỗi cạnh).
+- **Kích thước**: **Đúng `800 × 320` px** (tỉ lệ 5:2) cho `seekbar` và `lyrics` (và không vượt quá 2048 px mỗi cạnh).
 - **Dung lượng**: **≤ 100 KiB (`102.400` byte)** mỗi ảnh (KiB nhị phân).
 - **Nơi lưu ảnh**: Ảnh nằm ở cả hai nơi — bên trong `skin.zip` (để xem mục Skin đã cài khi mất mạng) và được `tools/build.py` tách riêng ra `dist/<id>/` (cho danh sách Cửa hàng mà không cần tải gói, cũng như bảng thư viện trong README). Với dạng một đường dẫn duy nhất, `tools/build.py` chỉ tách một tệp (`dist/<id>/seekbar.<đuôi>`) và gán cả `light` lẫn `dark` trong `skins.json` cùng trỏ tới tệp đó để ứng dụng luôn đọc một cấu trúc thống nhất.
 
 ### Ảnh xem trước
+
+`preview.lyrics` theo cùng luật (`lyrics-light` / `lyrics-dark`). Trình vẽ dưới đây chưa vẽ phần lời.
 
 Có hai cách tạo ảnh xem trước `800 × 320` vẽ trực tiếp bằng ứng dụng Hilody:
 

@@ -6,7 +6,7 @@
 
 Kho skin chính thức cho [Hilody](https://github.com/hilody/hilody).
 
-Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hình ảnh tĩnh và tuỳ chọn hoạt ảnh Lottie) — không chạy mã, không gọi mạng và không cần xin quyền. Đợt đầu hỗ trợ skin thanh tua; skin bìa và skin toàn ứng dụng sẽ được bổ sung ở các bản cập nhật sau.
+Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hình ảnh tĩnh và tuỳ chọn hoạt ảnh Lottie) — không chạy mã, không gọi mạng và không cần xin quyền. Skin đổi giao diện thanh tua và lời bài hát (skin lời cần bản app vẽ được phần này); skin bìa và skin toàn ứng dụng sẽ được bổ sung ở các bản cập nhật sau.
 
 ## Thư viện skin
 
