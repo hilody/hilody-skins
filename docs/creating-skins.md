@@ -212,7 +212,7 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 
 ### `lyrics` Block Schema
 
-`kind` picks how the lines are drawn: `chat` (a two-sided conversation), `route` (stations on a rail line) `scene` (a picture beside the lyrics that lights up as they are sung) or `code` (a code editor). Only a `code` skin sets the text colour. A package can hold `seekbar`, `lyrics` or both; a lyrics-only skin lives under `src/lyrics/<id>/`, a pair stays under `src/seekbar/<id>/`. Released app builds do not draw lyrics skins yet.
+`kind` picks how the lines are drawn: `chat` (a two-sided conversation), `route` (stations on a rail line) `scene` (a picture beside the lyrics that lights up as they are sung), `code` (a code editor) or `dialog` (the box of a game). Only `code` and `dialog` skins set the text colour. A package can hold `seekbar`, `lyrics` or both; a lyrics-only skin lives under `src/lyrics/<id>/`, a pair stays under `src/seekbar/<id>/`. Released app builds do not draw lyrics skins yet.
 
 ```json
 "lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
@@ -228,13 +228,15 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 
 | Key | Kinds | Rules & Defaults |
 | :--- | :--- | :--- |
-| `kind` | all, required | `chat` \| `route` \| `scene` \| `code` |
-| `font` | all | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode`; default `sans` (a `code` skin: JetBrains Mono). The names after `mono` are faces the app ships, cut to Latin and Vietnamese; a letter the face lacks uses the app's font. Packages carry no font files. |
+| `kind` | all, required | `chat` \| `route` \| `scene` \| `code` \| `dialog` |
+| `font` | all | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode` \| `alegreya` \| `itim`; default `sans` (a `code` skin: JetBrains Mono). The names after `mono` are faces the app ships, cut to Latin and Vietnamese; a letter the face lacks uses the app's font. Packages carry no font files. |
 | `colors.primary` | `chat`, `route` | `SkinColor`: the sung bubble of side one; the rail, stations and train. Default `primary`. |
 | `colors.secondary` | `chat` | `SkinColor`: the sung bubble of side two. Default `tertiary`. |
 | `rest`, `played` | `scene`, required | `assets/<name>.png` or `.webp`, static, both the same pixel size. |
 | `tileHeight` | `scene`, required | `240..480` dp. The pictures' aspect must be `168 : tileHeight` (within 2 %, or one pixel). |
 | `restTint` | `scene` | `SkinColor`, default `onSurfaceVariant`. |
+
+![The app's lyrics faces](images/lyrics-fonts.webp)
 
 `tools/check.py` refuses any other key, including a key of another kind.
 
@@ -264,6 +266,31 @@ Each sung line is a statement typed as it is sung. Every key is optional. The sm
 | `pictures` | At most 6 images drawn after some lines. They and the caret image are at most 96 px a side. |
 
 The colours are checked for contrast on every ground they stand on: each background stop and the steps between, the texture, and the sung line. Words and comments need 4.5:1, the other colours 3:1 (`accent` on the bare background). `tools/check.py` refuses what does not read; the app would replace or drop it. Theme roles are checked by the app only.
+
+#### `dialog`: the box of a game
+
+The lines show in the dialogue box of a game, with a portrait and a scene behind. Every key is optional. The smallest one:
+
+```json
+"lyrics": { "kind": "dialog" }
+```
+
+| Key | Rules & Defaults |
+| :--- | :--- |
+| `colors.background` | `#rrggbb`: the box, rows and log. Required once any colour is set. |
+| `colors.text` | `#rrggbb`; default black or white, whichever reads. |
+| `colors.primary`, `secondary` | `SkinColor`: name box, portrait ring, marks (`secondary` is not drawn yet). Default the text colour. |
+| `dark` | For the dark theme: `colors` (laid over `colors`), `frame.image` (needs `frame`), `scene[].image` by position. |
+| `frame` | `image` (required), `slice` `8..40` dp (default `18`), `edge` `stretch` *(default)* \| `repeat`, `inset` `0..16` dp (default `9`): how far in the background starts. |
+| `mark` | The end of a line: `image` (required), then `bob` `[dp 0..6, seconds 1..8]` or `spin: true`; with neither it blinks. |
+| `portrait` | `place` `inside` \| `above` *(default)* \| `stand`, `shape` `square` *(default)* \| `round` \| `arch` \| `soft`, `cells` `0` or `8..48` (default `16`, `0` is smooth), `duotone` `["#dark", "#light"]`, `hard`. Whose picture it is the app chooses. |
+| `scene` | 1 or 2 layers `{ "image", "drift": -8..8 dp/s, "pixelated": bool }`: a 480 x 520 dp tile repeated across, standing on the foot of the area. Default the cover of the song. |
+
+Pictures: the frame is drawn at **two pixels to the dp**, at most 384 px a side, each side over `slice x 4` px, and its middle piece is never drawn. The mark is at most 96 px a side, a scene layer at most 1440 x 1560 (three times the tile; pixel art can stay small with `pixelated`).
+
+Words need 4.5:1 on the box and on the box at 86 % over black and over white (a row over the scene); `primary` and `secondary` need 3:1 on the box. `tools/check.py` refuses what does not read.
+
+The pictures of `pixel`, `anime`, `scroll` and `puppet` come from the mockup drawings through `tools/export_dialog.py`.
 
 #### Drawing a lyrics scene
 

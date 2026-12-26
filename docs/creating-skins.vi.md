@@ -212,7 +212,7 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 ### Cấu trúc khối `lyrics`
 
-`kind` chọn cách vẽ câu hát: `chat` (hội thoại hai phía), `route` (các ga trên đường ray) `scene` (cảnh đứng cạnh lời, hát tới đâu sáng tới đó) hoặc `code` (trình soạn mã). Chỉ skin `code` đặt màu chữ. Một gói có thể chứa `seekbar`, `lyrics` hoặc cả hai; skin chỉ có lời nằm ở `src/lyrics/<id>/`, bộ đôi ở lại `src/seekbar/<id>/`. Các bản app đã phát hành chưa vẽ skin lời.
+`kind` chọn cách vẽ câu hát: `chat` (hội thoại hai phía), `route` (các ga trên đường ray), `scene` (cảnh đứng cạnh lời, hát tới đâu sáng tới đó) `code` (trình soạn mã) hoặc `dialog` (khung thoại như trong game). Chỉ skin `code` và `dialog` đặt màu chữ. Một gói có thể chứa `seekbar`, `lyrics` hoặc cả hai; skin chỉ có lời nằm ở `src/lyrics/<id>/`, bộ đôi ở lại `src/seekbar/<id>/`. Các bản app đã phát hành chưa vẽ skin lời.
 
 ```json
 "lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
@@ -228,13 +228,15 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 | Khoá | Kiểu | Luật & mặc định |
 | :--- | :--- | :--- |
-| `kind` | mọi kiểu, bắt buộc | `chat` \| `route` \| `scene` \| `code` |
-| `font` | mọi kiểu | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode`; mặc định `sans` (skin `code`: JetBrains Mono). Các tên sau `mono` là phông đi kèm app, đã cắt còn chữ Latin và tiếng Việt; chữ nào phông thiếu thì lấy phông app. Gói không được mang tệp phông. |
+| `kind` | mọi kiểu, bắt buộc | `chat` \| `route` \| `scene` \| `code` \| `dialog` |
+| `font` | mọi kiểu | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode` \| `alegreya` \| `itim`; mặc định `sans` (skin `code`: JetBrains Mono). Các tên sau `mono` là phông đi kèm app, đã cắt còn chữ Latin và tiếng Việt; chữ nào phông thiếu thì lấy phông app. Gói không được mang tệp phông. |
 | `colors.primary` | `chat`, `route` | `SkinColor`: bong bóng đang hát phía một; ray, ga và tàu. Mặc định `primary`. |
 | `colors.secondary` | `chat` | `SkinColor`: bong bóng đang hát phía hai. Mặc định `tertiary`. |
 | `rest`, `played` | `scene`, bắt buộc | `assets/<tên>.png` hoặc `.webp`, ảnh tĩnh, hai ảnh cùng cỡ điểm ảnh. |
 | `tileHeight` | `scene`, bắt buộc | `240..480` dp. Tỉ lệ ảnh phải là `168 : tileHeight` (lệch tối đa 2 % hoặc 1 điểm ảnh). |
 | `restTint` | `scene` | `SkinColor`, mặc định `onSurfaceVariant`. |
+
+![Các phông lời đi kèm app](images/lyrics-fonts.webp)
 
 `tools/check.py` từ chối mọi khoá khác, kể cả khoá của kiểu khác.
 
@@ -264,6 +266,31 @@ Mỗi câu hát là một lệnh, gõ dần theo lời. Mọi khoá đều tuỳ
 | `pictures` | Tối đa 6 ảnh, vẽ sau một số câu. Ảnh này và ảnh con trỏ mỗi cạnh tối đa 96 px. |
 
 Màu được kiểm tương phản trên mọi nền nó đứng lên: từng màu nền và các bậc ở giữa, hoạ tiết, và câu đang hát. Chữ và chú thích cần 4.5:1, các màu khác 3:1 (`accent` trên nền trơn). `tools/check.py` từ chối màu không đọc được; app thì tự thay hoặc bỏ. Màu theo vai của theme chỉ app kiểm được.
+
+#### `dialog`: khung thoại như trong game
+
+Lời hiện trong khung thoại của game, có chân dung và cảnh phía sau. Mọi khoá đều tuỳ chọn. Ví dụ ngắn nhất:
+
+```json
+"lyrics": { "kind": "dialog" }
+```
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `colors.background` | `#rrggbb`: khung, hàng và Nhật ký. Bắt buộc khi đã đặt bất kỳ màu nào. |
+| `colors.text` | `#rrggbb`; mặc định đen hoặc trắng, màu nào đọc được. |
+| `colors.primary`, `secondary` | `SkinColor`: ô tên, viền chân dung, dấu (`secondary` chưa được vẽ). Mặc định là màu chữ. |
+| `dark` | Cho giao diện tối: `colors` (đè lên `colors`), `frame.image` (cần có `frame`), `scene[].image` theo thứ tự. |
+| `frame` | `image` (bắt buộc), `slice` `8..40` dp (mặc định `18`), `edge` `stretch` *(mặc định)* \| `repeat`, `inset` `0..16` dp (mặc định `9`): nền bắt đầu tô cách mép bao xa. |
+| `mark` | Dấu cuối câu: `image` (bắt buộc), thêm `bob` `[dp 0..6, giây 1..8]` hoặc `spin: true`; không có cả hai thì nhấp nháy. |
+| `portrait` | `place` `inside` \| `above` *(mặc định)* \| `stand`, `shape` `square` *(mặc định)* \| `round` \| `arch` \| `soft`, `cells` `0` hoặc `8..48` (mặc định `16`, `0` là ảnh mịn), `duotone` `["#tối", "#sáng"]`, `hard`. Ảnh của ai do app chọn. |
+| `scene` | 1 hoặc 2 lớp `{ "image", "drift": -8..8 dp/s, "pixelated": bool }`: ô 480 x 520 dp lặp ngang, đứng trên đáy vùng lời. Mặc định là bìa bài đang phát. |
+
+Ảnh: khung vẽ **hai điểm ảnh một dp**, mỗi cạnh tối đa 384 px và phải lớn hơn `slice x 4` px, mảnh giữa không bao giờ được vẽ. Dấu mỗi cạnh tối đa 96 px, một lớp cảnh tối đa 1440 x 1560 (gấp ba ô; hình pixel cứ để nhỏ và đặt `pixelated`).
+
+Chữ cần 4.5:1 trên nền khung và trên nền khung đặc 86 % phủ lên đen và trắng (hàng nằm trên cảnh); `primary` và `secondary` cần 3:1 trên nền khung. `tools/check.py` từ chối màu không đọc được.
+
+Ảnh của `pixel`, `anime`, `scroll` và `puppet` xuất từ hình vẽ mockup bằng `tools/export_dialog.py`.
 
 #### Vẽ cảnh cho lời
 
