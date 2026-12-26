@@ -369,7 +369,7 @@ def test_lyrics_checks() -> None:
             return
         raise AssertionError(f"{label}: passed")
 
-    for font in ("sans", "serif", "mono", "jetbrainsMono", "vt323", "xanhMono", "plexMono", "mplusCode"):
+    for font in ("sans", "serif", "mono", "jetbrainsMono", "vt323", "xanhMono", "plexMono", "mplusCode", "alegreya", "itim"):
         m, f = lyrics_skin("chat")
         m["lyrics"].update(font=font, colors={"primary": "#2b4c8c", "secondary": "tertiary"})
         ok(m, f)
@@ -549,6 +549,132 @@ def test_code_checks() -> None:
     ok(colors=dotted, dark={}, texture="guides")
     fails("halo density", "lyrics.colors.text", colors=dotted | {"pattern": "#ffffff", "text": "#999999"}, dark={}, texture="halo")
     ok(colors=dotted, dark={}, texture="halo")
+
+
+def dialog_skin() -> tuple[dict, dict[str, bytes]]:
+    """A dialog skin using every key."""
+    m, f = lyrics_skin("chat")
+    colours = {"background": "#101010", "text": "#ffffff", "primary": "#ffffff", "secondary": "tertiary"}
+    m["lyrics"] = {
+        "kind": "dialog",
+        "font": "alegreya",
+        "colors": colours,
+        "dark": {"colors": {"background": "#000000"}, "frame": {"image": "assets/fd.png"},
+                 "scene": [{"image": "assets/sd.png"}]},
+        "frame": {"image": "assets/f.png", "slice": 18, "edge": "repeat", "inset": 2},
+        "mark": {"image": "assets/m.png", "bob": [3, 1.8], "spin": False},
+        "portrait": {"place": "stand", "shape": "arch", "cells": 16, "duotone": ["#000000", "#ffffff"], "hard": True},
+        "scene": [{"image": "assets/s.png", "drift": 8, "pixelated": True}, {"image": "assets/s.png", "drift": -8}],
+    }
+    for name, size in (("f", (384, 384)), ("fd", (73, 73)), ("m", (96, 96)), ("s", (1440, 1560)), ("sd", (8, 8))):
+        f[f"assets/{name}.png"] = make_png(*size)
+    return m, f
+
+
+def test_dialog_checks() -> None:
+    def run(edit) -> None:
+        m, f = dialog_skin()
+        edit(m["lyrics"], f)
+        check.validate("demo", m, f, expected_part="lyrics")
+
+    def fails(why: str, edit) -> None:
+        try:
+            run(edit)
+        except check.Problem as e:
+            assert why in str(e), f"got {e}, expected {why!r}"
+            return
+        raise AssertionError(f"passed, expected {why!r}")
+
+    def put(path: str, value):
+        def edit(lyrics, _f) -> None:
+            *parents, last = path.split(".")
+            for key in parents:
+                lyrics = lyrics[int(key) if isinstance(lyrics, list) else key]
+            lyrics[last] = value
+        return edit
+
+    def picture(name: str, w: int, h: int):
+        return lambda _l, f: f.update({f"assets/{name}.png": make_png(w, h)})
+
+    run(lambda *_: None)
+    # A middle grey: no ink reads over every scene, so only the box counts.
+    run(lambda l, _f: (l["dark"].pop("colors"), l.update(colors={"background": "#777777", "text": "#000000"})))
+    # Colours for the dark theme alone.
+    run(lambda l, _f: l.pop("colors"))
+    for key in ("frame", "mark", "portrait", "scene", "colors"):
+        def drop(lyrics, f, key=key) -> None:
+            del lyrics[key], lyrics["dark"]
+            for name in [n for n in f if n.startswith("assets/")]:
+                used = json.dumps(lyrics)
+                if name not in used:
+                    del f[name]
+        run(drop)
+
+    for why, path, value in (
+        ("lyrics.statement: not a key", "statement", "{text}"),
+        ("lyrics.dark: must be an object", "dark", 1),
+        ("lyrics.dark.background: unknown key", "dark.background", "#000000"),
+        ("lyrics.colors: must be an object", "colors", 1),
+        ("lyrics.colors.line: unknown key", "colors.line", "#000000"),
+        ("lyrics.colors.background: required", "colors", {"text": "#ffffff"}),
+        ("lyrics.colors.background: 'red'", "colors.background", "red"),
+        ("lyrics.colors.text: 'primary'", "colors.text", "primary"),
+        ("lyrics.colors.text: contrast", "colors.text", "#333333"),
+        # Reads on the box, not on a row over a white scene.
+        ("lyrics.colors.text: contrast", "colors", {"background": "#000000", "text": "#808080"}),
+        ("lyrics.colors.primary: 'red'", "colors.primary", "red"),
+        ("lyrics.colors.primary: contrast", "colors.primary", "#333333"),
+        ("lyrics.colors.secondary: contrast", "colors.secondary", "#333333"),
+        # Fine on its own ground, too dim once laid over the light colours.
+        ("lyrics.dark.colors.text: contrast", "dark.colors", {"background": "#ffffff"}),
+        ("lyrics.dark.colors.line: unknown key", "dark.colors.line", "#000000"),
+        ("lyrics.frame: must be an object", "frame", "assets/f.png"),
+        ("lyrics.frame.fill: unknown key", "frame.fill", True),
+        ("lyrics.frame.slice: number", "frame.slice", 7),
+        ("lyrics.frame.slice: number", "frame.slice", 41),
+        ("lyrics.frame.inset: number", "frame.inset", 17),
+        ("lyrics.frame.edge", "frame.edge", "mirror"),
+        ("lyrics.frame.image", "frame.image", "../f.png"),
+        ("lyrics.dark.frame.slice: unknown key", "dark.frame.slice", 18),
+        ("lyrics.mark: must be an object", "mark", "assets/m.png"),
+        ("lyrics.mark.turn: unknown key", "mark.turn", True),
+        ("lyrics.mark.bob", "mark.bob", 3),
+        ("lyrics.mark.bob: number 0..6", "mark.bob", [7, 2]),
+        ("lyrics.mark.bob: number 1..8", "mark.bob", [3, 0.5]),
+        ("lyrics.mark.spin", "mark.spin", 1),
+        ("lyrics.portrait: must be an object", "portrait", []),
+        ("lyrics.portrait.image: unknown key", "portrait.image", "assets/m.png"),
+        ("lyrics.portrait.place", "portrait.place", "left"),
+        ("lyrics.portrait.shape", "portrait.shape", "star"),
+        ("lyrics.portrait.cells", "portrait.cells", 7),
+        ("lyrics.portrait.cells", "portrait.cells", 49),
+        ("lyrics.portrait.cells", "portrait.cells", 16.0),
+        ("lyrics.portrait.duotone: [dark, light]", "portrait.duotone", ["#000000"]),
+        ("lyrics.portrait.duotone: 'red'", "portrait.duotone", ["red", "#ffffff"]),
+        ("lyrics.portrait.hard", "portrait.hard", 1),
+        ("lyrics.scene: a list", "scene", {}),
+        ("lyrics.scene: a list", "scene", [{"image": "assets/s.png"}] * 3),
+        ("lyrics.scene: a list", "scene", []),
+        ("lyrics.scene.speed: unknown key", "scene.0.speed", 1),
+        ("lyrics.scene.drift", "scene.0.drift", 9),
+        ("lyrics.scene.pixelated", "scene.0.pixelated", 1),
+        ("lyrics.dark.scene: a list", "dark.scene", [{"image": "assets/sd.png"}] * 3),
+        ("lyrics.dark.scene.drift: unknown key", "dark.scene.0.drift", 1),
+    ):
+        fails(why, put(path, value))
+
+    fails("lyrics.dark.colors.background: required",
+          lambda l, _f: l.update(colors={}, dark={"colors": {"text": "#ffffff"}}))
+    fails("lyrics.dark.frame: needs lyrics.frame", lambda l, _f: l.pop("frame"))
+    fails("lyrics.frame.image: assets/f.png is 385x384", picture("f", 385, 384))
+    fails("lyrics.dark.frame.image: assets/fd.png is 8x385", picture("fd", 8, 385))
+    # 18 dp of slice is 36 px at each end.
+    fails("lyrics.frame.image: slice 18", picture("f", 72, 200))
+    fails("lyrics.dark.frame.image: slice 18", picture("fd", 200, 72))
+    fails("lyrics.mark.image: assets/m.png is 97x96", picture("m", 97, 96))
+    fails("lyrics.scene.image: assets/s.png is 1441x1560", picture("s", 1441, 1560))
+    fails("lyrics.scene.image: assets/s.png is 1440x1561", picture("s", 1440, 1561))
+    fails("lyrics.dark.scene.image: assets/sd.png is 1441x8", picture("sd", 1441, 8))
 
 
 def test_deterministic_build() -> None:
@@ -1301,6 +1427,7 @@ def main() -> None:
     test_motion_checks()
     test_lyrics_checks()
     test_code_checks()
+    test_dialog_checks()
     test_deterministic_build()
     test_single_preview_build()
     test_cli_wrong_type_no_traceback()

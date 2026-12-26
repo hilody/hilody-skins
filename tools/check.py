@@ -121,6 +121,7 @@ LYRICS_KINDS = {
     "scene": ({"rest", "played", "tileHeight", "restTint"}, set()),
     "code": ({"colors", "dark", "statement", "comment", "functions", "numbers", "activeLine", "caret",
               "texture", "glow", "pictures"}, set()),
+    "dialog": ({"colors", "dark", "frame", "mark", "portrait", "scene"}, set()),
 }
 # `code`, as the app's lyrics_code_read.dart and lyrics_spec.dart. The app swaps a wrong value for a
 # default; here it is an error.
@@ -133,6 +134,17 @@ CODE_STATEMENT_CAP, CODE_HEAD_CAP, CODE_COMMENT_CAP = 48, 32, 16
 CODE_FUNCTION_CAP, CODE_FUNCTION_LETTERS, CODE_PICTURE_CAP = 16, 12, 6
 CODE_IMAGE_SIDE, CODE_GLOW_CAP = 96, 8
 CODE_TEXT_CONTRAST, CODE_SIDE_CONTRAST = 4.5, 3
+# `dialog`, as the app's lyrics_dialog_read.dart, lyrics_dialog_spec.dart and lyrics_skin_part.dart.
+DIALOG_COLOURS = ("background", "text", "primary", "secondary")
+DIALOG_ROW_ALPHA = 0.86
+DIALOG_FRAME_SIDE, DIALOG_MARK_SIDE, DIALOG_SCENE_SIZE = 384, 96, (1440, 1560)
+DIALOG_LAYER_CAP = 2
+DIALOG_SLICE, DIALOG_SLICE_DEFAULT, DIALOG_INSET, DIALOG_DRIFT = (8, 40), 18, (0, 16), (-8, 8)
+DIALOG_CELLS = (8, 48)
+DIALOG_BOB = ((0, 6), (1, 8))
+DIALOG_EDGES = ("stretch", "repeat")
+DIALOG_PLACES = ("inside", "above", "stand")
+DIALOG_SHAPES = ("square", "round", "arch", "soft")
 RIGHT_TO_LEFT = re.compile("[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]")
 # The scene strip is this wide; one tile is tileHeight high.
 LYRICS_SCENE_WIDTH = 168
@@ -651,6 +663,128 @@ def check_code(s: dict, files: dict, used: set) -> None:
             _check_code_image("lyrics.pictures.image", img, files, used)
 
 
+def _object(path: str, v, keys) -> dict:
+    if not isinstance(v, dict):
+        bad(path, "must be an object")
+    for k in v:
+        if k not in keys:
+            bad(f"{path}.{k}", "unknown key")
+    return v
+
+
+def check_dialog_colours(path: str, c: dict) -> None:
+    """One theme: the words on the box and on rows over any scene, the accents on the box."""
+    if "background" not in c:
+        bad(f"{path}.background", "required once a skin sets a colour")
+    back = _hex_int(f"{path}.background", c["background"])
+    if "text" in c:
+        text = _hex_int(f"{path}.text", c["text"])
+        grounds = [back, _blend(back, DIALOG_ROW_ALPHA, 0x000000), _blend(back, DIALOG_ROW_ALPHA, 0xFFFFFF)]
+        # On a middle grey nothing reads over every scene: the app then draws the rows solid.
+        if not any(min(contrast(ink, g) for g in grounds) >= CODE_TEXT_CONTRAST for ink in (0, 0xFFFFFF, text)):
+            grounds = [back]
+        worst = min(contrast(text, g) for g in grounds)
+        if worst < CODE_TEXT_CONTRAST:
+            bad(f"{path}.text", f"contrast {worst:.2f}:1, needs {CODE_TEXT_CONTRAST}:1 on its grounds")
+    for k in ("primary", "secondary"):
+        if k not in c:
+            continue
+        colour(f"{path}.{k}", c[k])
+        # A theme role is not known here; the app measures it when drawing.
+        if HEX.match(c[k]) and contrast(int(c[k][1:], 16), back) < CODE_SIDE_CONTRAST:
+            bad(f"{path}.{k}", f"contrast under {CODE_SIDE_CONTRAST}:1 on the background")
+
+
+def _dialog_image(prefix: str, a: dict, files: dict, used: set, width: int, height: int) -> tuple[int, int]:
+    w, h = check_image_part(prefix, a, files, used)
+    if w > width or h > height:
+        bad(f"{prefix}.image", f"{a['image']} is {w}x{h}, at most {width}x{height} px")
+    return w, h
+
+
+def _check_dialog_frame(prefix: str, a: dict, slice_dp, files: dict, used: set) -> None:
+    w, h = _dialog_image(prefix, a, files, used, DIALOG_FRAME_SIDE, DIALOG_FRAME_SIDE)
+    # Two pixels to the dp: both corners of a side have to fit in it.
+    if slice_dp * 4 >= min(w, h):
+        bad(f"{prefix}.image", f"slice {slice_dp} needs a side over {slice_dp * 4} px, got {w}x{h}")
+
+
+def _check_range(path: str, v, lo: float, hi: float) -> None:
+    if not is_num(v) or not lo <= v <= hi:
+        bad(path, f"number {lo}..{hi}")
+
+
+def check_dialog(s: dict, files: dict, used: set) -> None:
+    dark = _object("lyrics.dark", s.get("dark", {}), ("colors", "frame", "scene"))
+    colors = _object("lyrics.colors", s.get("colors", {}), DIALOG_COLOURS)
+    if colors:
+        check_dialog_colours("lyrics.colors", colors)
+    dark_colors = _object("lyrics.dark.colors", dark.get("colors", {}), DIALOG_COLOURS)
+    if dark_colors:
+        check_dialog_colours("lyrics.dark.colors", colors | dark_colors)
+
+    if "frame" in s:
+        frame = _object("lyrics.frame", s["frame"], ("image", "slice", "edge", "inset"))
+        slice_dp = frame.get("slice", DIALOG_SLICE_DEFAULT)
+        _check_range("lyrics.frame.slice", slice_dp, *DIALOG_SLICE)
+        _check_range("lyrics.frame.inset", frame.get("inset", 0), *DIALOG_INSET)
+        if frame.get("edge", "stretch") not in DIALOG_EDGES:
+            bad("lyrics.frame.edge", f"must be one of {list(DIALOG_EDGES)}")
+        _check_dialog_frame("lyrics.frame", frame, slice_dp, files, used)
+        if "frame" in dark:
+            other = _object("lyrics.dark.frame", dark["frame"], ("image",))
+            _check_dialog_frame("lyrics.dark.frame", other, slice_dp, files, used)
+    elif "frame" in dark:
+        bad("lyrics.dark.frame", "needs lyrics.frame")
+
+    if "mark" in s:
+        mark = _object("lyrics.mark", s["mark"], ("image", "bob", "spin"))
+        _dialog_image("lyrics.mark", mark, files, used, DIALOG_MARK_SIDE, DIALOG_MARK_SIDE)
+        if "bob" in mark:
+            amount, seconds = pair("lyrics.mark.bob", mark["bob"], 0, 8)
+            _check_range("lyrics.mark.bob", amount, *DIALOG_BOB[0])
+            _check_range("lyrics.mark.bob", seconds, *DIALOG_BOB[1])
+        if not isinstance(mark.get("spin", False), bool):
+            bad("lyrics.mark.spin", "must be a boolean")
+
+    if "portrait" in s:
+        portrait = _object("lyrics.portrait", s["portrait"], ("place", "shape", "cells", "duotone", "hard"))
+        for key, allowed in (("place", DIALOG_PLACES), ("shape", DIALOG_SHAPES)):
+            if key in portrait and portrait[key] not in allowed:
+                bad(f"lyrics.portrait.{key}", f"must be one of {list(allowed)}")
+        cells = portrait.get("cells", 0)
+        lo, hi = DIALOG_CELLS
+        if not is_int(cells) or not (cells == 0 or lo <= cells <= hi):
+            bad("lyrics.portrait.cells", f"0 or an integer {lo}..{hi}")
+        if "duotone" in portrait:
+            two = portrait["duotone"]
+            if not isinstance(two, list) or len(two) != 2:
+                bad("lyrics.portrait.duotone", "[dark, light]")
+            for v in two:
+                _hex_int("lyrics.portrait.duotone", v)
+        if not isinstance(portrait.get("hard", False), bool):
+            bad("lyrics.portrait.hard", "must be a boolean")
+
+    layers = []
+    if "scene" in s:
+        layers = s["scene"]
+        if not isinstance(layers, list) or not 1 <= len(layers) <= DIALOG_LAYER_CAP:
+            bad("lyrics.scene", f"a list of 1 to {DIALOG_LAYER_CAP} layers")
+        for layer in layers:
+            _object("lyrics.scene", layer, ("image", "drift", "pixelated"))
+            _dialog_image("lyrics.scene", layer, files, used, *DIALOG_SCENE_SIZE)
+            _check_range("lyrics.scene.drift", layer.get("drift", 0), *DIALOG_DRIFT)
+            if not isinstance(layer.get("pixelated", False), bool):
+                bad("lyrics.scene.pixelated", "must be a boolean")
+    if "scene" in dark:
+        others = dark["scene"]
+        if not isinstance(others, list) or len(others) > len(layers):
+            bad("lyrics.dark.scene", "a list, at most one entry for each layer of lyrics.scene")
+        for other in others:
+            _object("lyrics.dark.scene", other, ("image",))
+            _dialog_image("lyrics.dark.scene", other, files, used, *DIALOG_SCENE_SIZE)
+
+
 # ---- lyrics rules -----------------------------------------------------------------------------
 
 def check_lyrics(s, files: dict, used: set) -> None:
@@ -668,6 +802,9 @@ def check_lyrics(s, files: dict, used: set) -> None:
         bad("lyrics.font", f"must be one of {sorted(LYRICS_FONTS)}")
     if kind == "code":
         check_code(s, files, used)
+        return
+    if kind == "dialog":
+        check_dialog(s, files, used)
         return
     if "colors" in s:
         c = s["colors"]

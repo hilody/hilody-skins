@@ -6,3 +6,5 @@ vt323
 xanhMono
 plexMono
 mplusCode
+alegreya
+itim
