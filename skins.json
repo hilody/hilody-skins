@@ -657,8 +657,8 @@
         "lyrics"
       ],
       "path": "dist/pixel/skin.zip",
-      "size": 20344,
-      "sha256": "f16a1a898f6744cfb8b95cfb9d7dc44fdc501fd045cbec3567b9bf6432a6f673",
+      "size": 20356,
+      "sha256": "4676d298379111ebdb41910b9db2e365cee26623ed2d9cbdb1f5d8a4bcc4bd2f",
       "preview": {
         "lyrics": {
           "light": "dist/pixel/lyrics.webp",
@@ -678,8 +678,8 @@
         "lyrics"
       ],
       "path": "dist/puppet/skin.zip",
-      "size": 84239,
-      "sha256": "782b7bd234514c2d5b7eb8fa45c8c17cea94ef15f02e3ad7baca83364e72f69d",
+      "size": 83848,
+      "sha256": "0f3cedef25620f206e6deb97c01c0040997ccb44dd5c811a3819cbf830869052",
       "preview": {
         "lyrics": {
           "light": "dist/puppet/lyrics.webp",
@@ -825,8 +825,8 @@
         "lyrics"
       ],
       "path": "dist/scroll/skin.zip",
-      "size": 172664,
-      "sha256": "2dea5a06a5b0a306b7954378fba4825ed0046bfa580305501b8c33ede53fc49b",
+      "size": 172674,
+      "sha256": "b2b573575bc43ea4f08bff2e4311204bbfb827743d104ecba5608068ec61f0ed",
       "preview": {
         "lyrics": {
           "light": "dist/scroll/lyrics-light.webp",
