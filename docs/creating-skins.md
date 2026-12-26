@@ -13,6 +13,9 @@ This guide covers the `skin.json` format, asset and package limits, preview rule
 - [`skin.json` Format](#skinjson-format)
   - [Top-Level Keys](#top-level-keys)
   - [`seekbar` Block Schema](#seekbar-block-schema)
+  - [Scenes](#scenes)
+  - [Motion](#motion)
+  - [Size along the song](#size-along-the-song)
 - [Package & Asset Limits](#package--asset-limits)
 - [Preview Rules](#preview-rules)
   - [Preview Images](#preview-images)
@@ -103,7 +106,7 @@ Colors (`SkinColor`) accept a theme role (`primary`, `secondary`, `tertiary`, `o
 | `baseline` | No | Number `0.2..0.9` (default `0.5`), vertical anchor fraction inside the 72 dp seek bar band. |
 | `glow` | No | Number `0..16` (default `0`), glow radius. |
 | `thumb` | No | Custom sprite strip or Lottie animation riding at the playhead. |
-| `emitter` | No | Particle emitter spawning images from the playhead while playing. |
+| `emitter` | No | Particle emitter spawning images while playing, from the playhead or along the whole bar. |
 
 #### `seekbar.track`
 
@@ -115,6 +118,7 @@ Requires `kind`. Only keys belonging to the chosen `kind` are permitted:
 | `squig` | `amplitude`: `low` \| `mid` *(default)* \| `high`; `wavelength`: `short` \| `mid` *(default)* \| `long`; `motion`: `drift` *(default)* \| `music` \| `still`; `thumb`: `bar` *(default)* \| `dot` \| `none` |
 | `strands` | `count`: integer `2..4` *(default `4`)*; `amplitude`: `low` \| `mid` *(default)* \| `high`; `motion`: `drift` \| `music` *(default)* \| `still`; `thumb`: `bar` *(default)* \| `dot` \| `none`; `color`: `solid` *(default)* \| `grad` \| `perStrand`; `pinch`: boolean *(default `false`)* |
 | `flat` | `thickness`: `thin` \| `mid` *(default)* \| `thick`; `stroke`: `solid` *(default)* \| `dots` \| `dashes`; `thumb`: `bar` *(default)* \| `dot` \| `none`; `color`: `solid` *(default)* \| `grad` |
+| `scene` | `rest`, `played`, `tileWidth` *(all required)*, `restTint` — see [Scenes](#scenes) |
 
 #### `seekbar.thumb`
 
@@ -123,6 +127,8 @@ Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
 - **Common keys**:
   - `size` *(required)*: `[width, height]` in dp, each `4..32` (thumbs are capped at `32 × 32` dp so they always fit inside the seek bar bleed margin).
   - `anchor`: `[x, y]`, each `0..1` (default `[0.5, 0.5]`).
+  - `bob`, `sway`, `bounce`, `pulse`: optional [motion](#motion).
+  - `grow`: `[from, to]`, each `0.2..1`, optional: see [Size along the song](#size-along-the-song).
 - **Sprite (`image`)**:
   - `image` *(required)*: `assets/<name>.png` or `.webp` (`[A-Za-z0-9_.-]{1,64}`).
   - `frames`: integer `1..64` (default `1`); image pixel width must be divisible by `frames`.
@@ -146,6 +152,61 @@ Specify **exactly one** of `image` (sprite strip) or `lottie` (Lottie JSON):
 | `tint` | No | `SkinColor`. |
 | `spin` | No | `[min, max]` deg/s within `-720..720` (`min <= max`). |
 | `fade` | No | Boolean (`true` or `false`). |
+| `follow` | No | `"music"`: more particles in loud parts (see [Motion](#motion)). |
+| `area` | No | `"bar"`: particles are born anywhere along the bar instead of at the playhead. |
+
+With `"area": "bar"`, a particle is born on an edge of the 72 dp band: the top one when `velocity.y` points down, the bottom one when it points up. Give `velocity.y` one direction. The limits do not grow with the bar (20 per second, 60 at once), so a wider bar looks sparser. Without `fade: true`, make `life` times the slowest `velocity.y` at least 72 dp plus half the particle height, or the particle vanishes in mid-air; `check.py` warns about that. An app build without `area` ignores the key and spawns at the playhead. On the Curved layout a skin with `area` drops no particles.
+
+### Scenes
+
+`"kind": "scene"` draws a picture along the bar instead of a line or waveform: houses whose lanterns light up, buds that bloom. A scene is **two still pictures of one tile**, 72 dp high. The app repeats the tile across the bar, draws `rest` everywhere and `played` up to the playhead, with a soft 16 dp edge. Scenes need an app build that supports them; older builds show a plain flat bar instead.
+
+```json
+"seekbar": {
+  "baseline": 0.86,
+  "track": { "kind": "scene", "rest": "assets/rest.webp", "played": "assets/played.webp", "tileWidth": 120 },
+  "colors": { "primary": "#5cbf5f" },
+  "thumb": { "image": "assets/thumb.webp", "size": [30, 22.5], "anchor": [0.5, 0.99] }
+}
+```
+
+| Key | Required | Rules |
+| :--- | :---: | :--- |
+| `rest`, `played` | Yes | `assets/<name>.png` or `.webp`, static, **both the same pixel size**. |
+| `tileWidth` | Yes | `24..144` dp. The pictures' aspect must be `tileWidth : 72` (within 2 %, or one pixel). |
+| `restTint` | No | `SkinColor`, default `onSurfaceVariant`. |
+
+How to draw one:
+
+- Transparent background, so one pair works on light, dark and cover-coloured themes.
+- **The left and right edges must join**, since the tile repeats. `check.py` cannot see this: look at the preview.
+- `rest` is drawn **with opacity only** (black with alpha). The app tints it, so its colours are lost.
+- Export at three times the drawn size: `tileWidth × 3` by `216` px.
+- Keep `tileWidth` at 112–128. The app stretches tiles so a whole number fits: a 144 dp tile is stretched 22 % on a 352 dp phone bar, and `check.py` warns past 12 %.
+- Set `baseline` to the line the thumb stands on, and declare a `thumb`: without one nothing marks the playhead.
+- Set `colors.primary`: the curved Now Playing layout cannot bend a picture and draws a plain line in that colour with your thumb.
+
+An app build without scenes installs the skin but draws a plain line, and does not keep the two pictures. After upgrading such a build the skin must be installed again, or published with a higher `version`.
+
+The scene skins in this repository are exported by [`tools/export_scenes.py`](../tools/export_scenes.py).
+
+### Motion
+
+All optional. A skin that declares none draws as before. Motion needs a newer app build than scenes do: a build without motion ignores these keys and the thumb stays still.
+
+| Key | Value | Effect |
+| :--- | :--- | :--- |
+| `thumb.bob` | `[dp 0..6, seconds 1..8]` | Floats up and down, up to that many dp each way. |
+| `thumb.sway` | `[degrees 0..15, seconds 1..8]` | Tilts from side to side about `anchor`. |
+| `thumb.bounce` | `[dp 0..6, seconds 0.3..1]` | Hops at its own steady beat; louder parts hop higher. |
+| `thumb.pulse` | number `0..0.4` | Full size on the loudest beat, smaller by up to this share in quiet parts. |
+| `emitter.follow` | `"music"` | Particle rate × 0.4 (quietest) to × 2 (loudest), still at most 20 per second. |
+
+Loudness comes from the track's waveform, about four levels per second, so motion does not land on individual drum beats. While a track has no waveform yet (common for online tracks), `bounce` and `pulse` stay still at full size and `follow` keeps the normal particle rate. Everything rests while paused and with reduced motion. The thumb should stay inside the 72 dp band while it moves; `check.py` warns when it can leave it.
+
+### Size along the song
+
+`thumb.grow` is `[from, to]`: the thumb's size, as a share of `size`, at the start and at the end of the song, changing evenly with the position. `[0.375, 1]` turns a 32 dp snowball from 12 dp into 32 dp; `[1, 0.5]` shrinks it. It scales about `anchor`, so an anchor at the bottom keeps the thumb on the ground. The size follows the position, not time: it stays while paused, follows a drag, and applies with reduced motion too. `check.py` judges whether the thumb leaves the band at its largest size. An app build without `grow` ignores the key and draws the thumb at full `size`.
 
 ## Package & Asset Limits
 

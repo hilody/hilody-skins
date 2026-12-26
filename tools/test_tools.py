@@ -188,6 +188,155 @@ def test_checks() -> None:
     expect_problem("name 41 code points", m, f, "1..40")
 
 
+def scene_skin(tile=120, px=(360, 216)) -> tuple[dict, dict[str, bytes]]:
+    m, f = base_skin()
+    m["seekbar"] = {
+        "track": {"kind": "scene", "rest": "assets/r.png", "played": "assets/p.png", "tileWidth": tile},
+        "baseline": 0.86,
+        "thumb": {"image": "assets/t.png", "size": [20, 20], "anchor": [0.5, 1]},
+    }
+    f["assets/r.png"] = make_png(*px)
+    f["assets/p.png"] = make_png(*px)
+    f["assets/t.png"] = make_png(60, 60)
+    return m, f
+
+
+def test_scene_checks() -> None:
+    def ok(m, f, warning: str | None = None) -> None:
+        check.validate("demo", m, f, expected_part="seekbar")
+        got = check.seekbar_warnings(m["seekbar"])
+        if warning is None:
+            assert got == [], got
+        else:
+            assert len(got) == 1 and warning in got[0], got
+
+    m, f = scene_skin()
+    m["seekbar"]["track"]["restTint"] = "onSurface"
+    ok(m, f)
+    # Up to 2 % off the exact aspect, or one pixel on a small picture, is rounding.
+    ok(*scene_skin(px=(367, 216)))
+    ok(*scene_skin(tile=25, px=(26, 72)))
+    expect_problem("2 % over", *scene_skin(px=(370, 216)), "not 120 x 72")
+    expect_problem("2 px over", *scene_skin(tile=25, px=(27, 72)), "not 25 x 72")
+    # Pictures of the right aspect, so only the range can reject them.
+    expect_problem("tile too narrow", *scene_skin(tile=23, px=(69, 216)), "24..144")
+    expect_problem("tile too wide", *scene_skin(tile=145, px=(435, 216)), "24..144")
+
+    for key, value, why in (
+        ("rest", None, "seekbar.track.rest"),
+        ("played", "assets/nope.png", "seekbar.track.played"),
+        ("tileWidth", "120", "seekbar.track.tileWidth"),
+        ("restTint", "red", "seekbar.track.restTint"),
+        ("density", "mid", "seekbar.track.density: not a key"),
+    ):
+        m, f = scene_skin()
+        if value is None:
+            del m["seekbar"]["track"][key]
+        else:
+            m["seekbar"]["track"][key] = value
+        expect_problem(f"scene {key}={value!r}", m, f, why)
+
+    m, f = scene_skin()
+    f["assets/p.png"] = make_png(357, 216)
+    expect_problem("scene pictures differ", m, f, "but rest is 360x216")
+    expect_problem("scene aspect", *scene_skin(px=(380, 216)), "not 120 x 72")
+
+    ok(*scene_skin(tile=144, px=(432, 216)), warning="stretched")
+    # -16 % on a 340 dp bar: just past the 12 % limit.
+    ok(*scene_skin(tile=135, px=(405, 216)), warning="stretched")
+    m, f = scene_skin()
+    del m["seekbar"]["thumb"], f["assets/t.png"]
+    ok(m, f, warning="without a thumb")
+
+
+def test_motion_checks() -> None:
+    def thumb_skin(**extra) -> tuple[dict, dict[str, bytes]]:
+        m, f = base_skin()
+        m["seekbar"]["thumb"] = {"image": "assets/t.png", "size": [20, 20], **extra}
+        f["assets/t.png"] = make_png(20, 20)
+        return m, f
+
+    m, f = thumb_skin(bob=[6, 8], sway=[15, 1], bounce=[0, 0.3], pulse=0.4, grow=[0.2, 1])
+    check.validate("demo", m, f, expected_part="seekbar")
+    lottie = json.dumps(
+        {"v": "5.7", "fr": 30, "ip": 0, "op": 30, "w": 32, "h": 32, "layers": [{"ty": 3, "ind": 1, "ks": {}}]}
+    ).encode("utf-8")
+    m, f = base_skin()
+    m["seekbar"]["thumb"] = {"lottie": "assets/t.json", "size": [20, 20], "bob": [1, 2],
+                             "sway": [5, 2], "bounce": [2, 0.5], "pulse": 0.2, "grow": [1, 0.2]}
+    f["assets/t.json"] = lottie
+    check.validate("demo", m, f, expected_part="seekbar")
+
+    for key, value in (
+        ("bob", [7, 2]),
+        ("bob", [-1, 2]),
+        ("bob", [1, 0.5]),
+        ("bob", [1, 9]),
+        ("sway", [16, 2]),
+        ("sway", [1, 0.5]),
+        ("sway", [1, 9]),
+        ("bounce", [7, 0.5]),
+        ("bounce", [1, 0.2]),
+        ("bounce", [1, 2]),
+        ("bounce", 3),
+        ("pulse", -0.1),
+        ("pulse", 0.5),
+        ("pulse", [0.2]),
+        ("grow", [0.1, 1]),
+        ("grow", [1, 1.1]),
+        ("grow", 0.5),
+        ("grow", [0.5]),
+    ):
+        expect_problem(f"{key}={value}", *thumb_skin(**{key: value}), f"seekbar.thumb.{key}")
+
+    m, f = base_skin()
+    em = {"image": "assets/e.png", "size": [8, 8], "rate": 1, "life": [1, 1],
+          "velocity": {"x": [0, 0], "y": [0, 0]}, "follow": "music"}
+    m["seekbar"]["emitter"] = em
+    f["assets/e.png"] = make_png(8, 8)
+    check.validate("demo", m, f, expected_part="seekbar")
+    em["follow"] = "beat"
+    expect_problem("follow", m, f, "seekbar.emitter.follow")
+    em["follow"] = "music"
+    em["area"] = "bar"
+    check.validate("demo", m, f, expected_part="seekbar")
+    em["area"] = "thumb"
+    expect_problem("area", m, f, "seekbar.emitter.area")
+
+    def vanishes(y: list, **extra) -> bool:
+        em = {"size": [20, 8], "life": [2, 3], "velocity": {"x": [0, 0], "y": y}, **extra}
+        return bool(check.seekbar_warnings({"track": {"kind": "flat"}, "emitter": em}))
+
+    # 2 s at 38 dp/s is 76 dp: the 72 dp band and half an 8 dp particle.
+    assert not vanishes([38, 50], area="bar", fade=False)
+    assert not vanishes([-50, -38], area="bar", fade=False)
+    assert vanishes([37, 50], area="bar", fade=False)
+    assert vanishes([-50, -37], area="bar")
+    assert vanishes([-50, 50], area="bar"), "some particles hardly move"
+    assert not vanishes([37, 50], area="bar", fade=True)
+    assert not vanishes([37, 50], fade=False)
+
+    def warned(baseline: float, **thumb) -> bool:
+        s = {"track": {"kind": "flat"}, "baseline": baseline,
+             "thumb": {"size": [20, 20], "anchor": [0.5, 1], **thumb}}
+        return bool(check.seekbar_warnings(s))
+
+    # Bottom of the thumb on a line 70 dp down: still inside the band.
+    assert not warned(0.97)
+    assert warned(0.97, bob=[3, 2]), "bob pushes it below the band"
+    # Level, the thumb ends at 71.2 dp; only its tilted corner leaves the band.
+    assert not warned(0.85, anchor=[0.5, 0.5])
+    assert warned(0.85, anchor=[0.5, 0.5], sway=[15, 2]), "sway swings a corner below the band"
+    # Top of the thumb 1.6 dp under the top edge.
+    assert not warned(0.3)
+    assert warned(0.3, bounce=[3, 0.5]), "bounce lifts it above the band"
+    # 20 dp tall on a line 14.4 dp down sticks out; the warning follows the larger end of grow.
+    assert warned(0.2)
+    assert not warned(0.2, grow=[0.5, 0.5])
+    assert warned(0.2, grow=[0.5, 1])
+    assert warned(0.2, grow=[1, 0.5])
+
+
 def test_deterministic_build() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
@@ -815,6 +964,8 @@ def test_render_previews_dry_run_and_missing_cwebp() -> None:
 
 def main() -> None:
     test_checks()
+    test_scene_checks()
+    test_motion_checks()
     test_deterministic_build()
     test_single_preview_build()
     test_cli_wrong_type_no_traceback()

@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `emitter.area: "bar"`: particles born along the whole seek bar. `tools/check.py` accepts it, warns when a particle that does not fade can vanish inside the band, and both skin-making guides describe it.
+- Falling snow on `snowball` (in place of the crumbs behind the ball and the still dots) and falling petals on `lotus`.
+- A scene seek bar skin, `brushstroke`: a brush paints over a mountain sketch.
+- Two snow scene seek bar skins: `snowplow` and `snowball`.
+- `tools/check.py` accepts `thumb.grow`, the thumb size at the start and end of the song, and both skin-making guides describe it.
+- Five scene seek bar skins: `lantern`, `garden`, `lotus`, `hanoi` and `glass`, with `tools/export_scenes.py` to export their pictures from the mockup drawings.
+- `tools/check.py` accepts `track.kind: "scene"` and the motion keys `thumb.bob` / `sway` / `bounce` / `pulse` and `emitter.follow`, and warns when a tile is stretched too far or a thumb can leave the band.
+- "Scenes" and "Motion" sections in both skin-making guides.
 - Imported all 28 seek bar skins from `hilody-plugins` into `src/seekbar/<id>/` using the `skin.json` schema v1 format (preserving plugin version numbers for migration order).
 - Added light and dark 800 × 320 WebP interim previews for all 28 seek bar skins (24 copied from mockups, 4 `*-strands` skins captured from the mockup renderer).
 - Added validation, build, import, and self-test tooling (`tools/check.py`, `tools/lottie_rules.py`, `tools/build.py`, `tools/import_from_plugins.py`, `tools/test_tools.py`).

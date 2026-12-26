@@ -13,6 +13,9 @@ Tài liệu này trình bày định dạng `skin.json`, giới hạn gói và t
 - [Định dạng `skin.json`](#định-dạng-skinjson)
   - [Các khoá ở gốc](#các-khoá-ở-gốc)
   - [Cấu trúc khối `seekbar`](#cấu-trúc-khối-seekbar)
+  - [Cảnh](#cảnh)
+  - [Chuyển động](#chuyển-động)
+  - [Cỡ theo vị trí bài](#cỡ-theo-vị-trí-bài)
 - [Giới hạn gói & tài nguyên](#giới-hạn-gói--tài-nguyên)
 - [Quy tắc ảnh preview](#quy-tắc-ảnh-preview)
   - [Ảnh xem trước](#ảnh-xem-trước)
@@ -103,7 +106,7 @@ Màu sắc (`SkinColor`) chấp nhận vai trò màu của theme (`primary`, `se
 | `baseline` | Không | Số `0.2..0.9` (mặc định `0.5`), vị trí đường gốc theo chiều cao khung 72 dp. |
 | `glow` | Không | Số `0..16` (mặc định `0`), bán kính phát sáng. |
 | `thumb` | Không | Con trỏ bằng ảnh sprite hoặc hoạt ảnh Lottie tại điểm phát. |
-| `emitter` | Không | Bộ phát hạt hình ảnh từ điểm phát khi đang phát nhạc. |
+| `emitter` | Không | Bộ phát hạt hình ảnh khi đang phát nhạc, từ điểm phát hoặc khắp thanh. |
 
 #### `seekbar.track`
 
@@ -115,6 +118,7 @@ Bắt buộc có `kind`. Chỉ cho phép các khoá thuộc đúng `kind` đã c
 | `squig` | `amplitude`: `low` \| `mid` *(mặc định)* \| `high`; `wavelength`: `short` \| `mid` *(mặc định)* \| `long`; `motion`: `drift` *(mặc định)* \| `music` \| `still`; `thumb`: `bar` *(mặc định)* \| `dot` \| `none` |
 | `strands` | `count`: số nguyên `2..4` *(mặc định `4`)*; `amplitude`: `low` \| `mid` *(mặc định)* \| `high`; `motion`: `drift` \| `music` *(mặc định)* \| `still`; `thumb`: `bar` *(mặc định)* \| `dot` \| `none`; `color`: `solid` *(mặc định)* \| `grad` \| `perStrand`; `pinch`: boolean *(mặc định `false`)* |
 | `flat` | `thickness`: `thin` \| `mid` *(mặc định)* \| `thick`; `stroke`: `solid` *(mặc định)* \| `dots` \| `dashes`; `thumb`: `bar` *(mặc định)* \| `dot` \| `none`; `color`: `solid` *(mặc định)* \| `grad` |
+| `scene` | `rest`, `played`, `tileWidth` *(đều bắt buộc)*, `restTint` — xem [Cảnh](#cảnh) |
 
 #### `seekbar.thumb`
 
@@ -123,6 +127,8 @@ Khai báo **đúng một** trong hai khoá `image` (dải ảnh sprite) hoặc `
 - **Khoá chung**:
   - `size` *(bắt buộc)*: `[rộng, cao]` theo dp, mỗi chiều `4..32` (tối đa `32 × 32` dp để luôn vừa vùng lấn của thanh tua).
   - `anchor`: `[x, y]`, mỗi giá trị `0..1` (mặc định `[0.5, 0.5]`).
+  - `bob`, `sway`, `bounce`, `pulse`: [chuyển động](#chuyển-động), không bắt buộc.
+  - `grow`: `[từ, tới]`, mỗi số `0.2..1`, không bắt buộc: xem [Cỡ theo vị trí bài](#cỡ-theo-vị-trí-bài).
 - **Sprite (`image`)**:
   - `image` *(bắt buộc)*: `assets/<tên>.png` hoặc `.webp` (`[A-Za-z0-9_.-]{1,64}`).
   - `frames`: số nguyên `1..64` (mặc định `1`); chiều rộng pixel của ảnh phải chia hết cho `frames`.
@@ -146,6 +152,61 @@ Khai báo **đúng một** trong hai khoá `image` (dải ảnh sprite) hoặc `
 | `tint` | Không | `SkinColor`. |
 | `spin` | Không | `[min, max]` độ/s trong khoảng `-720..720` (`min <= max`). |
 | `fade` | Không | Boolean (`true` hoặc `false`). |
+| `follow` | Không | `"music"`: đoạn to thả nhiều hạt hơn (xem [Chuyển động](#chuyển-động)). |
+| `area` | Không | `"bar"`: hạt sinh ở bất kỳ đâu dọc thanh thay vì ở điểm phát. |
+
+Với `"area": "bar"`, hạt sinh ở mép dải 72 dp: mép trên khi `velocity.y` hướng xuống, mép dưới khi hướng lên. Cho `velocity.y` một chiều duy nhất. Trần số hạt không tăng theo bề rộng (20 hạt mỗi giây, 60 hạt cùng lúc), nên thanh rộng thì thưa hơn. Không có `fade: true` thì `life` nhân `velocity.y` chậm nhất phải ít nhất bằng 72 dp cộng nửa chiều cao hạt, nếu không hạt biến mất giữa chừng; `check.py` cảnh báo trường hợp này. Bản app chưa có `area` bỏ qua khoá này và thả hạt ở điểm phát. Ở bố cục Cong, skin có `area` không thả hạt nào.
+
+### Cảnh
+
+`"kind": "scene"` vẽ cả một cảnh dọc thanh thay cho đường hay dạng sóng: dãy đèn lồng sáng dần, nụ hoa nở dần. Một cảnh là **hai ảnh tĩnh của cùng một ô**, cao 72 dp. App lặp ô cho đầy thanh, vẽ `rest` cả dải và vẽ `played` tới chỗ đang phát, mép mờ dần 16 dp. Cảnh cần bản app có hỗ trợ cảnh; bản cũ hơn chỉ hiện một thanh phẳng.
+
+```json
+"seekbar": {
+  "baseline": 0.86,
+  "track": { "kind": "scene", "rest": "assets/rest.webp", "played": "assets/played.webp", "tileWidth": 120 },
+  "colors": { "primary": "#5cbf5f" },
+  "thumb": { "image": "assets/thumb.webp", "size": [30, 22.5], "anchor": [0.5, 0.99] }
+}
+```
+
+| Khoá | Bắt buộc | Quy tắc |
+| :--- | :---: | :--- |
+| `rest`, `played` | Có | `assets/<tên>.png` hoặc `.webp`, ảnh tĩnh, **hai ảnh cùng cỡ điểm ảnh**. |
+| `tileWidth` | Có | `24..144` dp. Tỉ lệ ảnh phải là `tileWidth : 72` (lệch tối đa 2 % hoặc 1 điểm ảnh). |
+| `restTint` | Không | `SkinColor`, mặc định `onSurfaceVariant`. |
+
+Cách vẽ:
+
+- Nền trong suốt, để một cặp ảnh dùng được cho theme sáng, tối và nền theo bìa.
+- **Mép trái và mép phải phải nối liền**, vì ô được lặp. `check.py` không kiểm được, hãy nhìn ảnh xem trước.
+- `rest` **chỉ dùng độ đậm nhạt** (màu đen kèm độ trong). App tự tô màu nên màu trong ảnh bị bỏ.
+- Xuất ảnh gấp ba cỡ vẽ: `tileWidth × 3` x `216` điểm ảnh.
+- Nên để `tileWidth` 112–128. App co giãn ô cho số ô chẵn: ô 144 dp giãn 22 % trên thanh 352 dp của điện thoại; `check.py` cảnh báo khi quá 12 %.
+- Đặt `baseline` đúng đường con trỏ đứng và khai `thumb`: không có con trỏ thì không biết đang phát tới đâu.
+- Khai `colors.primary`: bố cục Cong không uốn được ảnh, nên vẽ đường phẳng bằng màu này cùng con trỏ của skin.
+
+Bản app chưa có kiểu Cảnh vẫn cài được skin nhưng vẽ đường phẳng và không lưu hai ảnh. Sau khi nâng app phải cài lại skin, hoặc phát hành skin với `version` lớn hơn.
+
+Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py`](../tools/export_scenes.py).
+
+### Chuyển động
+
+Đều không bắt buộc. Skin không khai thì vẽ như cũ. Chuyển động cần bản app mới hơn bản có skin cảnh: bản chưa có chuyển động bỏ qua các khoá này và con trỏ đứng yên.
+
+| Khoá | Giá trị | Tác dụng |
+| :--- | :--- | :--- |
+| `thumb.bob` | `[dp 0..6, giây 1..8]` | Nhấp nhô, lệch tối đa chừng ấy dp mỗi phía. |
+| `thumb.sway` | `[độ 0..15, giây 1..8]` | Nghiêng qua lại quanh `anchor`. |
+| `thumb.bounce` | `[dp 0..6, giây 0.3..1]` | Nảy đều theo nhịp riêng; đoạn càng to nảy càng cao. |
+| `thumb.pulse` | số `0..0.4` | Đủ cỡ ở nhịp to nhất, nhỏ đi tối đa chừng ấy ở đoạn êm. |
+| `emitter.follow` | `"music"` | Số hạt × 0,4 (êm nhất) tới × 2 (to nhất), vẫn tối đa 20 hạt mỗi giây. |
+
+Độ to lấy từ dạng sóng của bài, khoảng bốn mức mỗi giây, nên chuyển động không bắt từng nhịp trống. Bài chưa có dạng sóng (hay gặp ở bài online) thì `bounce` và `pulse` đứng yên ở đủ cỡ, còn `follow` thả hạt ở mức thường. Tạm dừng hoặc bật Giảm chuyển động thì mọi thứ đứng yên. Con trỏ nên nằm trong dải 72 dp khi chuyển động; `check.py` cảnh báo khi nó có thể ra ngoài.
+
+### Cỡ theo vị trí bài
+
+`thumb.grow` là `[từ, tới]`: cỡ con trỏ, tính theo phần của `size`, ở đầu bài và ở cuối bài, ở giữa thay đổi đều theo vị trí. `[0.375, 1]` làm quả cầu tuyết 32 dp lớn dần từ 12 dp lên 32 dp; `[1, 0.5]` thì nhỏ dần. Con trỏ co giãn quanh `anchor`, nên đặt neo ở đáy thì nó luôn chạm đất. Cỡ đi theo vị trí chứ không theo thời gian: tạm dừng thì giữ nguyên, kéo tua thì đổi ngay, bật Giảm chuyển động vẫn đổi. `check.py` xét con trỏ có ra ngoài dải hay không theo cỡ lớn nhất. Bản app chưa có `grow` bỏ qua khoá này và vẽ con trỏ đủ cỡ `size`.
 
 ## Giới hạn gói & tài nguyên
 
