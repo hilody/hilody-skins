@@ -121,7 +121,7 @@ LYRICS_KINDS = {
     "scene": ({"rest", "played", "tileHeight", "restTint"}, set()),
     "code": ({"colors", "dark", "statement", "comment", "functions", "numbers", "activeLine", "caret",
               "texture", "glow", "pictures"}, set()),
-    "dialog": ({"colors", "dark", "frame", "mark", "portrait", "scene"}, set()),
+    "dialog": ({"colors", "dark", "frame", "mark", "portrait", "scene", "corners"}, set()),
 }
 # `code`, as the app's lyrics_code_read.dart and lyrics_spec.dart. The app swaps a wrong value for a
 # default; here it is an error.
@@ -143,6 +143,7 @@ DIALOG_SLICE, DIALOG_SLICE_DEFAULT, DIALOG_INSET, DIALOG_DRIFT = (8, 40), 18, (0
 DIALOG_CELLS = (8, 48)
 DIALOG_BOB = ((0, 6), (1, 8))
 DIALOG_EDGES = ("stretch", "repeat")
+DIALOG_CORNERS = ("round", "square")
 DIALOG_PLACES = ("inside", "above", "stand")
 DIALOG_SHAPES = ("square", "round", "arch", "soft")
 RIGHT_TO_LEFT = re.compile("[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]")
@@ -722,6 +723,9 @@ def check_dialog(s: dict, files: dict, used: set) -> None:
     dark_colors = _object("lyrics.dark.colors", dark.get("colors", {}), DIALOG_COLOURS)
     if dark_colors:
         check_dialog_colours("lyrics.dark.colors", colors | dark_colors)
+
+    if s.get("corners", "round") not in DIALOG_CORNERS:
+        bad("lyrics.corners", f"must be one of {list(DIALOG_CORNERS)}")
 
     if "frame" in s:
         frame = _object("lyrics.frame", s["frame"], ("image", "slice", "edge", "inset"))

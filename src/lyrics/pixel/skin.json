@@ -11,6 +11,7 @@
   },
   "lyrics": {
     "kind": "dialog",
+    "corners": "square",
     "font": "vt323",
     "colors": {
       "background": "#1b2250",

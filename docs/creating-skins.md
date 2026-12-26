@@ -281,6 +281,7 @@ The lines show in the dialogue box of a game, with a portrait and a scene behind
 | `colors.text` | `#rrggbb`; default black or white, whichever reads. |
 | `colors.primary`, `secondary` | `SkinColor`: name box, portrait ring, marks (`secondary` is not drawn yet). Default the text colour. |
 | `dark` | For the dark theme: `colors` (laid over `colors`), `frame.image` (needs `frame`), `scene[].image` by position. |
+| `corners` | `round` *(default)* \| `square`: the name box, the portrait and the buttons. |
 | `frame` | `image` (required), `slice` `8..40` dp (default `18`), `edge` `stretch` *(default)* \| `repeat`, `inset` `0..16` dp (default `9`): how far in the background starts. |
 | `mark` | The end of a line: `image` (required), then `bob` `[dp 0..6, seconds 1..8]` or `spin: true`; with neither it blinks. |
 | `portrait` | `place` `inside` \| `above` *(default)* \| `stand`, `shape` `square` *(default)* \| `round` \| `arch` \| `soft`, `cells` `0` or `8..48` (default `16`, `0` is smooth), `duotone` `["#dark", "#light"]`, `hard`. Whose picture it is the app chooses. |

@@ -558,6 +558,7 @@ def dialog_skin() -> tuple[dict, dict[str, bytes]]:
     m["lyrics"] = {
         "kind": "dialog",
         "font": "alegreya",
+        "corners": "square",
         "colors": colours,
         "dark": {"colors": {"background": "#000000"}, "frame": {"image": "assets/fd.png"},
                  "scene": [{"image": "assets/sd.png"}]},
@@ -652,6 +653,8 @@ def test_dialog_checks() -> None:
         ("lyrics.portrait.duotone: [dark, light]", "portrait.duotone", ["#000000"]),
         ("lyrics.portrait.duotone: 'red'", "portrait.duotone", ["red", "#ffffff"]),
         ("lyrics.portrait.hard", "portrait.hard", 1),
+        ("lyrics.corners", "corners", "soft"),
+        ("lyrics.corners", "corners", True),
         ("lyrics.scene: a list", "scene", {}),
         ("lyrics.scene: a list", "scene", [{"image": "assets/s.png"}] * 3),
         ("lyrics.scene: a list", "scene", []),
