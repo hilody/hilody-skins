@@ -337,6 +337,96 @@ def test_motion_checks() -> None:
     assert warned(0.2, grow=[1, 0.5])
 
 
+def lyrics_skin(kind: str = "scene", tile=360, px=(504, 1080)) -> tuple[dict, dict[str, bytes]]:
+    m, f = base_skin()
+    del m["seekbar"]
+    pv = f["preview/seekbar-light.webp"]
+    m["preview"] = {"lyrics": "preview/lyrics.webp"}
+    f = {"preview/lyrics.webp": pv}
+    m["lyrics"] = {"kind": kind}
+    if kind == "scene":
+        m["lyrics"].update(rest="assets/r.png", played="assets/p.png", tileHeight=tile)
+        f["assets/r.png"] = make_png(*px)
+        f["assets/p.png"] = make_png(*px)
+    f["skin.json"] = json.dumps(m).encode("utf-8")
+    return m, f
+
+
+def test_lyrics_checks() -> None:
+    def ok(m, f) -> None:
+        assert check.validate("demo", m, f, expected_part="lyrics") == ["lyrics"]
+
+    def fails(label: str, why: str, of: str = "scene", drop: str | None = None,
+              skin: tuple | None = None, **keys) -> None:
+        m, f = skin or lyrics_skin(of)
+        m["lyrics"].update(keys)
+        if drop:
+            del m["lyrics"][drop]
+        try:
+            check.validate("demo", m, f, expected_part="lyrics")
+        except check.Problem as e:
+            assert why in str(e), f"{label}: got {e}, expected {why!r}"
+            return
+        raise AssertionError(f"{label}: passed")
+
+    for font in ("sans", "serif", "mono"):
+        m, f = lyrics_skin("chat")
+        m["lyrics"].update(font=font, colors={"primary": "#2b4c8c", "secondary": "tertiary"})
+        ok(m, f)
+    m, f = lyrics_skin("route")
+    m["lyrics"]["colors"] = {"primary": "#c2570c"}
+    ok(m, f)
+    m, f = lyrics_skin()
+    m["lyrics"]["restTint"] = "onSurface"
+    ok(m, f)
+    for tile, h in ((240, 720), (480, 1440)):
+        ok(*lyrics_skin(tile=tile, px=(504, h)))
+    ok(*lyrics_skin(px=(513, 1080)))
+
+    fails("unknown key", "lyrics.glow: not a key", glow=1)
+    fails("unknown kind", "lyrics.kind", of="chat", kind="karaoke")
+    fails("kind list", "lyrics.kind", kind=[])
+    fails("no kind", "lyrics.kind", of="chat", drop="kind")
+    fails("font", "lyrics.font", font="Alegreya")
+    fails("font list", "lyrics.font", font=[])
+    fails("colors type", "lyrics.colors: must be an object", of="chat", colors="#000000")
+    fails("colour value", "lyrics.colors.primary", of="chat", colors={"primary": "red"})
+    fails("colour name", "lyrics.colors.current", of="chat", colors={"current": "#000000"})
+    fails("route second colour", "lyrics.colors.secondary", of="route", colors={"secondary": "#000000"})
+    fails("scene colours", "lyrics.colors: not a key", colors={"primary": "#000000"})
+    for key, value in (("rest", "assets/r.png"), ("played", "assets/p.png"),
+                       ("tileHeight", 360), ("restTint", "onSurface")):
+        fails(f"{key} on chat", f"lyrics.{key}: not a key", of="chat", **{key: value})
+    fails("marker", "lyrics.marker: not a key", of="route", marker="assets/boat.png")
+    fails("no rest", "lyrics.rest", drop="rest")
+    fails("no played", "lyrics.played", drop="played")
+    fails("missing picture", "lyrics.played", played="assets/nope.png")
+    fails("tint value", "lyrics.restTint", restTint="red")
+    fails("no height", "lyrics.tileHeight", drop="tileHeight")
+    fails("height type", "lyrics.tileHeight", tileHeight="360")
+    # Pictures of the right aspect, so only the range can reject them.
+    fails("too short", "240..480", skin=lyrics_skin(tile=239, px=(504, 717)))
+    fails("too tall", "240..480", skin=lyrics_skin(tile=481, px=(504, 1443)))
+    fails("aspect", "not 168 x 360", skin=lyrics_skin(px=(515, 1080)))
+    m, f = lyrics_skin()
+    f["assets/p.png"] = make_png(504, 1077)
+    fails("sizes differ", "but rest is 504x1080", skin=(m, f))
+    m, f = lyrics_skin("chat")
+    m["lyrics"] = []
+    try:
+        check.validate("demo", m, f, expected_part="lyrics")
+    except check.Problem as e:
+        assert "lyrics: must be an object" in str(e), e
+    else:
+        raise AssertionError("lyrics list passed")
+    m, f = lyrics_skin("chat")
+    f["preview/lyrics.webp"] = make_webp_vp8l(800, 400)
+    fails("preview size", "800x400", skin=(m, f))
+    m, f = lyrics_skin("chat")
+    del m["preview"]["lyrics"], f["preview/lyrics.webp"]
+    fails("no preview", "preview.lyrics: required", skin=(m, f))
+
+
 def test_deterministic_build() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
@@ -435,8 +525,10 @@ def test_cli_wrong_type_no_traceback() -> None:
         assert "seekbar.track.kind" in proc.stderr, f"expected clear error line, got: {proc.stderr!r}"
 
 
-def _write_skin(root: pathlib.Path, skin_id: str, manifest: dict, files: dict[str, bytes]) -> None:
-    skin_dir = root / "src" / "seekbar" / skin_id
+def _write_skin(
+    root: pathlib.Path, skin_id: str, manifest: dict, files: dict[str, bytes], part: str = "seekbar"
+) -> None:
+    skin_dir = root / "src" / part / skin_id
     for rel, data in files.items():
         target = skin_dir / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -514,6 +606,70 @@ def test_readme_gallery_sync_and_drift() -> None:
         # Rebuilding restores the image and passes again.
         build.build_all(root, quiet=True)
         build.check_readmes_in_sync(root)
+
+
+def _two_part_skin() -> tuple[dict, dict[str, bytes]]:
+    m, f = scene_skin()
+    lm, lf = lyrics_skin()
+    m["id"] = "duo"
+    m["lyrics"] = lm["lyrics"] | {"rest": "assets/lr.png", "played": "assets/lp.png"}
+    m["preview"]["lyrics"] = {"light": "preview/lyrics-light.webp", "dark": "preview/lyrics-dark.webp"}
+    f["preview/lyrics-light.webp"] = _make_tagged_webp(800, 320, b"LYRICS_L")
+    f["preview/lyrics-dark.webp"] = _make_tagged_webp(800, 320, b"LYRICS_D")
+    f["assets/lr.png"] = lf["assets/r.png"]
+    f["assets/lp.png"] = lf["assets/p.png"]
+    del f["skin.json"]
+    return m, f
+
+
+def test_two_part_build() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        _write_stub_readmes(root)
+        _write_skin(root, "duo", *_two_part_skin())
+        m, f = lyrics_skin("chat")
+        m["id"] = "words"
+        _write_skin(root, "words", m, {"preview/lyrics.webp": f["preview/lyrics.webp"]}, part="lyrics")
+
+        duo, words = build.build_all(root, quiet=True)["skins"]
+        assert duo["parts"] == ["seekbar", "lyrics"] and words["parts"] == ["lyrics"]
+        for part in duo["parts"]:
+            for mode in ("light", "dark"):
+                assert duo["preview"][part][mode] == f"dist/duo/{part}-{mode}.webp"
+                assert (root / duo["preview"][part][mode]).is_file()
+        assert b"LYRICS_D" in (root / "dist/duo/lyrics-dark.webp").read_bytes()
+        assert duo["size"] < check.MIB
+        build.check_readmes_in_sync(root)
+
+        for name, seek, lyrics in (
+            ("README.md", "Seek bar", "Lyrics"),
+            ("README.vi.md", "Thanh tua", "Lời bài hát"),
+        ):
+            gallery = build.extract_gallery_block((root / name).read_text(encoding="utf-8"))
+            first, second = gallery.split(f"### {lyrics}")
+            assert f"### {seek}" in first and "seekbar-light" in first and "lyrics-" not in first
+            assert "`words`" not in first
+            assert 'src="dist/duo/lyrics-light.webp"' in second and "seekbar-" not in second
+            assert 'src="dist/words/lyrics.webp"' in second
+
+
+def test_published_seekbar_skins_unchanged() -> None:
+    """A skin with only a seek bar builds to the bytes and catalog entry already published."""
+    catalog = json.loads((build.ROOT / "skins.json").read_text(encoding="utf-8"))
+    published = {s["id"]: s for s in catalog["skins"]}
+    seen = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        for skin_dir, manifest, parts in check.check_all(build.ROOT / "src", quiet=True):
+            if parts != ["seekbar"]:
+                continue
+            seen += 1
+            entry = build.build_one(skin_dir, manifest, parts, out)
+            assert entry == published[entry["id"]], f"{entry['id']}: catalog entry changed"
+            for file in (out / entry["id"]).iterdir():
+                committed = build.ROOT / "dist" / entry["id"] / file.name
+                assert file.read_bytes() == committed.read_bytes(), f"{entry['id']}/{file.name} changed"
+    assert seen >= 30, seen
 
 
 def test_readme_gallery_single_preview_and_escaping() -> None:
@@ -966,12 +1122,15 @@ def main() -> None:
     test_checks()
     test_scene_checks()
     test_motion_checks()
+    test_lyrics_checks()
     test_deterministic_build()
     test_single_preview_build()
     test_cli_wrong_type_no_traceback()
     test_repo_readmes_in_sync()
     test_readme_gallery_sync_and_drift()
     test_readme_gallery_single_preview_and_escaping()
+    test_two_part_build()
+    test_published_seekbar_skins_unchanged()
     test_render_previews_light_dark_and_version_preserved()
     test_render_previews_single_path_uses_dark()
     test_render_previews_render_failure_leaves_src_untouched()

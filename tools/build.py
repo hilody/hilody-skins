@@ -186,52 +186,50 @@ def _skin_description(skin: dict, lang: str) -> str:
     raise ValueError(f"Unsupported README language: {lang!r}")
 
 
-def _primary_preview(skin: dict) -> dict[str, str]:
-    preview = skin.get("preview")
-    if not isinstance(preview, dict):
-        return {}
-    if isinstance(preview.get("seekbar"), dict):
-        return preview["seekbar"]
-    for part in skin.get("parts", ()):
-        if isinstance(preview.get(part), dict):
-            return preview[part]
-    return {}
+def _gallery_sections(skins: list[dict]) -> list[tuple[str, list[dict]]]:
+    """(part, skins that have it), in check.KNOWN_PARTS order; empty parts are left out."""
+    sections = [(part, [s for s in skins if part in s["parts"]]) for part in check.KNOWN_PARTS]
+    return [(part, rows) for part, rows in sections if rows]
 
 
 def render_gallery(skins: list[dict], lang: str) -> str:
-    """Render the Markdown gallery table for README.md (en) or README.vi.md (vi)."""
+    """Render the Markdown gallery for README.md (en) or README.vi.md (vi).
+
+    One table per part, each row with that part's preview; a single part has no heading.
+    """
     count = len(skins)
     if lang == "en":
         summary = f"{count} skin available." if count == 1 else f"{count} skins available."
         header = "| Light | Dark | Skin | Description | Version | Download |"
         light_label, dark_label = "light", "dark"
+        titles = {"seekbar": "Seek bar", "lyrics": "Lyrics"}
     elif lang == "vi":
         summary = f"Hiện có {count} skin."
         header = "| Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |"
         light_label, dark_label = "sáng", "tối"
+        titles = {"seekbar": "Thanh tua", "lyrics": "Lời bài hát"}
     else:
         raise ValueError(f"Unsupported README language: {lang!r}")
 
-    lines = [
-        summary,
-        "",
-        header,
-        "| :---: | :---: | :--- | :--- | :---: | :---: |",
-    ]
-    for skin in skins:
-        skin_id = skin["id"]
-        name = skin["name"]
-        version = skin["version"]
-        path = skin["path"]
-        desc = _md_cell(_skin_description(skin, lang))
-        pv = _primary_preview(skin)
-        light_src = pv.get("light")
-        dark_src = pv.get("dark")
-        light_cell = _img_tag(light_src, f"{name} ({light_label})") if light_src else "—"
-        dark_cell = _img_tag(dark_src, f"{name} ({dark_label})") if dark_src else "—"
-        skin_cell = f"**{_md_cell(name)}**<br>`{skin_id}`"
-        zip_cell = f"[skin.zip]({path})"
-        lines.append(f"| {light_cell} | {dark_cell} | {skin_cell} | {desc} | {version} | {zip_cell} |")
+    lines = [summary]
+    sections = _gallery_sections(skins)
+    for part, rows in sections:
+        lines.append("")
+        if len(sections) > 1:
+            lines += [f"### {titles[part]}", ""]
+        lines += [header, "| :---: | :---: | :--- | :--- | :---: | :---: |"]
+        for skin in rows:
+            skin_id = skin["id"]
+            name = skin["name"]
+            desc = _md_cell(_skin_description(skin, lang))
+            pv = skin["preview"][part]
+            light_cell = _img_tag(pv["light"], f"{name} ({light_label})")
+            dark_cell = _img_tag(pv["dark"], f"{name} ({dark_label})")
+            skin_cell = f"**{_md_cell(name)}**<br>`{skin_id}`"
+            zip_cell = f"[skin.zip]({skin['path']})"
+            lines.append(
+                f"| {light_cell} | {dark_cell} | {skin_cell} | {desc} | {skin['version']} | {zip_cell} |"
+            )
     return "\n".join(lines)
 
 
@@ -336,10 +334,8 @@ def check_readmes_in_sync(root: pathlib.Path = ROOT) -> None:
             raise ValueError(f"{filename} gallery is out of sync with build output; run python3 -I tools/build.py")
 
         img_paths = _IMG_SRC_RE.findall(actual)
-        expected_img_count = sum(
-            int(bool(_primary_preview(s).get("light"))) + int(bool(_primary_preview(s).get("dark")))
-            for s in expected_entries
-        )
+        row_count = sum(len(rows) for _, rows in _gallery_sections(expected_entries))
+        expected_img_count = 2 * row_count
         if len(img_paths) != expected_img_count:
             raise ValueError(
                 f"{filename}: expected {expected_img_count} gallery image(s), found {len(img_paths)}"
@@ -348,9 +344,9 @@ def check_readmes_in_sync(root: pathlib.Path = ROOT) -> None:
             _check_relative_asset(root, rel, f"{filename} gallery image")
 
         link_paths = _LINK_HREF_RE.findall(actual)
-        if len(link_paths) != len(expected_entries):
+        if len(link_paths) != row_count:
             raise ValueError(
-                f"{filename}: expected {len(expected_entries)} gallery package link(s), found {len(link_paths)}"
+                f"{filename}: expected {row_count} gallery package link(s), found {len(link_paths)}"
             )
         for rel in link_paths:
             _check_relative_asset(root, rel, f"{filename} gallery package link")
