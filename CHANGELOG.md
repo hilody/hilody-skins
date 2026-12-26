@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `fish`, `rocket`, `ghost` and `sakura-strands`: the thumb bobs (`ghost` also sways).
+- `nebula-strands` pulses, `cassette` and `car` bounce, and `flame`, `heartbeat`, `notes` and `starfall` spawn particles with the music.
+- `sakura`, `sakura-strands`, `autumn`, `matrix` and `bubble` particles now cross the whole bar; new petal, maple leaf and character rain pictures, and `matrix` / `bubble` follow the music.
+
 ### Added
 - `emitter.area: "bar"`: particles born along the whole seek bar. `tools/check.py` accepts it, warns when a particle that does not fade can vanish inside the band, and both skin-making guides describe it.
 - Falling snow on `snowball` (in place of the crumbs behind the ball and the still dots) and falling petals on `lotus`.

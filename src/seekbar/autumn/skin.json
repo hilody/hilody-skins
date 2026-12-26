@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "autumn",
-  "version": 3,
+  "version": 4,
   "name": "Mùa thu lá bay",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -25,32 +25,32 @@
     },
     "glow": 4,
     "emitter": {
-      "image": "assets/leaf.png",
-      "tint": "primary",
+      "image": "assets/maple.webp",
       "size": [
-        16,
-        16
+        14,
+        14
       ],
       "rate": 2.2,
       "life": [
-        1.5,
-        2.5
+        2.9,
+        3
       ],
       "velocity": {
         "x": [
-          -28,
-          -6
+          -16,
+          -4
         ],
         "y": [
-          -15,
-          12
+          28,
+          33
         ]
       },
       "spin": [
         -80,
         80
       ],
-      "fade": true
+      "fade": false,
+      "area": "bar"
     }
   }
 }

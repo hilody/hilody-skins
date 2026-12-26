@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "notes",
-  "version": 3,
+  "version": 4,
   "name": "Nốt nhạc",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -46,7 +46,8 @@
         -60,
         60
       ],
-      "fade": true
+      "fade": true,
+      "follow": "music"
     }
   }
 }

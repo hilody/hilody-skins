@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "ghost",
-  "version": 3,
+  "version": 4,
   "name": "Bóng ma nhỏ",
   "author": "hilody",
   "license": "CC0-1.0",
@@ -39,7 +39,15 @@
         0.9
       ],
       "tint": "onSurface",
-      "paused": 0
+      "paused": 0,
+      "bob": [
+        3,
+        3.2
+      ],
+      "sway": [
+        6,
+        3.2
+      ]
     }
   }
 }
