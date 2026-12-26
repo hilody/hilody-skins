@@ -281,21 +281,26 @@
     {
       "id": "garden",
       "name": "Vườn hoa",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
-      "description": "Bình tưới đi qua, mầm cây nở thành hoa.",
+      "description": "Kệ hoa cạnh lời, hát tới đâu hoa nở tới đó. Thanh tua là luống hoa và bình tưới.",
       "license": "CC0-1.0",
       "parts": [
-        "seekbar"
+        "seekbar",
+        "lyrics"
       ],
       "path": "dist/garden/skin.zip",
-      "size": 47276,
-      "sha256": "9f6fbfe671b3641faa8fd06c70c0758c16c31ac3474d99a220b14f1215755e44",
+      "size": 162504,
+      "sha256": "4632f31edf38f0728c43a09eaa95d9cd4e5de4dff7edb56dd8a01d72c4dff1f5",
       "preview": {
         "seekbar": {
           "light": "dist/garden/seekbar-light.webp",
           "dark": "dist/garden/seekbar-dark.webp"
+        },
+        "lyrics": {
+          "light": "dist/garden/lyrics-light.webp",
+          "dark": "dist/garden/lyrics-dark.webp"
         }
       }
     },
@@ -386,21 +391,26 @@
     {
       "id": "lantern",
       "name": "Đèn lồng Hội An",
-      "version": 1,
+      "version": 2,
       "schema": 1,
       "author": "hilody",
-      "description": "Dây đèn lồng trên phố cổ, bài chạy tới đâu đèn sáng tới đó.",
+      "description": "Phố cổ cạnh lời, hát tới đâu đèn sáng tới đó. Thanh tua là dây đèn cùng con thuyền.",
       "license": "CC0-1.0",
       "parts": [
-        "seekbar"
+        "seekbar",
+        "lyrics"
       ],
       "path": "dist/lantern/skin.zip",
-      "size": 83897,
-      "sha256": "a48cba732361c41b294b18606ac8b3ae9487039595b1f600750c07d90c680a48",
+      "size": 272009,
+      "sha256": "0da4e7d8bced26f805070998cf7c026de78f1f429dfa4232f01d9c2473753baa",
       "preview": {
         "seekbar": {
           "light": "dist/lantern/seekbar-light.webp",
           "dark": "dist/lantern/seekbar-dark.webp"
+        },
+        "lyrics": {
+          "light": "dist/lantern/lyrics-light.webp",
+          "dark": "dist/lantern/lyrics-dark.webp"
         }
       }
     },

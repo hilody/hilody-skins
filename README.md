@@ -13,6 +13,8 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 <!-- skins-gallery:start -->
 36 skins available.
 
+### Seek bar
+
 | Light | Dark | Skin | Description | Version | Download |
 | :---: | :---: | :--- | :--- | :---: | :---: |
 | <img src="dist/aurora/seekbar-light.webp" alt="Cực quang (light)" width="240"> | <img src="dist/aurora/seekbar-dark.webp" alt="Cực quang (dark)" width="240"> | **Cực quang**<br>`aurora` | Mirrored wave with teal-to-purple glow | 2 | [skin.zip](dist/aurora/skin.zip) |
@@ -28,12 +30,12 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 | <img src="dist/firefly-strands/seekbar-light.webp" alt="Dải đom đóm (light)" width="240"> | <img src="dist/firefly-strands/seekbar-dark.webp" alt="Dải đom đóm (dark)" width="240"> | **Dải đom đóm**<br>`firefly-strands` | Two warm golden strands converging with rising fireflies | 1 | [skin.zip](dist/firefly-strands/skin.zip) |
 | <img src="dist/fish/seekbar-light.webp" alt="Cá bơi (light)" width="240"> | <img src="dist/fish/seekbar-dark.webp" alt="Cá bơi (dark)" width="240"> | **Cá bơi**<br>`fish` | Swimming fish riding a gentle wave | 4 | [skin.zip](dist/fish/skin.zip) |
 | <img src="dist/flame/seekbar-light.webp" alt="Ngọn lửa (light)" width="240"> | <img src="dist/flame/seekbar-dark.webp" alt="Ngọn lửa (dark)" width="240"> | **Ngọn lửa**<br>`flame` | Height-colored fire bars with rising sparks | 4 | [skin.zip](dist/flame/skin.zip) |
-| <img src="dist/garden/seekbar-light.webp" alt="Vườn hoa (light)" width="240"> | <img src="dist/garden/seekbar-dark.webp" alt="Vườn hoa (dark)" width="240"> | **Vườn hoa**<br>`garden` | Buds bloom as a watering can passes | 1 | [skin.zip](dist/garden/skin.zip) |
+| <img src="dist/garden/seekbar-light.webp" alt="Vườn hoa (light)" width="240"> | <img src="dist/garden/seekbar-dark.webp" alt="Vườn hoa (dark)" width="240"> | **Vườn hoa**<br>`garden` | Flowers open beside the lyrics as they are sung; the seek bar is a flower bed and a watering can | 2 | [skin.zip](dist/garden/skin.zip) |
 | <img src="dist/ghost/seekbar-light.webp" alt="Bóng ma nhỏ (light)" width="240"> | <img src="dist/ghost/seekbar-dark.webp" alt="Bóng ma nhỏ (dark)" width="240"> | **Bóng ma nhỏ**<br>`ghost` | Cute floating ghost on a wavy track | 4 | [skin.zip](dist/ghost/skin.zip) |
 | <img src="dist/glass/seekbar-light.webp" alt="Kính màu (light)" width="240"> | <img src="dist/glass/seekbar-dark.webp" alt="Kính màu (dark)" width="240"> | **Kính màu**<br>`glass` | Stained glass windows lit by a passing candle | 1 | [skin.zip](dist/glass/skin.zip) |
 | <img src="dist/hanoi/seekbar-light.webp" alt="Phố Hà Nội (light)" width="240"> | <img src="dist/hanoi/seekbar-dark.webp" alt="Phố Hà Nội (dark)" width="240"> | **Phố Hà Nội**<br>`hanoi` | Ink sketch of a Hanoi street, coloured in by a flower bicycle | 1 | [skin.zip](dist/hanoi/skin.zip) |
 | <img src="dist/heartbeat/seekbar-light.webp" alt="Nhịp tim (light)" width="240"> | <img src="dist/heartbeat/seekbar-dark.webp" alt="Nhịp tim (dark)" width="240"> | **Nhịp tim**<br>`heartbeat` | Rhythmic wave with floating hearts | 4 | [skin.zip](dist/heartbeat/skin.zip) |
-| <img src="dist/lantern/seekbar-light.webp" alt="Đèn lồng Hội An (light)" width="240"> | <img src="dist/lantern/seekbar-dark.webp" alt="Đèn lồng Hội An (dark)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Old-town lanterns that light up behind a drifting boat | 1 | [skin.zip](dist/lantern/skin.zip) |
+| <img src="dist/lantern/seekbar-light.webp" alt="Đèn lồng Hội An (light)" width="240"> | <img src="dist/lantern/seekbar-dark.webp" alt="Đèn lồng Hội An (dark)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Old-town lanterns light up beside the lyrics as they are sung; the seek bar is a lamp string and a boat | 2 | [skin.zip](dist/lantern/skin.zip) |
 | <img src="dist/lotus/seekbar-light.webp" alt="Hồ sen (light)" width="240"> | <img src="dist/lotus/seekbar-dark.webp" alt="Hồ sen (dark)" width="240"> | **Hồ sen**<br>`lotus` | Lotus buds open behind a swimming koi | 1 | [skin.zip](dist/lotus/skin.zip) |
 | <img src="dist/matrix/seekbar-light.webp" alt="Ma trận xanh (light)" width="240"> | <img src="dist/matrix/seekbar-dark.webp" alt="Ma trận xanh (dark)" width="240"> | **Ma trận xanh**<br>`matrix` | Cyberpunk neon-green bars with character rain that follows the music | 4 | [skin.zip](dist/matrix/skin.zip) |
 | <img src="dist/nebula-strands/seekbar-light.webp" alt="Tinh vân (light)" width="240"> | <img src="dist/nebula-strands/seekbar-dark.webp" alt="Tinh vân (dark)" width="240"> | **Tinh vân**<br>`nebula-strands` | Four per-strand colored waves converging through a glowing star | 3 | [skin.zip](dist/nebula-strands/skin.zip) |
@@ -51,6 +53,13 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 | <img src="dist/starfall/seekbar-light.webp" alt="Mưa sao băng (light)" width="240"> | <img src="dist/starfall/seekbar-dark.webp" alt="Mưa sao băng (dark)" width="240"> | **Mưa sao băng**<br>`starfall` | Golden wave with sparkling falling stars | 5 | [skin.zip](dist/starfall/skin.zip) |
 | <img src="dist/sunset/seekbar-light.webp" alt="Hoàng hôn (light)" width="240"> | <img src="dist/sunset/seekbar-dark.webp" alt="Hoàng hôn (dark)" width="240"> | **Hoàng hôn**<br>`sunset` | Red-to-gold sunset hills with warm glow | 2 | [skin.zip](dist/sunset/skin.zip) |
 | <img src="dist/vinyl/seekbar-light.webp" alt="Đĩa than (light)" width="240"> | <img src="dist/vinyl/seekbar-dark.webp" alt="Đĩa than (dark)" width="240"> | **Đĩa than**<br>`vinyl` | Spinning Lottie vinyl record tinted to your theme | 2 | [skin.zip](dist/vinyl/skin.zip) |
+
+### Lyrics
+
+| Light | Dark | Skin | Description | Version | Download |
+| :---: | :---: | :--- | :--- | :---: | :---: |
+| <img src="dist/garden/lyrics-light.webp" alt="Vườn hoa (light)" width="240"> | <img src="dist/garden/lyrics-dark.webp" alt="Vườn hoa (dark)" width="240"> | **Vườn hoa**<br>`garden` | Flowers open beside the lyrics as they are sung; the seek bar is a flower bed and a watering can | 2 | [skin.zip](dist/garden/skin.zip) |
+| <img src="dist/lantern/lyrics-light.webp" alt="Đèn lồng Hội An (light)" width="240"> | <img src="dist/lantern/lyrics-dark.webp" alt="Đèn lồng Hội An (dark)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Old-town lanterns light up beside the lyrics as they are sung; the seek bar is a lamp string and a boat | 2 | [skin.zip](dist/lantern/skin.zip) |
 <!-- skins-gallery:end -->
 
 ## Install

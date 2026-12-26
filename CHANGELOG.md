@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sakura`, `sakura-strands`, `autumn`, `matrix` and `bubble` particles now cross the whole bar; new petal, maple leaf and character rain pictures, and `matrix` / `bubble` follow the music.
 
 ### Added
+- Lyrics skins: `letter` (two-sided chat) and `board` (rail line); `lantern` and `garden` also draw a scene beside the lyrics. The tools check, build and list the `lyrics` part.
 - `emitter.area: "bar"`: particles born along the whole seek bar. `tools/check.py` accepts it, warns when a particle that does not fade can vanish inside the band, and both skin-making guides describe it.
 - Falling snow on `snowball` (in place of the crumbs behind the ball and the still dots) and falling petals on `lotus`.
 - A scene seek bar skin, `brushstroke`: a brush paints over a mountain sketch.
