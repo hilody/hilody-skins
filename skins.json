@@ -17,8 +17,8 @@
         "lyrics"
       ],
       "path": "dist/anime/skin.zip",
-      "size": 94270,
-      "sha256": "1106769a8f8d594ca9647c6f6494aec258d6d54c47448d85d73084ddccaa30a9",
+      "size": 92957,
+      "sha256": "6968bd6fdebc825063b3215c3cecf97cb6a6ccc17af4123450d554071b62c88c",
       "preview": {
         "lyrics": {
           "light": "dist/anime/lyrics-light.webp",
@@ -657,8 +657,8 @@
         "lyrics"
       ],
       "path": "dist/pixel/skin.zip",
-      "size": 20356,
-      "sha256": "4676d298379111ebdb41910b9db2e365cee26623ed2d9cbdb1f5d8a4bcc4bd2f",
+      "size": 15263,
+      "sha256": "e23a72b52c5e3afee78d2c16eb8e8023a2904bf5230a7d27e74e5866abb5ccd7",
       "preview": {
         "lyrics": {
           "light": "dist/pixel/lyrics.webp",
@@ -678,8 +678,8 @@
         "lyrics"
       ],
       "path": "dist/puppet/skin.zip",
-      "size": 83848,
-      "sha256": "0f3cedef25620f206e6deb97c01c0040997ccb44dd5c811a3819cbf830869052",
+      "size": 85261,
+      "sha256": "654e274bdf4c8a67a4618877d51362785244ca88e9e964fb647f44f4fecb6e0e",
       "preview": {
         "lyrics": {
           "light": "dist/puppet/lyrics.webp",
@@ -825,8 +825,8 @@
         "lyrics"
       ],
       "path": "dist/scroll/skin.zip",
-      "size": 172674,
-      "sha256": "b2b573575bc43ea4f08bff2e4311204bbfb827743d104ecba5608068ec61f0ed",
+      "size": 175686,
+      "sha256": "a57d52422e6758eec718a83f3b9d085a38ce02c1563d315adfcab79f045e3559",
       "preview": {
         "lyrics": {
           "light": "dist/scroll/lyrics-light.webp",
