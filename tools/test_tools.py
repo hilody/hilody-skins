@@ -680,6 +680,35 @@ def test_dialog_checks() -> None:
     fails("lyrics.dark.scene.image: assets/sd.png is 1441x8", picture("sd", 1441, 8))
 
 
+def test_dialog_scene_seams() -> None:
+    """A layer is repeated across: its right edge has to run on into its left edge."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("SKIPPED test_dialog_scene_seams: needs Pillow")
+        return
+    for manifest in sorted((check.SRC_DIR / "lyrics").glob("*/skin.json")):
+        lyrics = json.loads(manifest.read_text(encoding="utf-8"))["lyrics"]
+        if lyrics["kind"] != "dialog":
+            continue
+        for layer in lyrics.get("scene", []) + lyrics.get("dark", {}).get("scene", []):
+            im = Image.open(manifest.parent / layer["image"]).convert("RGBA").convert("RGBa")
+            w, h = im.size
+            data = im.tobytes()
+            columns = [b"".join(data[i:i + 4] for i in range(x * 4, len(data), w * 4)) for x in range(w)]
+
+            def step(a: int, b: int) -> float:
+                return sum(abs(p - q) for p, q in zip(columns[a], columns[b])) / (h * 4)
+
+            inner = max(step(x, x + 1) for x in range(w - 1))
+            assert step(w - 1, 0) <= inner, f"{manifest.parent.name}/{layer['image']}: the edges do not join"
+    # Edges of one colour still show a crease when the light turns sharply there: it has to lie level.
+    px = Image.open(check.SRC_DIR / "lyrics/puppet/assets/stage.webp").convert("RGB").load()
+    for edge, inside in ((0, 48), (1439, 1391)):
+        slopes = sorted(abs(px[edge, y][1] - px[inside, y][1]) for y in range(150, 900))
+        assert slopes[len(slopes) // 2] <= 2, f"stage.webp: the light is not level at column {edge}"
+
+
 def test_deterministic_build() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
@@ -1431,6 +1460,7 @@ def main() -> None:
     test_lyrics_checks()
     test_code_checks()
     test_dialog_checks()
+    test_dialog_scene_seams()
     test_deterministic_build()
     test_single_preview_build()
     test_cli_wrong_type_no_traceback()

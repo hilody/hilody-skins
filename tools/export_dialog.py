@@ -31,12 +31,22 @@ PAGE = r"""
 const S={dark:false},out={};
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const draw=async(src,w,h,q,type="image/webp")=>{const c=cv(w,h,()=>{}),g=c.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(await load(src),0,0,w,h);return c.toDataURL(type,q)};
+// The lamp light of the stage lies level where two tiles meet, or the join shows as a crease: only the
+// sky is squeezed, over the outer 270 px of each half (slope 0 at the edge); the shapes stay put.
+const level=async url=>{
+  const svg=decodeURIComponent(url.slice(url.indexOf(",")+1)),src=s=>`data:image/svg+xml,${encodeURIComponent(s)}`;
+  const sky=cv(1440,1560,()=>{}),c=cv(1440,1560,()=>{}),g=c.getContext("2d");
+  sky.getContext("2d").drawImage(await load(src(svg.slice(0,svg.indexOf("<circle"))+"</svg>")),0,0,1440,1560);
+  for(let x=0;x<1440;x++){const d=x+.5-720,u=Math.max(0,Math.abs(d)-450)/270,a=Math.min(Math.abs(d),450)+270*(u-u*u/2);g.drawImage(sky,Math.floor(720+Math.sign(d)*a),0,1,1560,x,0,1,1560)}
+  g.drawImage(await load(src(svg.replace(/<rect[^>]*url\(#a\)"\/>/,""))),0,0,1440,1560);
+  return c.toDataURL("image/webp",.9)};
 (async()=>{for(const[id,{lyrics:l}]of Object.entries(SKINS))for(const dark of l.dark?[false,true]:[false]){
   S.dark=dark;const c=dark?l.dark.colors:l.colors,pix=id=="pixel",end=dark?"-dark":"",type=pix?"image/png":"image/webp";
   out[`${id}/${(dark?l.dark.frame:l.frame.image)}`]=FRAME[id](c).toDataURL(type,1);
   if(!dark)out[`${id}/${l.mark.image}`]=await draw(`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 20 20">${MARK[id](c)}</svg>`)}`,48,48,1,type);
   const layers=SCENE[id](),names=dark?l.dark.scene:l.scene.layers.map(x=>x.image);
-  for(let i=0;i<names.length;i++)out[`${id}/${names[i]}`]=await draw(layers[i].slice(layers[i].indexOf("data:"),-2),pix?120:1440,pix?130:1560,pix?1:.9,type)}
+  for(let i=0;i<names.length;i++){const url=layers[i].slice(layers[i].indexOf("data:"),-2);
+    out[`${id}/${names[i]}`]=id=="puppet"&&!i?await level(url):await draw(url,pix?120:1440,pix?130:1560,pix?1:.9,type)}}
   document.body.innerHTML=`<pre>${JSON.stringify(out)}</pre>`})();
 """
 
