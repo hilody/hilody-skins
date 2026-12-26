@@ -80,8 +80,8 @@
         "lyrics"
       ],
       "path": "dist/board/skin.zip",
-      "size": 28666,
-      "sha256": "558fea87fa90e1f69fe57fb1cf18f11c541c73b0a6d4eae7e1f2575df6817877",
+      "size": 28668,
+      "sha256": "b1ab8092a90d4a7f8b35e72295669fa614cd188a81566a6cb07c85cb18c802de",
       "preview": {
         "lyrics": {
           "light": "dist/board/lyrics-light.webp",

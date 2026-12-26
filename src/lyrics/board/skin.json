@@ -14,7 +14,7 @@
   },
   "lyrics": {
     "kind": "route",
-    "font": "mono",
+    "font": "vt323",
     "colors": {
       "primary": "#c2570c"
     }

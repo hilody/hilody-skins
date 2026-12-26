@@ -369,7 +369,7 @@ def test_lyrics_checks() -> None:
             return
         raise AssertionError(f"{label}: passed")
 
-    for font in ("sans", "serif", "mono"):
+    for font in ("sans", "serif", "mono", "jetbrainsMono", "vt323", "xanhMono", "plexMono", "mplusCode"):
         m, f = lyrics_skin("chat")
         m["lyrics"].update(font=font, colors={"primary": "#2b4c8c", "secondary": "tertiary"})
         ok(m, f)
@@ -382,6 +382,11 @@ def test_lyrics_checks() -> None:
     for tile, h in ((240, 720), (480, 1440)):
         ok(*lyrics_skin(tile=tile, px=(504, h)))
     ok(*lyrics_skin(px=(513, 1080)))
+
+    for name in ("assets/f.ttf", "assets/f.WOFF2"):
+        m, f = lyrics_skin("chat")
+        f[name] = b"font"
+        fails(name, "no font files", skin=(m, f))
 
     fails("unknown key", "lyrics.glow: not a key", glow=1)
     fails("unknown kind", "lyrics.kind", of="chat", kind="karaoke")

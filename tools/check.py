@@ -110,7 +110,9 @@ EMITTER_KEYS = {"image", "tint", "size", "rate", "life", "velocity", "spin", "fa
 SCENE_KEYS = {"kind", "rest", "played", "tileWidth", "restTint"}
 
 # `lyrics`, as the app's lyrics_spec_read.dart reads it.
-LYRICS_FONTS = {"sans", "serif", "mono"}
+# The names the app's LyricsSkinFont knows; packages bring no font files of their own.
+LYRICS_FONTS = set(pathlib.Path(__file__).with_name("lyrics_fonts.txt").read_text(encoding="utf-8").split())
+FONT_FILES = (".ttf", ".otf", ".ttc", ".woff", ".woff2")
 # kind -> (its own keys besides kind and font, the colours it draws)
 LYRICS_KINDS = {
     "chat": ({"colors"}, {"primary", "secondary"}),
@@ -654,6 +656,8 @@ def validate(
 
     if any(n.endswith(".js") for n in files):
         bad("package", "skins carry no code (.js files are not allowed)")
+    if any(n.lower().endswith(FONT_FILES) for n in files):
+        bad("package", "skins carry no font files; pick a font of the app")
 
     used: set[str] = {"skin.json"}
     check_preview(manifest.get("preview"), parts, files, used)
