@@ -69,6 +69,27 @@
       }
     },
     {
+      "id": "board",
+      "name": "Bảng giờ ga",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Chữ đều cột như bảng giờ tàu, đường ray cam.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/board/skin.zip",
+      "size": 28666,
+      "sha256": "558fea87fa90e1f69fe57fb1cf18f11c541c73b0a6d4eae7e1f2575df6817877",
+      "preview": {
+        "lyrics": {
+          "light": "dist/board/lyrics-light.webp",
+          "dark": "dist/board/lyrics-dark.webp"
+        }
+      }
+    },
+    {
       "id": "brushstroke",
       "name": "Nét son",
       "version": 1,
@@ -411,6 +432,27 @@
         "lyrics": {
           "light": "dist/lantern/lyrics-light.webp",
           "dark": "dist/lantern/lyrics-dark.webp"
+        }
+      }
+    },
+    {
+      "id": "letter",
+      "name": "Thư tay",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Hai người viết thư cho nhau: mực xanh và mực đỏ, chữ có chân.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/letter/skin.zip",
+      "size": 39171,
+      "sha256": "2f60e74b2e0766962bcaa344ddc618958e0260f2f2f6cb3c94d4d18e25ae2628",
+      "preview": {
+        "lyrics": {
+          "light": "dist/letter/lyrics-light.webp",
+          "dark": "dist/letter/lyrics-dark.webp"
         }
       }
     },

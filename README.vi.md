@@ -11,7 +11,7 @@ Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hì
 ## Thư viện skin
 
 <!-- skins-gallery:start -->
-Hiện có 36 skin.
+Hiện có 38 skin.
 
 ### Thanh tua
 
@@ -58,8 +58,10 @@ Hiện có 36 skin.
 
 | Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |
 | :---: | :---: | :--- | :--- | :---: | :---: |
+| <img src="dist/board/lyrics-light.webp" alt="Bảng giờ ga (sáng)" width="240"> | <img src="dist/board/lyrics-dark.webp" alt="Bảng giờ ga (tối)" width="240"> | **Bảng giờ ga**<br>`board` | Chữ đều cột như bảng giờ tàu, đường ray cam. | 1 | [skin.zip](dist/board/skin.zip) |
 | <img src="dist/garden/lyrics-light.webp" alt="Vườn hoa (sáng)" width="240"> | <img src="dist/garden/lyrics-dark.webp" alt="Vườn hoa (tối)" width="240"> | **Vườn hoa**<br>`garden` | Kệ hoa cạnh lời, hát tới đâu hoa nở tới đó. Thanh tua là luống hoa và bình tưới. | 2 | [skin.zip](dist/garden/skin.zip) |
 | <img src="dist/lantern/lyrics-light.webp" alt="Đèn lồng Hội An (sáng)" width="240"> | <img src="dist/lantern/lyrics-dark.webp" alt="Đèn lồng Hội An (tối)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Phố cổ cạnh lời, hát tới đâu đèn sáng tới đó. Thanh tua là dây đèn cùng con thuyền. | 2 | [skin.zip](dist/lantern/skin.zip) |
+| <img src="dist/letter/lyrics-light.webp" alt="Thư tay (sáng)" width="240"> | <img src="dist/letter/lyrics-dark.webp" alt="Thư tay (tối)" width="240"> | **Thư tay**<br>`letter` | Hai người viết thư cho nhau: mực xanh và mực đỏ, chữ có chân. | 1 | [skin.zip](dist/letter/skin.zip) |
 <!-- skins-gallery:end -->
 
 ## Cài đặt
