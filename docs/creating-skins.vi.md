@@ -281,7 +281,7 @@ Lời hiện trong khung thoại của game, có chân dung và cảnh phía sau
 | `colors.text` | `#rrggbb`; mặc định đen hoặc trắng, màu nào đọc được. |
 | `colors.primary`, `secondary` | `SkinColor`: ô tên, viền chân dung, dấu (`secondary` chưa được vẽ). Mặc định là màu chữ. |
 | `dark` | Cho giao diện tối: `colors` (đè lên `colors`), `frame.image` (cần có `frame`), `scene[].image` theo thứ tự. |
-| `corners` | `round` *(mặc định)* \| `square`: góc của ô tên, chân dung và các nút. |
+| `corners` | `round` *(mặc định)* \| `square`: góc của ô tên, chân dung `square` và các ô câu cạnh khung. |
 | `frame` | `image` (bắt buộc), `slice` `8..40` dp (mặc định `18`), `edge` `stretch` *(mặc định)* \| `repeat`, `inset` `0..16` dp (mặc định `9`): nền bắt đầu tô cách mép bao xa. |
 | `mark` | Dấu cuối câu: `image` (bắt buộc), thêm `bob` `[dp 0..6, giây 1..8]` hoặc `spin: true`; không có cả hai thì nhấp nháy. |
 | `portrait` | `place` `inside` \| `above` *(mặc định)* \| `stand`, `shape` `square` *(mặc định)* \| `round` \| `arch` \| `soft`, `cells` `0` hoặc `8..48` (mặc định `16`, `0` là ảnh mịn), `duotone` `["#tối", "#sáng"]`, `hard`. Ảnh của ai do app chọn. |
