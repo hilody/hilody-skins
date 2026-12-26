@@ -43,7 +43,7 @@ check = build.check
 KIB: int = check.KIB
 MAX_PREVIEW_BYTES: int = check.MAX_PREVIEW_BYTES
 # Parts the app's render.sh draws today. Add "lyrics" once a released app draws that part,
-# then run this tool again: the lyrics pictures in src/ are still screenshots of the mockups.
+# until then the lyrics pictures in src/ come from the preview export of a development build.
 RENDERED_PARTS: tuple[str, ...] = ("seekbar",)
 WEBP_QUALITIES: tuple[int, ...] = (90, 80, 70)
 RENDER_SCRIPT_REL = pathlib.Path("tool/skin_preview/render.sh")
