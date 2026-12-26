@@ -6,6 +6,27 @@
   "data": [],
   "skins": [
     {
+      "id": "anime",
+      "name": "Anime",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Chiều sân thượng: khung trong, chân dung lớn đứng sau khung, trời mây.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/anime/skin.zip",
+      "size": 94270,
+      "sha256": "1106769a8f8d594ca9647c6f6494aec258d6d54c47448d85d73084ddccaa30a9",
+      "preview": {
+        "lyrics": {
+          "light": "dist/anime/lyrics-light.webp",
+          "dark": "dist/anime/lyrics-dark.webp"
+        }
+      }
+    },
+    {
       "id": "aurora",
       "name": "Cực quang",
       "version": 2,
@@ -625,6 +646,48 @@
       }
     },
     {
+      "id": "pixel",
+      "name": "Pixel",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Đêm tám bit: khung bậc thang, chân dung trong khung, phố đồi ban đêm.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/pixel/skin.zip",
+      "size": 20344,
+      "sha256": "f16a1a898f6744cfb8b95cfb9d7dc44fdc501fd045cbec3567b9bf6432a6f673",
+      "preview": {
+        "lyrics": {
+          "light": "dist/pixel/lyrics.webp",
+          "dark": "dist/pixel/lyrics.webp"
+        }
+      }
+    },
+    {
+      "id": "puppet",
+      "name": "Rối bóng",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Sân khấu rối bóng: hình cắt đen trên màn đèn, chân dung hai màu, khung sơn mài.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/puppet/skin.zip",
+      "size": 84239,
+      "sha256": "782b7bd234514c2d5b7eb8fa45c8c17cea94ef15f02e3ad7baca83364e72f69d",
+      "preview": {
+        "lyrics": {
+          "light": "dist/puppet/lyrics.webp",
+          "dark": "dist/puppet/lyrics.webp"
+        }
+      }
+    },
+    {
       "id": "rainbow",
       "name": "Cầu vồng",
       "version": 2,
@@ -747,6 +810,27 @@
         "seekbar": {
           "light": "dist/sakura-strands/seekbar-light.webp",
           "dark": "dist/sakura-strands/seekbar-dark.webp"
+        }
+      }
+    },
+    {
+      "id": "scroll",
+      "name": "Giấy da",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Giấy da lữ khách: khung giấy mép rách, chân dung một màu mực, nền là bản đồ vẽ tay.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/scroll/skin.zip",
+      "size": 172664,
+      "sha256": "2dea5a06a5b0a306b7954378fba4825ed0046bfa580305501b8c33ede53fc49b",
+      "preview": {
+        "lyrics": {
+          "light": "dist/scroll/lyrics-light.webp",
+          "dark": "dist/scroll/lyrics-dark.webp"
         }
       }
     },

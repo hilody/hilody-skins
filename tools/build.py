@@ -33,6 +33,7 @@ README_TARGETS = (
 # Any skin not listed here falls back to its manifest description.
 EN_DESCRIPTIONS: dict[str, str] = {
     "aurora": "Mirrored wave with teal-to-purple glow",
+    "anime": "A game dialogue box under a rooftop sky, the singer standing behind it",
     "aurora-strands": "Four glowing teal-to-purple strands pulsing with the music",
     "autumn": "Warm autumn colors with drifting maple leaves",
     "bakery": "A code editor in warm cream: a candy around the sung line, a strawberry caret",
@@ -59,10 +60,13 @@ EN_DESCRIPTIONS: dict[str, str] = {
     "neon-night": "Lyrics typed as code on a violet night, with glow and pixel pictures",
     "nebula-strands": "Four per-strand colored waves converging through a glowing star",
     "neon": "Pure declarative pink-to-blue glowing bars",
+    "pixel": "An eight-bit dialogue box over a town at night",
+    "puppet": "A shadow-puppet stage with a lacquered dialogue box",
     "notes": "Music-reactive wave emitting musical notes",
     "ocean": "Deep-blue ocean wave with sea spray particles",
     "rainbow": "Multicolor mirrored wave with neon glow",
     "rocket": "Spaceship flying across the wave with thruster flames",
+    "scroll": "A traveller's parchment with torn edges over a hand-drawn map",
     "runner": "Stick figure running along a thin track",
     "sakura": "Soft pink wave with falling cherry blossom petals",
     "sakura-strands": "Three soft-pink silk strands converging with falling petals",
