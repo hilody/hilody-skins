@@ -337,6 +337,378 @@ def test_motion_checks() -> None:
     assert warned(0.2, grow=[1, 0.5])
 
 
+def lyrics_skin(kind: str = "scene", tile=360, px=(504, 1080)) -> tuple[dict, dict[str, bytes]]:
+    m, f = base_skin()
+    del m["seekbar"]
+    pv = f["preview/seekbar-light.webp"]
+    m["preview"] = {"lyrics": "preview/lyrics.webp"}
+    f = {"preview/lyrics.webp": pv}
+    m["lyrics"] = {"kind": kind}
+    if kind == "scene":
+        m["lyrics"].update(rest="assets/r.png", played="assets/p.png", tileHeight=tile)
+        f["assets/r.png"] = make_png(*px)
+        f["assets/p.png"] = make_png(*px)
+    f["skin.json"] = json.dumps(m).encode("utf-8")
+    return m, f
+
+
+def test_lyrics_checks() -> None:
+    def ok(m, f) -> None:
+        assert check.validate("demo", m, f, expected_part="lyrics") == ["lyrics"]
+
+    def fails(label: str, why: str, of: str = "scene", drop: str | None = None,
+              skin: tuple | None = None, **keys) -> None:
+        m, f = skin or lyrics_skin(of)
+        m["lyrics"].update(keys)
+        if drop:
+            del m["lyrics"][drop]
+        try:
+            check.validate("demo", m, f, expected_part="lyrics")
+        except check.Problem as e:
+            assert why in str(e), f"{label}: got {e}, expected {why!r}"
+            return
+        raise AssertionError(f"{label}: passed")
+
+    for font in ("sans", "serif", "mono", "jetbrainsMono", "vt323", "xanhMono", "plexMono", "mplusCode", "alegreya", "itim"):
+        m, f = lyrics_skin("chat")
+        m["lyrics"].update(font=font, colors={"primary": "#2b4c8c", "secondary": "tertiary"})
+        ok(m, f)
+    m, f = lyrics_skin("route")
+    m["lyrics"]["colors"] = {"primary": "#c2570c"}
+    ok(m, f)
+    m, f = lyrics_skin()
+    m["lyrics"]["restTint"] = "onSurface"
+    ok(m, f)
+    for tile, h in ((240, 720), (480, 1440)):
+        ok(*lyrics_skin(tile=tile, px=(504, h)))
+    ok(*lyrics_skin(px=(513, 1080)))
+
+    for name in ("assets/f.ttf", "assets/f.WOFF2"):
+        m, f = lyrics_skin("chat")
+        f[name] = b"font"
+        fails(name, "no font files", skin=(m, f))
+
+    fails("unknown key", "lyrics.glow: not a key", glow=1)
+    fails("unknown kind", "lyrics.kind", of="chat", kind="karaoke")
+    fails("kind list", "lyrics.kind", kind=[])
+    fails("no kind", "lyrics.kind", of="chat", drop="kind")
+    fails("font", "lyrics.font", font="Alegreya")
+    fails("font list", "lyrics.font", font=[])
+    fails("colors type", "lyrics.colors: must be an object", of="chat", colors="#000000")
+    fails("colour value", "lyrics.colors.primary", of="chat", colors={"primary": "red"})
+    fails("colour name", "lyrics.colors.current", of="chat", colors={"current": "#000000"})
+    fails("route second colour", "lyrics.colors.secondary", of="route", colors={"secondary": "#000000"})
+    fails("scene colours", "lyrics.colors: not a key", colors={"primary": "#000000"})
+    for key, value in (("rest", "assets/r.png"), ("played", "assets/p.png"),
+                       ("tileHeight", 360), ("restTint", "onSurface")):
+        fails(f"{key} on chat", f"lyrics.{key}: not a key", of="chat", **{key: value})
+    fails("marker", "lyrics.marker: not a key", of="route", marker="assets/boat.png")
+    fails("no rest", "lyrics.rest", drop="rest")
+    fails("no played", "lyrics.played", drop="played")
+    fails("missing picture", "lyrics.played", played="assets/nope.png")
+    fails("tint value", "lyrics.restTint", restTint="red")
+    fails("no height", "lyrics.tileHeight", drop="tileHeight")
+    fails("height type", "lyrics.tileHeight", tileHeight="360")
+    # Pictures of the right aspect, so only the range can reject them.
+    fails("too short", "240..480", skin=lyrics_skin(tile=239, px=(504, 717)))
+    fails("too tall", "240..480", skin=lyrics_skin(tile=481, px=(504, 1443)))
+    fails("aspect", "not 168 x 360", skin=lyrics_skin(px=(515, 1080)))
+    m, f = lyrics_skin()
+    f["assets/p.png"] = make_png(504, 1077)
+    fails("sizes differ", "but rest is 504x1080", skin=(m, f))
+    m, f = lyrics_skin("chat")
+    m["lyrics"] = []
+    try:
+        check.validate("demo", m, f, expected_part="lyrics")
+    except check.Problem as e:
+        assert "lyrics: must be an object" in str(e), e
+    else:
+        raise AssertionError("lyrics list passed")
+    m, f = lyrics_skin("chat")
+    f["preview/lyrics.webp"] = make_webp_vp8l(800, 400)
+    fails("preview size", "800x400", skin=(m, f))
+    m, f = lyrics_skin("chat")
+    del m["preview"]["lyrics"], f["preview/lyrics.webp"]
+    fails("no preview", "preview.lyrics: required", skin=(m, f))
+
+
+def code_skin() -> tuple[dict, dict[str, bytes]]:
+    """A code skin using every key, its colours readable on every ground."""
+    m, f = lyrics_skin("chat")
+    m["lyrics"] = {
+        "kind": "code",
+        "font": "xanhMono",
+        "statement": '{artist}.{fn}("{text}");',
+        "comment": "// {text}",
+        "functions": ["hát", "say2"],
+        "numbers": False,
+        "activeLine": "band",
+        "caret": {"image": "assets/c.png"},
+        "texture": "dots",
+        "glow": 8,
+        "pictures": ["assets/a.png"],
+        "colors": {"background": ["#000000", "#101010"], "text": "#ffffff", "primary": "primary",
+                   "function": "#ffffff", "accent": "#ffffff", "line": "#202020", "pattern": "#181818"},
+        "dark": {"comment": "#cccccc"},
+    }
+    f["assets/c.png"] = make_png(96, 96)
+    f["assets/a.png"] = make_png(8, 8)
+    return m, f
+
+
+def test_code_checks() -> None:
+    def ok(**keys) -> None:
+        m, f = code_skin()
+        m["lyrics"].update(keys)
+        check.validate("demo", m, f, expected_part="lyrics")
+
+    def fails(label: str, why: str, files: dict | None = None, **keys) -> None:
+        m, f = code_skin()
+        m["lyrics"].update(keys)
+        f.update(files or {})
+        try:
+            check.validate("demo", m, f, expected_part="lyrics")
+        except check.Problem as e:
+            assert why in str(e), f"{label}: got {e}, expected {why!r}"
+            return
+        raise AssertionError(f"{label}: passed")
+
+    ok()
+    ok(statement="x" * 32 + "{text}" + "y" * 10)
+    ok(statement="{fn}{fn}{text}", comment="c" * 10 + "{text}", functions=["a" * 12] * 16)
+    ok(pictures=["assets/a.png"] * 6)
+
+    fails("unknown key", "lyrics.sing: not a key", sing=True)
+    fails("statement type", "lyrics.statement: must be a string", statement=1)
+    fails("no text", "{text} exactly once", statement="{fn}()")
+    fails("two texts", "{text} exactly once", statement="{text}{text}")
+    fails("statement cap", "at most 48", statement="{text}" + "y" * 43)
+    fails("head cap", "32 characters before", statement="x" * 33 + "{text}")
+    fails("stray brace", "no braces", statement="{ {text}")
+    fails("braces across the words", "no braces", statement="{{text}artist}")
+    fails("two artists", "{artist} at most once", statement="{artist}{artist}{text}")
+    fails("three fn", "{fn} at most twice", statement="{fn}{fn}{fn}{text}")
+    fails("direction char", "direction", statement="\u202e{text}")
+    fails("right to left", "right-to-left", statement="\u05d0{text}")
+    fails("surrogate", "control", statement="{text}\ud800")
+    fails("padding", "whitespace", comment="{text} ")
+    fails("comment cap", "at most 16", comment="c" * 11 + "{text}")
+    for names in ([], "sing", ["a"] * 17, ["a" * 13], ["a b"], [""], [1], ["\u05e7"]):
+        fails(f"functions {names!r}", "lyrics.functions", functions=names)
+    fails("numbers", "lyrics.numbers", numbers="no")
+    fails("activeLine", "lyrics.activeLine", activeLine="box")
+    fails("texture", "lyrics.texture", texture="glow")
+    for glow in (-1, 9, True):
+        fails(f"glow {glow}", "lyrics.glow", glow=glow)
+    fails("caret name", "lyrics.caret", caret="art")
+    fails("caret keys", "lyrics.caret", caret={"image": "assets/c.png", "size": 2})
+    fails("caret missing", "not in the package", caret={"image": "assets/no.png"})
+    fails("caret side", "at most 96", files={"assets/c.png": make_png(97, 8)})
+    fails("picture side", "at most 96", files={"assets/a.png": make_png(8, 97)})
+    fails("picture path", "lyrics.pictures.image", pictures=["a.png"])
+    fails("too many pictures", "at most 6", pictures=["assets/a.png"] * 7)
+
+    black = {"background": "#000000"}
+    fails("colors type", "lyrics.colors: must be an object", colors="#000000", dark={})
+    fails("dark type", "lyrics.dark: must be an object", dark=3)
+    fails("colour key", "lyrics.colors.current", colors=black | {"current": "#ffffff"})
+    fails("dark colour key", "lyrics.dark.current", dark={"current": "#ffffff"})
+    fails("no background", "lyrics.colors.background: required", colors={"text": "#ffffff"}, dark={})
+    fails("dark alone", "lyrics.dark.background: required", colors={}, dark={"text": "#ffffff"})
+    for bg in ([], ["#000000"] * 4):
+        fails(f"stops {len(bg)}", "1 to 3", colors={"background": bg}, dark={})
+    fails("background role", "#rrggbb", colors={"background": "primary"}, dark={})
+    for key in ("text", "line", "pattern"):
+        fails(f"{key} role", f"lyrics.colors.{key}", colors=black | {key: "primary"}, dark={})
+    fails("side value", "lyrics.colors.code", colors=black | {"code": "red"}, dark={})
+
+    # On black: #757575 reads 4.56:1, #747474 4.49:1; #5a5a5a 3.03:1, #595959 2.98:1.
+    for key, good, poor in (("text", "#757575", "#747474"), ("comment", "#757575", "#747474"),
+                            ("primary", "#5a5a5a", "#595959"), ("secondary", "#5a5a5a", "#595959"),
+                            ("function", "#5a5a5a", "#595959"), ("code", "#5a5a5a", "#595959"),
+                            ("accent", "#5a5a5a", "#595959")):
+        ok(colors=black | {key: good}, dark={})
+        fails(f"{key} contrast", f"lyrics.colors.{key}: contrast", colors=black | {key: poor}, dark={})
+    ok(colors=black, dark={})
+    # No ink reads on both ends, and black on neither midpoint.
+    fails("no ink", "neither black nor white", colors={"background": ["#000000", "#ffffff"]}, dark={})
+    fails("between stops", "lyrics.colors.text", colors={"background": ["#ff0000", "#0080ff"], "text": "#000000"}, dark={})
+    fails("dark contrast", "lyrics.dark.text", dark={"text": "#111111"})
+
+    # A light line under the sung words: everything but the accent is read on it, the side colours
+    # not under a marker.
+    lit = black | {"text": "#ffffff", "line": "#777777"}
+    fails("text on line", "lyrics.colors.text", colors=lit, dark={})
+    lit = black | {"text": "#ffffff", "line": "#555555", "code": "#808080"}
+    fails("side on line", "lyrics.colors.code", colors=lit, dark={})
+    ok(colors=lit, dark={}, activeLine="marker")
+    ok(colors=black | {"line": "#555555", "accent": "#5a5a5a"}, dark={})
+    # The texture's colour is a ground too, at its density; guides stand beside the words.
+    dotted = black | {"text": "#ffffff", "pattern": "#999999"}
+    fails("text on pattern", "lyrics.colors.text", colors=dotted, dark={})
+    ok(colors=dotted, dark={}, texture="guides")
+    fails("halo density", "lyrics.colors.text", colors=dotted | {"pattern": "#ffffff", "text": "#999999"}, dark={}, texture="halo")
+    ok(colors=dotted, dark={}, texture="halo")
+
+
+def dialog_skin() -> tuple[dict, dict[str, bytes]]:
+    """A dialog skin using every key."""
+    m, f = lyrics_skin("chat")
+    colours = {"background": "#101010", "text": "#ffffff", "primary": "#ffffff", "secondary": "tertiary"}
+    m["lyrics"] = {
+        "kind": "dialog",
+        "font": "alegreya",
+        "corners": "square",
+        "colors": colours,
+        "dark": {"colors": {"background": "#000000"}, "frame": {"image": "assets/fd.png"},
+                 "scene": [{"image": "assets/sd.png"}]},
+        "frame": {"image": "assets/f.png", "slice": 18, "edge": "repeat", "inset": 2},
+        "mark": {"image": "assets/m.png", "bob": [3, 1.8], "spin": False},
+        "portrait": {"place": "stand", "shape": "arch", "cells": 16, "duotone": ["#000000", "#ffffff"], "hard": True},
+        "scene": [{"image": "assets/s.png", "drift": 8, "pixelated": True}, {"image": "assets/s.png", "drift": -8}],
+    }
+    for name, size in (("f", (384, 384)), ("fd", (73, 73)), ("m", (96, 96)), ("s", (1440, 1560)), ("sd", (8, 8))):
+        f[f"assets/{name}.png"] = make_png(*size)
+    return m, f
+
+
+def test_dialog_checks() -> None:
+    def run(edit) -> None:
+        m, f = dialog_skin()
+        edit(m["lyrics"], f)
+        check.validate("demo", m, f, expected_part="lyrics")
+
+    def fails(why: str, edit) -> None:
+        try:
+            run(edit)
+        except check.Problem as e:
+            assert why in str(e), f"got {e}, expected {why!r}"
+            return
+        raise AssertionError(f"passed, expected {why!r}")
+
+    def put(path: str, value):
+        def edit(lyrics, _f) -> None:
+            *parents, last = path.split(".")
+            for key in parents:
+                lyrics = lyrics[int(key) if isinstance(lyrics, list) else key]
+            lyrics[last] = value
+        return edit
+
+    def picture(name: str, w: int, h: int):
+        return lambda _l, f: f.update({f"assets/{name}.png": make_png(w, h)})
+
+    run(lambda *_: None)
+    # A middle grey: no ink reads over every scene, so only the box counts.
+    run(lambda l, _f: (l["dark"].pop("colors"), l.update(colors={"background": "#777777", "text": "#000000"})))
+    # Colours for the dark theme alone.
+    run(lambda l, _f: l.pop("colors"))
+    for key in ("frame", "mark", "portrait", "scene", "colors"):
+        def drop(lyrics, f, key=key) -> None:
+            del lyrics[key], lyrics["dark"]
+            for name in [n for n in f if n.startswith("assets/")]:
+                used = json.dumps(lyrics)
+                if name not in used:
+                    del f[name]
+        run(drop)
+
+    for why, path, value in (
+        ("lyrics.statement: not a key", "statement", "{text}"),
+        ("lyrics.dark: must be an object", "dark", 1),
+        ("lyrics.dark.background: unknown key", "dark.background", "#000000"),
+        ("lyrics.colors: must be an object", "colors", 1),
+        ("lyrics.colors.line: unknown key", "colors.line", "#000000"),
+        ("lyrics.colors.background: required", "colors", {"text": "#ffffff"}),
+        ("lyrics.colors.background: 'red'", "colors.background", "red"),
+        ("lyrics.colors.text: 'primary'", "colors.text", "primary"),
+        ("lyrics.colors.text: contrast", "colors.text", "#333333"),
+        # Reads on the box, not on a row over a white scene.
+        ("lyrics.colors.text: contrast", "colors", {"background": "#000000", "text": "#808080"}),
+        ("lyrics.colors.primary: 'red'", "colors.primary", "red"),
+        ("lyrics.colors.primary: contrast", "colors.primary", "#333333"),
+        ("lyrics.colors.secondary: contrast", "colors.secondary", "#333333"),
+        # Fine on its own ground, too dim once laid over the light colours.
+        ("lyrics.dark.colors.text: contrast", "dark.colors", {"background": "#ffffff"}),
+        ("lyrics.dark.colors.line: unknown key", "dark.colors.line", "#000000"),
+        ("lyrics.frame: must be an object", "frame", "assets/f.png"),
+        ("lyrics.frame.fill: unknown key", "frame.fill", True),
+        ("lyrics.frame.slice: number", "frame.slice", 7),
+        ("lyrics.frame.slice: number", "frame.slice", 41),
+        ("lyrics.frame.inset: number", "frame.inset", 17),
+        ("lyrics.frame.edge", "frame.edge", "mirror"),
+        ("lyrics.frame.image", "frame.image", "../f.png"),
+        ("lyrics.dark.frame.slice: unknown key", "dark.frame.slice", 18),
+        ("lyrics.mark: must be an object", "mark", "assets/m.png"),
+        ("lyrics.mark.turn: unknown key", "mark.turn", True),
+        ("lyrics.mark.bob", "mark.bob", 3),
+        ("lyrics.mark.bob: number 0..6", "mark.bob", [7, 2]),
+        ("lyrics.mark.bob: number 1..8", "mark.bob", [3, 0.5]),
+        ("lyrics.mark.spin", "mark.spin", 1),
+        ("lyrics.portrait: must be an object", "portrait", []),
+        ("lyrics.portrait.image: unknown key", "portrait.image", "assets/m.png"),
+        ("lyrics.portrait.place", "portrait.place", "left"),
+        ("lyrics.portrait.shape", "portrait.shape", "star"),
+        ("lyrics.portrait.cells", "portrait.cells", 7),
+        ("lyrics.portrait.cells", "portrait.cells", 49),
+        ("lyrics.portrait.cells", "portrait.cells", 16.0),
+        ("lyrics.portrait.duotone: [dark, light]", "portrait.duotone", ["#000000"]),
+        ("lyrics.portrait.duotone: 'red'", "portrait.duotone", ["red", "#ffffff"]),
+        ("lyrics.portrait.hard", "portrait.hard", 1),
+        ("lyrics.corners", "corners", "soft"),
+        ("lyrics.corners", "corners", True),
+        ("lyrics.scene: a list", "scene", {}),
+        ("lyrics.scene: a list", "scene", [{"image": "assets/s.png"}] * 3),
+        ("lyrics.scene: a list", "scene", []),
+        ("lyrics.scene.speed: unknown key", "scene.0.speed", 1),
+        ("lyrics.scene.drift", "scene.0.drift", 9),
+        ("lyrics.scene.pixelated", "scene.0.pixelated", 1),
+        ("lyrics.dark.scene: a list", "dark.scene", [{"image": "assets/sd.png"}] * 3),
+        ("lyrics.dark.scene.drift: unknown key", "dark.scene.0.drift", 1),
+    ):
+        fails(why, put(path, value))
+
+    fails("lyrics.dark.colors.background: required",
+          lambda l, _f: l.update(colors={}, dark={"colors": {"text": "#ffffff"}}))
+    fails("lyrics.dark.frame: needs lyrics.frame", lambda l, _f: l.pop("frame"))
+    fails("lyrics.frame.image: assets/f.png is 385x384", picture("f", 385, 384))
+    fails("lyrics.dark.frame.image: assets/fd.png is 8x385", picture("fd", 8, 385))
+    # 18 dp of slice is 36 px at each end.
+    fails("lyrics.frame.image: slice 18", picture("f", 72, 200))
+    fails("lyrics.dark.frame.image: slice 18", picture("fd", 200, 72))
+    fails("lyrics.mark.image: assets/m.png is 97x96", picture("m", 97, 96))
+    fails("lyrics.scene.image: assets/s.png is 1441x1560", picture("s", 1441, 1560))
+    fails("lyrics.scene.image: assets/s.png is 1440x1561", picture("s", 1440, 1561))
+    fails("lyrics.dark.scene.image: assets/sd.png is 1441x8", picture("sd", 1441, 8))
+
+
+def test_dialog_scene_seams() -> None:
+    """A layer is repeated across: its right edge has to run on into its left edge."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("SKIPPED test_dialog_scene_seams: needs Pillow")
+        return
+    for manifest in sorted((check.SRC_DIR / "lyrics").glob("*/skin.json")):
+        lyrics = json.loads(manifest.read_text(encoding="utf-8"))["lyrics"]
+        if lyrics["kind"] != "dialog":
+            continue
+        for layer in lyrics.get("scene", []) + lyrics.get("dark", {}).get("scene", []):
+            im = Image.open(manifest.parent / layer["image"]).convert("RGBA").convert("RGBa")
+            w, h = im.size
+            data = im.tobytes()
+            columns = [b"".join(data[i:i + 4] for i in range(x * 4, len(data), w * 4)) for x in range(w)]
+
+            def step(a: int, b: int) -> float:
+                return sum(abs(p - q) for p, q in zip(columns[a], columns[b])) / (h * 4)
+
+            inner = max(step(x, x + 1) for x in range(w - 1))
+            assert step(w - 1, 0) <= inner, f"{manifest.parent.name}/{layer['image']}: the edges do not join"
+    # Edges of one colour still show a crease when the light turns sharply there: it has to lie level.
+    px = Image.open(check.SRC_DIR / "lyrics/puppet/assets/stage.webp").convert("RGB").load()
+    for edge, inside in ((0, 48), (1439, 1391)):
+        slopes = sorted(abs(px[edge, y][1] - px[inside, y][1]) for y in range(150, 900))
+        assert slopes[len(slopes) // 2] <= 2, f"stage.webp: the light is not level at column {edge}"
+
+
 def test_deterministic_build() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
@@ -435,8 +807,10 @@ def test_cli_wrong_type_no_traceback() -> None:
         assert "seekbar.track.kind" in proc.stderr, f"expected clear error line, got: {proc.stderr!r}"
 
 
-def _write_skin(root: pathlib.Path, skin_id: str, manifest: dict, files: dict[str, bytes]) -> None:
-    skin_dir = root / "src" / "seekbar" / skin_id
+def _write_skin(
+    root: pathlib.Path, skin_id: str, manifest: dict, files: dict[str, bytes], part: str = "seekbar"
+) -> None:
+    skin_dir = root / "src" / part / skin_id
     for rel, data in files.items():
         target = skin_dir / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -514,6 +888,70 @@ def test_readme_gallery_sync_and_drift() -> None:
         # Rebuilding restores the image and passes again.
         build.build_all(root, quiet=True)
         build.check_readmes_in_sync(root)
+
+
+def _two_part_skin() -> tuple[dict, dict[str, bytes]]:
+    m, f = scene_skin()
+    lm, lf = lyrics_skin()
+    m["id"] = "duo"
+    m["lyrics"] = lm["lyrics"] | {"rest": "assets/lr.png", "played": "assets/lp.png"}
+    m["preview"]["lyrics"] = {"light": "preview/lyrics-light.webp", "dark": "preview/lyrics-dark.webp"}
+    f["preview/lyrics-light.webp"] = _make_tagged_webp(800, 320, b"LYRICS_L")
+    f["preview/lyrics-dark.webp"] = _make_tagged_webp(800, 320, b"LYRICS_D")
+    f["assets/lr.png"] = lf["assets/r.png"]
+    f["assets/lp.png"] = lf["assets/p.png"]
+    del f["skin.json"]
+    return m, f
+
+
+def test_two_part_build() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        _write_stub_readmes(root)
+        _write_skin(root, "duo", *_two_part_skin())
+        m, f = lyrics_skin("chat")
+        m["id"] = "words"
+        _write_skin(root, "words", m, {"preview/lyrics.webp": f["preview/lyrics.webp"]}, part="lyrics")
+
+        duo, words = build.build_all(root, quiet=True)["skins"]
+        assert duo["parts"] == ["seekbar", "lyrics"] and words["parts"] == ["lyrics"]
+        for part in duo["parts"]:
+            for mode in ("light", "dark"):
+                assert duo["preview"][part][mode] == f"dist/duo/{part}-{mode}.webp"
+                assert (root / duo["preview"][part][mode]).is_file()
+        assert b"LYRICS_D" in (root / "dist/duo/lyrics-dark.webp").read_bytes()
+        assert duo["size"] < check.MIB
+        build.check_readmes_in_sync(root)
+
+        for name, seek, lyrics in (
+            ("README.md", "Seek bar", "Lyrics"),
+            ("README.vi.md", "Thanh tua", "Lời bài hát"),
+        ):
+            gallery = build.extract_gallery_block((root / name).read_text(encoding="utf-8"))
+            first, second = gallery.split(f"### {lyrics}")
+            assert f"### {seek}" in first and "seekbar-light" in first and "lyrics-" not in first
+            assert "`words`" not in first
+            assert 'src="dist/duo/lyrics-light.webp"' in second and "seekbar-" not in second
+            assert 'src="dist/words/lyrics.webp"' in second
+
+
+def test_published_seekbar_skins_unchanged() -> None:
+    """A skin with only a seek bar builds to the bytes and catalog entry already published."""
+    catalog = json.loads((build.ROOT / "skins.json").read_text(encoding="utf-8"))
+    published = {s["id"]: s for s in catalog["skins"]}
+    seen = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp)
+        for skin_dir, manifest, parts in check.check_all(build.ROOT / "src", quiet=True):
+            if parts != ["seekbar"]:
+                continue
+            seen += 1
+            entry = build.build_one(skin_dir, manifest, parts, out)
+            assert entry == published[entry["id"]], f"{entry['id']}: catalog entry changed"
+            for file in (out / entry["id"]).iterdir():
+                committed = build.ROOT / "dist" / entry["id"] / file.name
+                assert file.read_bytes() == committed.read_bytes(), f"{entry['id']}/{file.name} changed"
+    assert seen >= 30, seen
 
 
 def test_readme_gallery_single_preview_and_escaping() -> None:
@@ -656,6 +1094,59 @@ def test_render_previews_light_dark_and_version_preserved() -> None:
 
         assert "App commit: 111122223333444455556666777788889999aaaa" in summary.table
         assert "demo" in summary.table and "pngskin" in summary.table and "OK" in summary.table
+
+
+def test_render_previews_parts() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        base = pathlib.Path(tmp)
+        root = base / "repo"
+        app_dir = base / "app"
+        app_dir.mkdir(parents=True)
+        _write_stub_readmes(root)
+        _write_skin(root, "duo", *_two_part_skin())
+        m, f = lyrics_skin("chat")
+        m["id"] = "words"
+        _write_skin(root, "words", m, {"preview/lyrics.webp": f["preview/lyrics.webp"]}, part="lyrics")
+        lyrics_before = _snapshot_tree(root / "src" / "lyrics")
+
+        def run(expected_ids: list[str]) -> None:
+            def fake_render(_app, zips: list[pathlib.Path], out: pathlib.Path) -> None:
+                assert [z.parent.name for z in zips] == expected_ids
+                for z in zips:
+                    d = out / z.parent.name
+                    d.mkdir(parents=True, exist_ok=True)
+                    for part in ("seekbar", "lyrics"):
+                        for mode in ("light", "dark"):
+                            (d / f"{part}-{mode}.png").write_bytes(
+                                _make_tagged_png(800, 320, f"{part}-{mode};".encode())
+                            )
+
+            def fake_cwebp(src_png: pathlib.Path, dst: pathlib.Path, q: int) -> None:
+                tag = src_png.name.encode()
+                dst.write_bytes(_make_tagged_webp(800, 320, tag))
+
+            render_previews.render_previews(
+                app_dir, root=root, quiet=True, render_fn=fake_render,
+                webp_converter=fake_cwebp, commit_fn=lambda _: "feedface",
+            )
+
+        duo = root / "src" / "seekbar" / "duo" / "preview"
+        run(["duo"])
+        assert b"seekbar-dark.png" in (duo / "seekbar-dark.webp").read_bytes()
+        assert b"LYRICS_D" in (duo / "lyrics-dark.webp").read_bytes(), "lyrics picture was replaced"
+        assert _snapshot_tree(root / "src" / "lyrics") == lyrics_before
+
+        # Once the app draws lyrics, both parts and the lyrics-only skin are rendered.
+        orig = render_previews.RENDERED_PARTS
+        render_previews.RENDERED_PARTS = ("seekbar", "lyrics")
+        try:
+            run(["duo", "words"])
+        finally:
+            render_previews.RENDERED_PARTS = orig
+        assert b"lyrics-light.png" in (duo / "lyrics-light.webp").read_bytes()
+        assert b"seekbar-light.png" in (duo / "seekbar-light.webp").read_bytes()
+        words = root / "src" / "lyrics" / "words" / "preview" / "lyrics.webp"
+        assert b"lyrics-dark.png" in words.read_bytes()
 
 
 def test_render_previews_single_path_uses_dark() -> None:
@@ -966,14 +1457,21 @@ def main() -> None:
     test_checks()
     test_scene_checks()
     test_motion_checks()
+    test_lyrics_checks()
+    test_code_checks()
+    test_dialog_checks()
+    test_dialog_scene_seams()
     test_deterministic_build()
     test_single_preview_build()
     test_cli_wrong_type_no_traceback()
     test_repo_readmes_in_sync()
     test_readme_gallery_sync_and_drift()
     test_readme_gallery_single_preview_and_escaping()
+    test_two_part_build()
+    test_published_seekbar_skins_unchanged()
     test_render_previews_light_dark_and_version_preserved()
     test_render_previews_single_path_uses_dark()
+    test_render_previews_parts()
     test_render_previews_render_failure_leaves_src_untouched()
     test_render_previews_oversized_quality_fallback_and_failure()
     test_render_previews_dry_run_and_missing_cwebp()

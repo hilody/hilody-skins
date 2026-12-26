@@ -16,6 +16,7 @@ This guide covers the `skin.json` format, asset and package limits, preview rule
   - [Scenes](#scenes)
   - [Motion](#motion)
   - [Size along the song](#size-along-the-song)
+  - [`lyrics` Block Schema](#lyrics-block-schema)
 - [Package & Asset Limits](#package--asset-limits)
 - [Preview Rules](#preview-rules)
   - [Preview Images](#preview-images)
@@ -28,7 +29,7 @@ This guide covers the `skin.json` format, asset and package limits, preview rule
 
 A Hilody skin is a **data-only** visual package (`skin.json` + static images and/or Lottie JSON). Skins carry **no executable code**, make **no network requests**, and require **no permission prompts**.
 
-Seek bar skins (`seekbar`) are supported first; cover and full-app skins will be added in future schema updates alongside `seekbar`.
+A skin has one or two parts: `seekbar` and `lyrics`; cover and full-app skins will be added in future schema updates.
 
 ## Folder Layout
 
@@ -86,8 +87,9 @@ Example (`src/seekbar/neon/skin.json`):
 | `author` | Yes* | Single-paragraph text, `1..40` Unicode code points (*required by `tools/check.py` in this repository; optional in the Hilody app). |
 | `license` | Yes | Single-paragraph text, `1..64` Unicode code points (e.g. `CC0-1.0`). |
 | `description` | No | Single-paragraph text, `0..200` Unicode code points. |
-| `preview` | Yes* | Object mapping each skin part (`seekbar`) to `{ "light": "...", "dark": "..." }` or a single path string used for both themes (*required by `tools/check.py` in this repository; optional in the Hilody app — see [Preview Rules](#preview-rules)). |
-| `seekbar` | Yes† | Declarative seek bar definition (†required for seek bar skins). |
+| `preview` | Yes* | Object mapping each skin part (`seekbar`, `lyrics`) to `{ "light": "...", "dark": "..." }` or a single path string used for both themes (*required by `tools/check.py` in this repository; optional in the Hilody app — see [Preview Rules](#preview-rules)). |
+| `seekbar` | † | Declarative seek bar definition. |
+| `lyrics` | † | [Lyrics definition](#lyrics-block-schema) (†a skin has at least one of the two). |
 
 > **Text length units**: Lengths for `name`, `author`, `license`, and `description` are counted in **Unicode code points** (matching Python `len()` and Dart `runes.length`).
 >
@@ -208,6 +210,97 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 
 `thumb.grow` is `[from, to]`: the thumb's size, as a share of `size`, at the start and at the end of the song, changing evenly with the position. `[0.375, 1]` turns a 32 dp snowball from 12 dp into 32 dp; `[1, 0.5]` shrinks it. It scales about `anchor`, so an anchor at the bottom keeps the thumb on the ground. The size follows the position, not time: it stays while paused, follows a drag, and applies with reduced motion too. `check.py` judges whether the thumb leaves the band at its largest size. An app build without `grow` ignores the key and draws the thumb at full `size`.
 
+### `lyrics` Block Schema
+
+`kind` picks how the lines are drawn: `chat` (a two-sided conversation), `route` (stations on a rail line) `scene` (a picture beside the lyrics that lights up as they are sung), `code` (a code editor) or `dialog` (the box of a game). Only `code` and `dialog` skins set the text colour. A package can hold `seekbar`, `lyrics` or both; a lyrics-only skin lives under `src/lyrics/<id>/`, a pair stays under `src/seekbar/<id>/`. Released app builds do not draw lyrics skins yet.
+
+```json
+"lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
+```
+
+```json
+"lyrics": { "kind": "route", "font": "mono", "colors": { "primary": "#c2570c" } }
+```
+
+```json
+"lyrics": { "kind": "scene", "rest": "assets/lyrics-rest.webp", "played": "assets/lyrics-played.webp", "tileHeight": 360 }
+```
+
+| Key | Kinds | Rules & Defaults |
+| :--- | :--- | :--- |
+| `kind` | all, required | `chat` \| `route` \| `scene` \| `code` \| `dialog` |
+| `font` | all | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode` \| `alegreya` \| `itim`; default `sans` (a `code` skin: JetBrains Mono). The names after `mono` are faces the app ships, cut to Latin and Vietnamese; a letter the face lacks uses the app's font. Packages carry no font files. |
+| `colors.primary` | `chat`, `route` | `SkinColor`: the sung bubble of side one; the rail, stations and train. Default `primary`. |
+| `colors.secondary` | `chat` | `SkinColor`: the sung bubble of side two. Default `tertiary`. |
+| `rest`, `played` | `scene`, required | `assets/<name>.png` or `.webp`, static, both the same pixel size. |
+| `tileHeight` | `scene`, required | `240..480` dp. The pictures' aspect must be `168 : tileHeight` (within 2 %, or one pixel). |
+| `restTint` | `scene` | `SkinColor`, default `onSurfaceVariant`. |
+
+![The app's lyrics faces](images/lyrics-fonts.webp)
+
+`tools/check.py` refuses any other key, including a key of another kind.
+
+#### `code`: a code editor
+
+Each sung line is a statement typed as it is sung. Every key is optional. The smallest one:
+
+```json
+"lyrics": { "kind": "code" }
+```
+
+| Key | Rules & Defaults |
+| :--- | :--- |
+| `colors.background` | `#rrggbb`, or a list of 1 to 3, top to bottom. Required once any colour is set. |
+| `colors.text` | `#rrggbb`; default black or white, whichever reads. |
+| `colors.primary`, `secondary`, `function`, `code`, `comment`, `accent` | `SkinColor`; default the text colour. `primary` is the singer's name, `accent` the caret and the mark of the sung line. |
+| `colors.line`, `pattern` | `#rrggbb`: fill of the sung line, colour of the texture. Default none. |
+| `dark` | Keys of `colors` laid over it in the dark theme. |
+| `statement` | At most 48 characters: `{text}` once, `{artist}` at most once, `{fn}` at most twice, no other braces, at most 32 before `{text}`. |
+| `comment` | At most 16 characters with `{text}` once. |
+| `functions` | 1 to 16 names of 1 to 12 letters or digits, for `{fn}`. |
+| `numbers` | Line numbers, default `true`. |
+| `activeLine` | `band` *(default)* \| `marker` \| `pill` \| `none` |
+| `caret` | `bar` *(default)* \| `block` \| `underline` \| `{ "image": "assets/…" }` |
+| `texture` | `halo` \| `scanlines` \| `ruled` \| `guides` \| `dots`; default none. |
+| `glow` | `0..8`, default `0`: glow of a sung line once typed. |
+| `pictures` | At most 6 images drawn after some lines. They and the caret image are at most 96 px a side. |
+
+The colours are checked for contrast on every ground they stand on: each background stop and the steps between, the texture, and the sung line. Words and comments need 4.5:1, the other colours 3:1 (`accent` on the bare background). `tools/check.py` refuses what does not read; the app would replace or drop it. Theme roles are checked by the app only.
+
+#### `dialog`: the box of a game
+
+The lines show in the dialogue box of a game, with a portrait and a scene behind. Every key is optional. The smallest one:
+
+```json
+"lyrics": { "kind": "dialog" }
+```
+
+| Key | Rules & Defaults |
+| :--- | :--- |
+| `colors.background` | `#rrggbb`: the box, rows and log. Required once any colour is set. |
+| `colors.text` | `#rrggbb`; default black or white, whichever reads. |
+| `colors.primary`, `secondary` | `SkinColor`: name box, portrait ring, marks (`secondary` is not drawn yet). Default the text colour. |
+| `dark` | For the dark theme: `colors` (laid over `colors`), `frame.image` (needs `frame`), `scene[].image` by position. |
+| `corners` | `round` *(default)* \| `square`: the name box, a `square` portrait and the rows of lines beside the box. |
+| `frame` | `image` (required), `slice` `8..40` dp (default `18`), `edge` `stretch` *(default)* \| `repeat`, `inset` `0..16` dp (default `9`): how far in the background starts. |
+| `mark` | The end of a line: `image` (required), then `bob` `[dp 0..6, seconds 1..8]` or `spin: true`; with neither it blinks. |
+| `portrait` | `place` `inside` \| `above` *(default)* \| `stand`, `shape` `square` *(default)* \| `round` \| `arch` \| `soft`, `cells` `0` or `8..48` (default `16`, `0` is smooth), `duotone` `["#dark", "#light"]`, `hard`. Whose picture it is the app chooses. |
+| `scene` | 1 or 2 layers `{ "image", "drift": -8..8 dp/s, "pixelated": bool }`: a 480 x 520 dp tile repeated across, standing on the foot of the area. Default the cover of the song. |
+
+Pictures: the frame is drawn at **two pixels to the dp**, at most 384 px a side, each side over `slice x 4` px, and its middle piece is never drawn. The mark is at most 96 px a side, a scene layer at most 1440 x 1560 (three times the tile; pixel art can stay small with `pixelated`).
+
+Words need 4.5:1 on the box and on the box at 86 % over black and over white (a row over the scene); `primary` and `secondary` need 3:1 on the box. `tools/check.py` refuses what does not read.
+
+The pictures of `pixel`, `anime`, `scroll` and `puppet` come from the mockup drawings through `tools/export_dialog.py`.
+
+#### Drawing a lyrics scene
+
+- One tile is 168 dp wide and `tileHeight` high; the app repeats it downwards, so **the top and bottom edges must join**.
+- The strip stands at the right edge of the screen. Keep the main objects within the **88 dp nearest that edge**: under the words the app leaves only **10 %** of the picture.
+- **Draw no text**: the picture may be mirrored.
+- `rest` is drawn with opacity only (black with alpha), because the app tints it. `played` has the colours.
+- Export at three times the drawn size: `504 × tileHeight × 3` px.
+
 ## Package & Asset Limits
 
 All file-size limits use **binary units** (KiB = 1,024 bytes, MiB = 1,048,576 bytes):
@@ -224,11 +317,13 @@ All file-size limits use **binary units** (KiB = 1,024 bytes, MiB = 1,048,576 by
 - **Optional in the Hilody app**: Preview images are optional in `skin.json` when installing a `.zip` file or hosting your own repository — if a skin has no preview (or a preview image is unreadable), Hilody still installs and renders the skin and shows a placeholder tile in the store/list. In this official `hilody-skins` repository, `tools/check.py` requires `preview` so every published skin has a preview for the Skin store and README gallery.
 - **Light & dark variants**: Under `preview.seekbar`, provide either both theme variants (`{ "light": "preview/seekbar-light.webp", "dark": "preview/seekbar-dark.webp" }`) or a **single path string** (e.g. `"preview/seekbar.webp"`) when the skin uses one look for both themes. Paths may live under `preview/` (recommended) or at the skin root.
 - **Format**: Static WebP or PNG (extension must match header; no animated images).
-- **Dimensions**: **Exactly `800 × 320` px** (5:2) for `seekbar` (and never exceeding 2048 px on any side).
+- **Dimensions**: **Exactly `800 × 320` px** (5:2) for `seekbar` and `lyrics` (and never exceeding 2048 px on any side).
 - **File size**: **≤ 100 KiB (`102,400` bytes)** each (binary KiB).
 - **Where previews go**: Previews are stored inside `skin.zip` (for offline display in Installed Skins) and extracted to `dist/<id>/` by `tools/build.py` (for Store listings without downloading packages, and for the README gallery). For single-string previews, `tools/build.py` extracts one file (`dist/<id>/seekbar.<ext>`) and sets both `light` and `dark` in `skins.json` to that file so the app always reads one catalog shape.
 
 ### Preview Images
+
+`preview.lyrics` follows the same rules (`lyrics-light` / `lyrics-dark`). The renderer below does not draw lyrics yet.
 
 There are two ways to generate canonical `800 × 320` preview images rendered by Hilody itself:
 

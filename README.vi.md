@@ -6,12 +6,14 @@
 
 Kho skin chính thức cho [Hilody](https://github.com/hilody/hilody).
 
-Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hình ảnh tĩnh và tuỳ chọn hoạt ảnh Lottie) — không chạy mã, không gọi mạng và không cần xin quyền. Đợt đầu hỗ trợ skin thanh tua; skin bìa và skin toàn ứng dụng sẽ được bổ sung ở các bản cập nhật sau.
+Skin của Hilody là gói giao diện **thuần dữ liệu** (`skin.json`, hình ảnh tĩnh và tuỳ chọn hoạt ảnh Lottie) — không chạy mã, không gọi mạng và không cần xin quyền. Skin đổi giao diện thanh tua và lời bài hát (skin lời cần bản app vẽ được phần này); skin bìa và skin toàn ứng dụng sẽ được bổ sung ở các bản cập nhật sau.
 
 ## Thư viện skin
 
 <!-- skins-gallery:start -->
-Hiện có 36 skin.
+Hiện có 47 skin.
+
+### Thanh tua
 
 | Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |
 | :---: | :---: | :--- | :--- | :---: | :---: |
@@ -28,12 +30,12 @@ Hiện có 36 skin.
 | <img src="dist/firefly-strands/seekbar-light.webp" alt="Dải đom đóm (sáng)" width="240"> | <img src="dist/firefly-strands/seekbar-dark.webp" alt="Dải đom đóm (tối)" width="240"> | **Dải đom đóm**<br>`firefly-strands` | Hai sợi ánh sáng vàng ấm gom vào điểm tròn nhún theo nhạc cùng đàn đom đóm bay lên. | 1 | [skin.zip](dist/firefly-strands/skin.zip) |
 | <img src="dist/fish/seekbar-light.webp" alt="Cá bơi (sáng)" width="240"> | <img src="dist/fish/seekbar-dark.webp" alt="Cá bơi (tối)" width="240"> | **Cá bơi**<br>`fish` | Chú cá nhỏ vẫy đuôi bơi lượn trên dòng nước êm đềm theo điệu nhạc. | 4 | [skin.zip](dist/fish/skin.zip) |
 | <img src="dist/flame/seekbar-light.webp" alt="Ngọn lửa (sáng)" width="240"> | <img src="dist/flame/seekbar-dark.webp" alt="Ngọn lửa (tối)" width="240"> | **Ngọn lửa**<br>`flame` | Vạch sóng đổi màu theo độ cao từ vàng sang đỏ rực, tia lửa bập bùng bay lên. | 4 | [skin.zip](dist/flame/skin.zip) |
-| <img src="dist/garden/seekbar-light.webp" alt="Vườn hoa (sáng)" width="240"> | <img src="dist/garden/seekbar-dark.webp" alt="Vườn hoa (tối)" width="240"> | **Vườn hoa**<br>`garden` | Bình tưới đi qua, mầm cây nở thành hoa. | 1 | [skin.zip](dist/garden/skin.zip) |
+| <img src="dist/garden/seekbar-light.webp" alt="Vườn hoa (sáng)" width="240"> | <img src="dist/garden/seekbar-dark.webp" alt="Vườn hoa (tối)" width="240"> | **Vườn hoa**<br>`garden` | Kệ hoa cạnh lời, hát tới đâu hoa nở tới đó. Thanh tua là luống hoa và bình tưới. | 2 | [skin.zip](dist/garden/skin.zip) |
 | <img src="dist/ghost/seekbar-light.webp" alt="Bóng ma nhỏ (sáng)" width="240"> | <img src="dist/ghost/seekbar-dark.webp" alt="Bóng ma nhỏ (tối)" width="240"> | **Bóng ma nhỏ**<br>`ghost` | Bóng ma đáng yêu nhấp nhô bay lơ lửng trên đường sóng lượn huyền bí. | 4 | [skin.zip](dist/ghost/skin.zip) |
 | <img src="dist/glass/seekbar-light.webp" alt="Kính màu (sáng)" width="240"> | <img src="dist/glass/seekbar-dark.webp" alt="Kính màu (tối)" width="240"> | **Kính màu**<br>`glass` | Ngọn nến đi tới đâu, cửa kính rực màu tới đó. | 1 | [skin.zip](dist/glass/skin.zip) |
 | <img src="dist/hanoi/seekbar-light.webp" alt="Phố Hà Nội (sáng)" width="240"> | <img src="dist/hanoi/seekbar-dark.webp" alt="Phố Hà Nội (tối)" width="240"> | **Phố Hà Nội**<br>`hanoi` | Xe hoa đi qua, phố nét mực được tô màu. | 1 | [skin.zip](dist/hanoi/skin.zip) |
 | <img src="dist/heartbeat/seekbar-light.webp" alt="Nhịp tim (sáng)" width="240"> | <img src="dist/heartbeat/seekbar-dark.webp" alt="Nhịp tim (tối)" width="240"> | **Nhịp tim**<br>`heartbeat` | Đường lượn nhịp nhàng theo điệu nhạc, trái tim nhỏ bay bổng. | 4 | [skin.zip](dist/heartbeat/skin.zip) |
-| <img src="dist/lantern/seekbar-light.webp" alt="Đèn lồng Hội An (sáng)" width="240"> | <img src="dist/lantern/seekbar-dark.webp" alt="Đèn lồng Hội An (tối)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Dây đèn lồng trên phố cổ, bài chạy tới đâu đèn sáng tới đó. | 1 | [skin.zip](dist/lantern/skin.zip) |
+| <img src="dist/lantern/seekbar-light.webp" alt="Đèn lồng Hội An (sáng)" width="240"> | <img src="dist/lantern/seekbar-dark.webp" alt="Đèn lồng Hội An (tối)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Phố cổ cạnh lời, hát tới đâu đèn sáng tới đó. Thanh tua là dây đèn cùng con thuyền. | 2 | [skin.zip](dist/lantern/skin.zip) |
 | <img src="dist/lotus/seekbar-light.webp" alt="Hồ sen (sáng)" width="240"> | <img src="dist/lotus/seekbar-dark.webp" alt="Hồ sen (tối)" width="240"> | **Hồ sen**<br>`lotus` | Cá koi bơi tới đâu, nụ sen nở tới đó. | 1 | [skin.zip](dist/lotus/skin.zip) |
 | <img src="dist/matrix/seekbar-light.webp" alt="Ma trận xanh (sáng)" width="240"> | <img src="dist/matrix/seekbar-dark.webp" alt="Ma trận xanh (tối)" width="240"> | **Ma trận xanh**<br>`matrix` | Vạch sóng phong cách cyberpunk xanh neon rực rỡ, mưa ký tự rơi khắp thanh theo nhạc. | 4 | [skin.zip](dist/matrix/skin.zip) |
 | <img src="dist/nebula-strands/seekbar-light.webp" alt="Tinh vân (sáng)" width="240"> | <img src="dist/nebula-strands/seekbar-dark.webp" alt="Tinh vân (tối)" width="240"> | **Tinh vân**<br>`nebula-strands` | Bốn sợi sóng đổi sắc từng sợi gom qua ngôi sao phát sáng cùng bụi sao lấp lánh. | 3 | [skin.zip](dist/nebula-strands/skin.zip) |
@@ -51,6 +53,24 @@ Hiện có 36 skin.
 | <img src="dist/starfall/seekbar-light.webp" alt="Mưa sao băng (sáng)" width="240"> | <img src="dist/starfall/seekbar-dark.webp" alt="Mưa sao băng (tối)" width="240"> | **Mưa sao băng**<br>`starfall` | Đường sóng vàng kim cùng những ngôi sao lấp lánh bay ra khi phát nhạc. | 5 | [skin.zip](dist/starfall/skin.zip) |
 | <img src="dist/sunset/seekbar-light.webp" alt="Hoàng hôn (sáng)" width="240"> | <img src="dist/sunset/seekbar-dark.webp" alt="Hoàng hôn (tối)" width="240"> | **Hoàng hôn**<br>`sunset` | Dãy đồi hoàng hôn rực rỡ chuyển sắc từ đỏ thẫm lên vàng nắng, tỏa ánh chiều ấm áp. | 2 | [skin.zip](dist/sunset/skin.zip) |
 | <img src="dist/vinyl/seekbar-light.webp" alt="Đĩa than (sáng)" width="240"> | <img src="dist/vinyl/seekbar-dark.webp" alt="Đĩa than (tối)" width="240"> | **Đĩa than**<br>`vinyl` | Đĩa than (Lottie) quay ở đầu thanh, nhãn theo màu theme. | 2 | [skin.zip](dist/vinyl/skin.zip) |
+
+### Lời bài hát
+
+| Sáng | Tối | Skin | Mô tả | Phiên bản | Tải gói |
+| :---: | :---: | :--- | :--- | :---: | :---: |
+| <img src="dist/anime/lyrics-light.webp" alt="Anime (sáng)" width="240"> | <img src="dist/anime/lyrics-dark.webp" alt="Anime (tối)" width="240"> | **Anime**<br>`anime` | Chiều sân thượng: khung trong, chân dung lớn đứng sau khung, trời mây. | 1 | [skin.zip](dist/anime/skin.zip) |
+| <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (sáng)" width="240"> | <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (tối)" width="240"> | **Tiệm bánh**<br>`bakery` | Kem ấm, dòng đang hát là viên kẹo, con trỏ quả dâu. | 1 | [skin.zip](dist/bakery/skin.zip) |
+| <img src="dist/board/lyrics-light.webp" alt="Bảng giờ ga (sáng)" width="240"> | <img src="dist/board/lyrics-dark.webp" alt="Bảng giờ ga (tối)" width="240"> | **Bảng giờ ga**<br>`board` | Chữ đều cột như bảng giờ tàu, đường ray cam. | 1 | [skin.zip](dist/board/skin.zip) |
+| <img src="dist/garden/lyrics-light.webp" alt="Vườn hoa (sáng)" width="240"> | <img src="dist/garden/lyrics-dark.webp" alt="Vườn hoa (tối)" width="240"> | **Vườn hoa**<br>`garden` | Kệ hoa cạnh lời, hát tới đâu hoa nở tới đó. Thanh tua là luống hoa và bình tưới. | 2 | [skin.zip](dist/garden/skin.zip) |
+| <img src="dist/lantern/lyrics-light.webp" alt="Đèn lồng Hội An (sáng)" width="240"> | <img src="dist/lantern/lyrics-dark.webp" alt="Đèn lồng Hội An (tối)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Phố cổ cạnh lời, hát tới đâu đèn sáng tới đó. Thanh tua là dây đèn cùng con thuyền. | 2 | [skin.zip](dist/lantern/skin.zip) |
+| <img src="dist/letter/lyrics-light.webp" alt="Thư tay (sáng)" width="240"> | <img src="dist/letter/lyrics-dark.webp" alt="Thư tay (tối)" width="240"> | **Thư tay**<br>`letter` | Hai người viết thư cho nhau: mực xanh và mực đỏ, chữ có chân. | 1 | [skin.zip](dist/letter/skin.zip) |
+| <img src="dist/neon-night/lyrics.webp" alt="Đêm neon (sáng)" width="240"> | <img src="dist/neon-night/lyrics.webp" alt="Đêm neon (tối)" width="240"> | **Đêm neon**<br>`neon-night` | Tím hồng, có quầng sáng và hình pixel. | 1 | [skin.zip](dist/neon-night/skin.zip) |
+| <img src="dist/pixel/lyrics.webp" alt="Pixel (sáng)" width="240"> | <img src="dist/pixel/lyrics.webp" alt="Pixel (tối)" width="240"> | **Pixel**<br>`pixel` | Đêm tám bit: khung bậc thang, chân dung trong khung, phố đồi ban đêm. | 1 | [skin.zip](dist/pixel/skin.zip) |
+| <img src="dist/puppet/lyrics.webp" alt="Rối bóng (sáng)" width="240"> | <img src="dist/puppet/lyrics.webp" alt="Rối bóng (tối)" width="240"> | **Rối bóng**<br>`puppet` | Sân khấu rối bóng: hình cắt đen trên màn đèn, chân dung hai màu, khung sơn mài. | 1 | [skin.zip](dist/puppet/skin.zip) |
+| <img src="dist/ruled-paper/lyrics-light.webp" alt="Giấy kẻ (sáng)" width="240"> | <img src="dist/ruled-paper/lyrics-dark.webp" alt="Giấy kẻ (tối)" width="240"> | **Giấy kẻ**<br>`ruled-paper` | Mực xanh trên giấy vở, câu đang hát tô bút dạ. | 1 | [skin.zip](dist/ruled-paper/skin.zip) |
+| <img src="dist/scroll/lyrics-light.webp" alt="Giấy da (sáng)" width="240"> | <img src="dist/scroll/lyrics-dark.webp" alt="Giấy da (tối)" width="240"> | **Giấy da**<br>`scroll` | Giấy da lữ khách: khung giấy mép rách, chân dung một màu mực, nền là bản đồ vẽ tay. | 1 | [skin.zip](dist/scroll/skin.zip) |
+| <img src="dist/terminal/lyrics.webp" alt="Dòng lệnh (sáng)" width="240"> | <img src="dist/terminal/lyrics.webp" alt="Dòng lệnh (tối)" width="240"> | **Dòng lệnh**<br>`terminal` | Xanh lá trên đen, con trỏ khối, không số dòng. | 1 | [skin.zip](dist/terminal/skin.zip) |
+| <img src="dist/web-page/lyrics-light.webp" alt="Trang web (sáng)" width="240"> | <img src="dist/web-page/lyrics-dark.webp" alt="Trang web (tối)" width="240"> | **Trang web**<br>`web-page` | Mỗi câu là một thẻ, có vạch thụt lề. | 1 | [skin.zip](dist/web-page/skin.zip) |
 <!-- skins-gallery:end -->
 
 ## Cài đặt
