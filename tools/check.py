@@ -57,9 +57,10 @@ ASSET = re.compile(r"^assets/[A-Za-z0-9_.-]{1,64}\.(png|webp)$")
 LOTTIE_ASSET = re.compile(r"^assets/[A-Za-z0-9_.-]{1,64}\.json$")
 PREVIEW_PATH = re.compile(r"^(?:preview/)?[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}\.(png|webp)$")
 
-KNOWN_PARTS = ("seekbar",)
+KNOWN_PARTS = ("seekbar", "lyrics")
 PREVIEW_SIZES = {
     "seekbar": (800, 320),
+    "lyrics": (800, 320),
 }
 SKIN_TOP_KEYS = {
     "schema",
@@ -107,6 +108,18 @@ SPRITE_KEYS = {"image", "frames", "fps", "size", "anchor", "tint", "paused"} | M
 LOTTIE_KEYS = {"lottie", "size", "anchor", "recolor", "paused"} | MOTION_KEYS
 EMITTER_KEYS = {"image", "tint", "size", "rate", "life", "velocity", "spin", "fade", "follow", "area"}
 SCENE_KEYS = {"kind", "rest", "played", "tileWidth", "restTint"}
+
+# `lyrics`, as the app's lyrics_spec_read.dart reads it.
+LYRICS_FONTS = {"sans", "serif", "mono"}
+# kind -> (its own keys besides kind and font, the colours it draws)
+LYRICS_KINDS = {
+    "chat": ({"colors"}, {"primary", "secondary"}),
+    "route": ({"colors"}, {"primary"}),
+    "scene": ({"rest", "played", "tileHeight", "restTint"}, set()),
+}
+# The scene strip is this wide; one tile is tileHeight high.
+LYRICS_SCENE_WIDTH = 168
+LYRICS_TILE_HEIGHT = (240, 480)
 
 
 class Problem(Exception):
@@ -278,8 +291,8 @@ def check_track(t, files: dict, used: set) -> None:
             bad(f"seekbar.track.{k}", f"must be one of {sorted(rule)}")
 
 
-def check_image_part(part: str, a: dict, files: dict, used: set, key: str = "image") -> tuple[int, int]:
-    where = f"seekbar.{part}.{key}"
+def check_image_part(prefix: str, a: dict, files: dict, used: set, key: str = "image") -> tuple[int, int]:
+    where = f"{prefix}.{key}"
     img = a.get(key)
     if not isinstance(img, str) or not ASSET.match(img) or ".." in img:
         bad(where, "assets/<A-Za-z0-9_.->.png or .webp (name 1-64 chars)")
@@ -292,23 +305,33 @@ def check_image_part(part: str, a: dict, files: dict, used: set, key: str = "ima
     return image_info(img, data)
 
 
+def check_picture_pair(prefix: str, t: dict, files: dict, used: set) -> tuple[int, int]:
+    """The `rest` and `played` pictures of a scene: both there and of one pixel size."""
+    rest = check_image_part(prefix, t, files, used, "rest")
+    played = check_image_part(prefix, t, files, used, "played")
+    if rest != played:
+        bad(f"{prefix}.played", f"{played[0]}x{played[1]} px, but rest is {rest[0]}x{rest[1]} px")
+    return rest
+
+
+def check_aspect(where: str, px: tuple[int, int], dp: tuple) -> None:
+    w, h = px
+    # One pixel of rounding in the width, then 2 % of the tile's aspect.
+    want = h * dp[0] / dp[1]
+    if abs(w - want) > max(1.0, want * 0.02):
+        bad(where, f"{w}x{h} px is not {dp[0]} x {dp[1]}; expected about {round(want)}x{h} px")
+
+
 def check_scene(t: dict, files: dict, used: set) -> None:
     for k in t:
         if k not in SCENE_KEYS:
             bad(f"seekbar.track.{k}", "not a key of kind scene")
-    rest = check_image_part("track", t, files, used, "rest")
-    played = check_image_part("track", t, files, used, "played")
-    if rest != played:
-        bad("seekbar.track.played", f"{played[0]}x{played[1]} px, but rest is {rest[0]}x{rest[1]} px")
+    px = check_picture_pair("seekbar.track", t, files, used)
     lo, hi = SCENE_TILE_WIDTH
     tile = t.get("tileWidth")
     if not is_num(tile) or not lo <= tile <= hi:
         bad("seekbar.track.tileWidth", f"required number {lo}..{hi} (dp)")
-    w, h = rest
-    # One pixel of rounding in the width, then 2 % of the tile's aspect.
-    want = h * tile / BAND_HEIGHT
-    if abs(w - want) > max(1.0, want * 0.02):
-        bad("seekbar.track.tileWidth", f"{w}x{h} px is not {tile} x {BAND_HEIGHT}; expected about {round(want)}x{h} px")
+    check_aspect("seekbar.track.tileWidth", px, (tile, BAND_HEIGHT))
     if "restTint" in t:
         colour("seekbar.track.restTint", t["restTint"])
 
@@ -376,7 +399,7 @@ def check_thumb(th, files: dict, used: set) -> None:
             }.get(token, "seekbar.thumb.lottie")
             bad(where, f"Lottie rule {token}: {lottie_rules.REASONS[token]}")
         return
-    w, _ = check_image_part("thumb", th, files, used)
+    w, _ = check_image_part("seekbar.thumb", th, files, used)
     frames, fps = th.get("frames", 1), th.get("fps", 12)
     if not is_int(frames) or not 1 <= frames <= 64:
         bad("seekbar.thumb.frames", "integer 1..64")
@@ -395,7 +418,7 @@ def check_emitter(em, files: dict, used: set) -> None:
     for k in em:
         if k not in EMITTER_KEYS:
             bad(f"seekbar.emitter.{k}", "unknown key")
-    check_image_part("emitter", em, files, used)
+    check_image_part("seekbar.emitter", em, files, used)
     check_size_anchor("emitter", em)
     for k in ("rate", "life", "velocity"):
         if k not in em:
@@ -445,6 +468,41 @@ def check_seekbar(s, files: dict, used: set) -> None:
         check_thumb(s["thumb"], files, used)
     if "emitter" in s:
         check_emitter(s["emitter"], files, used)
+
+
+# ---- lyrics rules -----------------------------------------------------------------------------
+
+def check_lyrics(s, files: dict, used: set) -> None:
+    if not isinstance(s, dict):
+        bad("lyrics", "must be an object")
+    kind = s.get("kind")
+    if not isinstance(kind, str) or kind not in LYRICS_KINDS:
+        bad("lyrics.kind", f"must be one of {sorted(LYRICS_KINDS)}")
+    keys, inks = LYRICS_KINDS[kind]
+    for k in s:
+        if k not in keys | {"kind", "font"}:
+            bad(f"lyrics.{k}", f"not a key of kind {kind}")
+    font = s.get("font", "sans")
+    if not isinstance(font, str) or font not in LYRICS_FONTS:
+        bad("lyrics.font", f"must be one of {sorted(LYRICS_FONTS)}")
+    if "colors" in s:
+        c = s["colors"]
+        if not isinstance(c, dict):
+            bad("lyrics.colors", "must be an object")
+        for k, v in c.items():
+            if k not in inks:
+                bad(f"lyrics.colors.{k}", f"not a colour of kind {kind}")
+            colour(f"lyrics.colors.{k}", v)
+    if kind != "scene":
+        return
+    px = check_picture_pair("lyrics", s, files, used)
+    lo, hi = LYRICS_TILE_HEIGHT
+    tile = s.get("tileHeight")
+    if not is_num(tile) or not lo <= tile <= hi:
+        bad("lyrics.tileHeight", f"required number {lo}..{hi} (dp)")
+    check_aspect("lyrics.tileHeight", px, (LYRICS_SCENE_WIDTH, tile))
+    if "restTint" in s:
+        colour("lyrics.restTint", s["restTint"])
 
 
 def thumb_reach(s: dict) -> tuple[float, float]:
@@ -601,6 +659,8 @@ def validate(
     check_preview(manifest.get("preview"), parts, files, used)
     if "seekbar" in manifest:
         check_seekbar(manifest["seekbar"], files, used)
+    if "lyrics" in manifest:
+        check_lyrics(manifest["lyrics"], files, used)
 
     for n in sorted(files):
         if n not in used:
