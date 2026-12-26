@@ -212,7 +212,7 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 ### Cấu trúc khối `lyrics`
 
-`kind` chọn cách vẽ câu hát: `chat` (hội thoại hai phía), `route` (các ga trên đường ray) hoặc `scene` (cảnh đứng cạnh lời, hát tới đâu sáng tới đó). Skin không đặt màu chữ. Một gói có thể chứa `seekbar`, `lyrics` hoặc cả hai; skin chỉ có lời nằm ở `src/lyrics/<id>/`, bộ đôi ở lại `src/seekbar/<id>/`. Các bản app đã phát hành chưa vẽ skin lời.
+`kind` chọn cách vẽ câu hát: `chat` (hội thoại hai phía), `route` (các ga trên đường ray) `scene` (cảnh đứng cạnh lời, hát tới đâu sáng tới đó) hoặc `code` (trình soạn mã). Chỉ skin `code` đặt màu chữ. Một gói có thể chứa `seekbar`, `lyrics` hoặc cả hai; skin chỉ có lời nằm ở `src/lyrics/<id>/`, bộ đôi ở lại `src/seekbar/<id>/`. Các bản app đã phát hành chưa vẽ skin lời.
 
 ```json
 "lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
@@ -228,8 +228,8 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 
 | Khoá | Kiểu | Luật & mặc định |
 | :--- | :--- | :--- |
-| `kind` | mọi kiểu, bắt buộc | `chat` \| `route` \| `scene` |
-| `font` | mọi kiểu | `sans` *(mặc định)* \| `serif` \| `mono`; chữ nào phông thiếu thì lấy phông app. |
+| `kind` | mọi kiểu, bắt buộc | `chat` \| `route` \| `scene` \| `code` |
+| `font` | mọi kiểu | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode`; mặc định `sans` (skin `code`: JetBrains Mono). Các tên sau `mono` là phông đi kèm app, đã cắt còn chữ Latin và tiếng Việt; chữ nào phông thiếu thì lấy phông app. Gói không được mang tệp phông. |
 | `colors.primary` | `chat`, `route` | `SkinColor`: bong bóng đang hát phía một; ray, ga và tàu. Mặc định `primary`. |
 | `colors.secondary` | `chat` | `SkinColor`: bong bóng đang hát phía hai. Mặc định `tertiary`. |
 | `rest`, `played` | `scene`, bắt buộc | `assets/<tên>.png` hoặc `.webp`, ảnh tĩnh, hai ảnh cùng cỡ điểm ảnh. |
@@ -237,6 +237,33 @@ Các skin cảnh trong repo này được xuất bằng [`tools/export_scenes.py
 | `restTint` | `scene` | `SkinColor`, mặc định `onSurfaceVariant`. |
 
 `tools/check.py` từ chối mọi khoá khác, kể cả khoá của kiểu khác.
+
+#### `code`: trình soạn mã
+
+Mỗi câu hát là một lệnh, gõ dần theo lời. Mọi khoá đều tuỳ chọn. Ví dụ ngắn nhất:
+
+```json
+"lyrics": { "kind": "code" }
+```
+
+| Khoá | Luật & mặc định |
+| :--- | :--- |
+| `colors.background` | `#rrggbb`, hoặc danh sách 1 đến 3 màu, từ trên xuống. Bắt buộc khi đã đặt bất kỳ màu nào. |
+| `colors.text` | `#rrggbb`; mặc định đen hoặc trắng, màu nào đọc được. |
+| `colors.primary`, `secondary`, `function`, `code`, `comment`, `accent` | `SkinColor`; mặc định là màu chữ. `primary` là tên ca sĩ, `accent` là con trỏ và vạch của câu đang hát. |
+| `colors.line`, `pattern` | `#rrggbb`: nền câu đang hát, màu hoạ tiết. Mặc định không có. |
+| `dark` | Các khoá của `colors` đè lên trong giao diện tối. |
+| `statement` | Tối đa 48 ký tự: `{text}` đúng một lần, `{artist}` tối đa một, `{fn}` tối đa hai, không có ngoặc nhọn nào khác, tối đa 32 ký tự trước `{text}`. |
+| `comment` | Tối đa 16 ký tự, có `{text}` đúng một lần. |
+| `functions` | 1 đến 16 tên, mỗi tên 1 đến 12 chữ cái hoặc chữ số, điền vào `{fn}`. |
+| `numbers` | Số dòng, mặc định `true`. |
+| `activeLine` | `band` *(mặc định)* \| `marker` \| `pill` \| `none` |
+| `caret` | `bar` *(mặc định)* \| `block` \| `underline` \| `{ "image": "assets/…" }` |
+| `texture` | `halo` \| `scanlines` \| `ruled` \| `guides` \| `dots`; mặc định không có. |
+| `glow` | `0..8`, mặc định `0`: quầng sáng của câu đã gõ xong. |
+| `pictures` | Tối đa 6 ảnh, vẽ sau một số câu. Ảnh này và ảnh con trỏ mỗi cạnh tối đa 96 px. |
+
+Màu được kiểm tương phản trên mọi nền nó đứng lên: từng màu nền và các bậc ở giữa, hoạ tiết, và câu đang hát. Chữ và chú thích cần 4.5:1, các màu khác 3:1 (`accent` trên nền trơn). `tools/check.py` từ chối màu không đọc được; app thì tự thay hoặc bỏ. Màu theo vai của theme chỉ app kiểm được.
 
 #### Vẽ cảnh cho lời
 

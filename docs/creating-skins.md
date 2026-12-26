@@ -212,7 +212,7 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 
 ### `lyrics` Block Schema
 
-`kind` picks how the lines are drawn: `chat` (a two-sided conversation), `route` (stations on a rail line) or `scene` (a picture beside the lyrics that lights up as they are sung). A skin never sets the text colour. A package can hold `seekbar`, `lyrics` or both; a lyrics-only skin lives under `src/lyrics/<id>/`, a pair stays under `src/seekbar/<id>/`. Released app builds do not draw lyrics skins yet.
+`kind` picks how the lines are drawn: `chat` (a two-sided conversation), `route` (stations on a rail line) `scene` (a picture beside the lyrics that lights up as they are sung) or `code` (a code editor). Only a `code` skin sets the text colour. A package can hold `seekbar`, `lyrics` or both; a lyrics-only skin lives under `src/lyrics/<id>/`, a pair stays under `src/seekbar/<id>/`. Released app builds do not draw lyrics skins yet.
 
 ```json
 "lyrics": { "kind": "chat", "font": "serif", "colors": { "primary": "#2b4c8c", "secondary": "#8a3b2e" } }
@@ -228,8 +228,8 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 
 | Key | Kinds | Rules & Defaults |
 | :--- | :--- | :--- |
-| `kind` | all, required | `chat` \| `route` \| `scene` |
-| `font` | all | `sans` *(default)* \| `serif` \| `mono`; a letter the face lacks uses the app's font. |
+| `kind` | all, required | `chat` \| `route` \| `scene` \| `code` |
+| `font` | all | `sans` \| `serif` \| `mono` \| `jetbrainsMono` \| `vt323` \| `xanhMono` \| `plexMono` \| `mplusCode`; default `sans` (a `code` skin: JetBrains Mono). The names after `mono` are faces the app ships, cut to Latin and Vietnamese; a letter the face lacks uses the app's font. Packages carry no font files. |
 | `colors.primary` | `chat`, `route` | `SkinColor`: the sung bubble of side one; the rail, stations and train. Default `primary`. |
 | `colors.secondary` | `chat` | `SkinColor`: the sung bubble of side two. Default `tertiary`. |
 | `rest`, `played` | `scene`, required | `assets/<name>.png` or `.webp`, static, both the same pixel size. |
@@ -237,6 +237,33 @@ Loudness comes from the track's waveform, about four levels per second, so motio
 | `restTint` | `scene` | `SkinColor`, default `onSurfaceVariant`. |
 
 `tools/check.py` refuses any other key, including a key of another kind.
+
+#### `code`: a code editor
+
+Each sung line is a statement typed as it is sung. Every key is optional. The smallest one:
+
+```json
+"lyrics": { "kind": "code" }
+```
+
+| Key | Rules & Defaults |
+| :--- | :--- |
+| `colors.background` | `#rrggbb`, or a list of 1 to 3, top to bottom. Required once any colour is set. |
+| `colors.text` | `#rrggbb`; default black or white, whichever reads. |
+| `colors.primary`, `secondary`, `function`, `code`, `comment`, `accent` | `SkinColor`; default the text colour. `primary` is the singer's name, `accent` the caret and the mark of the sung line. |
+| `colors.line`, `pattern` | `#rrggbb`: fill of the sung line, colour of the texture. Default none. |
+| `dark` | Keys of `colors` laid over it in the dark theme. |
+| `statement` | At most 48 characters: `{text}` once, `{artist}` at most once, `{fn}` at most twice, no other braces, at most 32 before `{text}`. |
+| `comment` | At most 16 characters with `{text}` once. |
+| `functions` | 1 to 16 names of 1 to 12 letters or digits, for `{fn}`. |
+| `numbers` | Line numbers, default `true`. |
+| `activeLine` | `band` *(default)* \| `marker` \| `pill` \| `none` |
+| `caret` | `bar` *(default)* \| `block` \| `underline` \| `{ "image": "assets/…" }` |
+| `texture` | `halo` \| `scanlines` \| `ruled` \| `guides` \| `dots`; default none. |
+| `glow` | `0..8`, default `0`: glow of a sung line once typed. |
+| `pictures` | At most 6 images drawn after some lines. They and the caret image are at most 96 px a side. |
+
+The colours are checked for contrast on every ground they stand on: each background stop and the steps between, the texture, and the sung line. Words and comments need 4.5:1, the other colours 3:1 (`accent` on the bare background). `tools/check.py` refuses what does not read; the app would replace or drop it. Theme roles are checked by the app only.
 
 #### Drawing a lyrics scene
 
