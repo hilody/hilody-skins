@@ -468,8 +468,8 @@
         "lyrics"
       ],
       "path": "dist/letter/skin.zip",
-      "size": 39171,
-      "sha256": "2f60e74b2e0766962bcaa344ddc618958e0260f2f2f6cb3c94d4d18e25ae2628",
+      "size": 39173,
+      "sha256": "39aa6bc57c8ddf98620146df7f3e68d8206bd43b0f1bc051475a64dc33d1edd8",
       "preview": {
         "lyrics": {
           "light": "dist/letter/lyrics-light.webp",
