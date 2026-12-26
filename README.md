@@ -11,7 +11,7 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 ## Gallery
 
 <!-- skins-gallery:start -->
-38 skins available.
+43 skins available.
 
 ### Seek bar
 
@@ -58,10 +58,15 @@ Hilody skins are **data-only** visual packages (`skin.json`, static images, and 
 
 | Light | Dark | Skin | Description | Version | Download |
 | :---: | :---: | :--- | :--- | :---: | :---: |
+| <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (light)" width="240"> | <img src="dist/bakery/lyrics.webp" alt="Tiệm bánh (dark)" width="240"> | **Tiệm bánh**<br>`bakery` | A code editor in warm cream: a candy around the sung line, a strawberry caret | 1 | [skin.zip](dist/bakery/skin.zip) |
 | <img src="dist/board/lyrics-light.webp" alt="Bảng giờ ga (light)" width="240"> | <img src="dist/board/lyrics-dark.webp" alt="Bảng giờ ga (dark)" width="240"> | **Bảng giờ ga**<br>`board` | Departure-board lettering on an orange rail line | 1 | [skin.zip](dist/board/skin.zip) |
 | <img src="dist/garden/lyrics-light.webp" alt="Vườn hoa (light)" width="240"> | <img src="dist/garden/lyrics-dark.webp" alt="Vườn hoa (dark)" width="240"> | **Vườn hoa**<br>`garden` | Flowers open beside the lyrics as they are sung; the seek bar is a flower bed and a watering can | 2 | [skin.zip](dist/garden/skin.zip) |
 | <img src="dist/lantern/lyrics-light.webp" alt="Đèn lồng Hội An (light)" width="240"> | <img src="dist/lantern/lyrics-dark.webp" alt="Đèn lồng Hội An (dark)" width="240"> | **Đèn lồng Hội An**<br>`lantern` | Old-town lanterns light up beside the lyrics as they are sung; the seek bar is a lamp string and a boat | 2 | [skin.zip](dist/lantern/skin.zip) |
 | <img src="dist/letter/lyrics-light.webp" alt="Thư tay (light)" width="240"> | <img src="dist/letter/lyrics-dark.webp" alt="Thư tay (dark)" width="240"> | **Thư tay**<br>`letter` | Two people writing letters: blue and red ink, serif type | 1 | [skin.zip](dist/letter/skin.zip) |
+| <img src="dist/neon-night/lyrics.webp" alt="Đêm neon (light)" width="240"> | <img src="dist/neon-night/lyrics.webp" alt="Đêm neon (dark)" width="240"> | **Đêm neon**<br>`neon-night` | Lyrics typed as code on a violet night, with glow and pixel pictures | 1 | [skin.zip](dist/neon-night/skin.zip) |
+| <img src="dist/ruled-paper/lyrics-light.webp" alt="Giấy kẻ (light)" width="240"> | <img src="dist/ruled-paper/lyrics-dark.webp" alt="Giấy kẻ (dark)" width="240"> | **Giấy kẻ**<br>`ruled-paper` | Lyrics in blue ink on ruled paper, the sung line marked with a highlighter | 1 | [skin.zip](dist/ruled-paper/skin.zip) |
+| <img src="dist/terminal/lyrics.webp" alt="Dòng lệnh (light)" width="240"> | <img src="dist/terminal/lyrics.webp" alt="Dòng lệnh (dark)" width="240"> | **Dòng lệnh**<br>`terminal` | Lyrics typed into a green-on-black terminal with a block caret | 1 | [skin.zip](dist/terminal/skin.zip) |
+| <img src="dist/web-page/lyrics-light.webp" alt="Trang web (light)" width="240"> | <img src="dist/web-page/lyrics-dark.webp" alt="Trang web (dark)" width="240"> | **Trang web**<br>`web-page` | Each lyrics line is a markup tag, with indent guides | 1 | [skin.zip](dist/web-page/skin.zip) |
 <!-- skins-gallery:end -->
 
 ## Install

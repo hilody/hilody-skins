@@ -69,6 +69,27 @@
       }
     },
     {
+      "id": "bakery",
+      "name": "Tiệm bánh",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Kem ấm, dòng đang hát là viên kẹo, con trỏ quả dâu.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/bakery/skin.zip",
+      "size": 18699,
+      "sha256": "85a066716033464a25a9fa2ce704fc2eea7be163cd6c62bfb4edaeab8cbc6631",
+      "preview": {
+        "lyrics": {
+          "light": "dist/bakery/lyrics.webp",
+          "dark": "dist/bakery/lyrics.webp"
+        }
+      }
+    },
+    {
       "id": "board",
       "name": "Bảng giờ ga",
       "version": 1,
@@ -541,6 +562,27 @@
       }
     },
     {
+      "id": "neon-night",
+      "name": "Đêm neon",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Tím hồng, có quầng sáng và hình pixel.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/neon-night/skin.zip",
+      "size": 16879,
+      "sha256": "00558a468614ba54b12a07dddcf6508faeff3faf995265180258bbe210cf7a44",
+      "preview": {
+        "lyrics": {
+          "light": "dist/neon-night/lyrics.webp",
+          "dark": "dist/neon-night/lyrics.webp"
+        }
+      }
+    },
+    {
       "id": "notes",
       "name": "Nốt nhạc",
       "version": 4,
@@ -621,6 +663,27 @@
         "seekbar": {
           "light": "dist/rocket/seekbar-light.webp",
           "dark": "dist/rocket/seekbar-dark.webp"
+        }
+      }
+    },
+    {
+      "id": "ruled-paper",
+      "name": "Giấy kẻ",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Mực xanh trên giấy vở, câu đang hát tô bút dạ.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/ruled-paper/skin.zip",
+      "size": 32969,
+      "sha256": "74d5a0deafebbef1a158951d18ed2481dff4b563034ae99a5e5872f58a74fc28",
+      "preview": {
+        "lyrics": {
+          "light": "dist/ruled-paper/lyrics-light.webp",
+          "dark": "dist/ruled-paper/lyrics-dark.webp"
         }
       }
     },
@@ -793,6 +856,27 @@
       }
     },
     {
+      "id": "terminal",
+      "name": "Dòng lệnh",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Xanh lá trên đen, con trỏ khối, không số dòng.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/terminal/skin.zip",
+      "size": 21907,
+      "sha256": "ffa69e536c768c306e2df4ee277d6b0354d74be828959fbafc92c68f61ce6f34",
+      "preview": {
+        "lyrics": {
+          "light": "dist/terminal/lyrics.webp",
+          "dark": "dist/terminal/lyrics.webp"
+        }
+      }
+    },
+    {
       "id": "vinyl",
       "name": "Đĩa than",
       "version": 2,
@@ -810,6 +894,27 @@
         "seekbar": {
           "light": "dist/vinyl/seekbar-light.webp",
           "dark": "dist/vinyl/seekbar-dark.webp"
+        }
+      }
+    },
+    {
+      "id": "web-page",
+      "name": "Trang web",
+      "version": 1,
+      "schema": 1,
+      "author": "hilody",
+      "description": "Mỗi câu là một thẻ, có vạch thụt lề.",
+      "license": "CC0-1.0",
+      "parts": [
+        "lyrics"
+      ],
+      "path": "dist/web-page/skin.zip",
+      "size": 24676,
+      "sha256": "cf843ef96049023d27cf4969208efead8eb96b4b325c0f7da39beb5293224784",
+      "preview": {
+        "lyrics": {
+          "light": "dist/web-page/lyrics-light.webp",
+          "dark": "dist/web-page/lyrics-dark.webp"
         }
       }
     }
